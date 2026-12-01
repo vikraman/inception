@@ -177,11 +177,11 @@ $(T(X\times Y),\tau_{X\times Y})$ on $X\times Y$.
 
 \begin{notation}
 In a cartesian closed category, we write $\pi_1\colon A_1\times A_2\to A_1$
-and $\pi_2\colon A_1\times A_2 \to A_2$ for the product projections.  Further, 
-for a map $f \colon A_1\times A_2\to B$, we let 
-$\lambda_1(f) \colon A_2\to B^{A_1}$ and $\lambda_2(f) \colon A_1\to B^{A_2}$
-be the exponential transposes respectively abstracting on the first and second
-arguments.
+and $\pi_2\colon A_1\times A_2 \to A_2$ for the product projections, and
+$\ev\colon A^B\times B\to A$ for the evaluation map.  Further, for a map 
+$f \colon A_1\times A_2\to B$, we let $\lambda_1(f) \colon A_2\to B^{A_1}$ and
+$\lambda_2(f) \colon A_1\to B^{A_2}$ be the exponential transposes
+respectively abstracting on the first and second arguments.
 \end{notation}
 
 \begin{definition}[Inception algebra~\cite{FioreIHP}]
@@ -207,6 +207,7 @@ p\colon P , h\colon A^P
  \,\big)
  =
  h(p)
+ \colon A
 & \qquad 
 \begin{array}{c}\xymatrix{
   P\times A^P \ar[d]_-{\lambda_1(\mathrm{rec})\times\mathrm{id}} 
@@ -220,10 +221,10 @@ p\colon P , h\colon A^P
 $\begin{array}{ll}
 \mathrm{(extensionality)}
 \\ \qquad
-f\colon A^L, \ell\colon L\vdash 
-\mathrm{inc}\big(\, f \,,\, \lambda\,{p\colon\!P}.\ \mathrm{rec}(\ell,p) \,\big) 
+f\colon A^L, \ell\colon L \vdash 
+\mathrm{inc}\big(\, f \,,\, \lambda\,{p\colon\!P}.\ \mathrm{rec}(\ell,p) \,\big)
 = 
-f(\ell)
+f(\ell) \colon A
 & \qquad
 \begin{array}{c}\xymatrix{
   A^L\times L \ar[d]_-{\mathrm{id}\times\lambda_2(\mathrm{rec})} 
@@ -238,7 +239,8 @@ $\begin{array}{ll}
 \mathrm{(weakening)}
 \\
 \qquad
-a\colon A, h\colon A^P \vdash \mathrm{inc}(\, \lambda\,{\ell\colon\!L}.\ a \,,\, h \,) =  a
+a\colon A, h\colon A^P 
+\vdash \mathrm{inc}(\, \lambda\,{\ell\colon\!L}.\ a \,,\, h \,) =  a \colon A
 & \qquad\qquad\qquad
 \begin{array}{c}\xymatrix{
   A\times A^P \ar[d]_-{\lambda_2(\pi_1)\times\mathrm{id}} \ar[dr]^-{\pi_1} \\
@@ -251,17 +253,18 @@ a\colon A, h\colon A^P \vdash \mathrm{inc}(\, \lambda\,{\ell\colon\!L}.\ a \,,\,
 $\begin{array}{l} 
 \mathrm{(associativity)}
 \\[1mm]
-\
+\qquad
 f\colon (A^L\times A^P)^{\color{blue}L} , h\colon A^{\color{blue}P}
 \\[1mm]
-\enspace \vdash 
+\qquad\qquad \vdash \
 {\color{blue}\mathrm{inc}}
-  \big(\, 
+  \big( \,
     \lambda\,{\ell\colon\!{\color{blue}L}}.\,\mathrm{inc} (f\,\ell) 
-    \,,\, 
+    \, , \,
     h
-  \,\big)
-  \! = 
+  \, \big)
+\\[1mm]
+\qquad\qquad\qquad = \,
   \mathrm{inc}\big(\,
     \lambda\,{k\colon\!L}.\,
       {\color{blue}\mathrm{inc}}\big(\,
@@ -272,10 +275,12 @@ f\colon (A^L\times A^P)^{\color{blue}L} , h\colon A^{\color{blue}P}
     \,,\,
       \lambda\,{p\colon\!P}.\,
         {\color{blue}\mathrm{inc}}\big(\, \pi_2(f\ell)p ,\, h \,\big)
-  \,\big)
+    \,\big)
+  \colon A
 \end{array}$
 %
-\[\xymatrix@C45pt{
+\[\quad
+  \xymatrix@C45pt{
   (A^L \times A^P)^{\color{blue}L} \times A^{\color{blue}P} 
   \ar[d]_-{\mathrm{inc}^{\color{blue}L}\times\mathrm{id}} \ar[r]
   & (A^{\color{blue}L}\times A^{\color{blue}P})^L \times 
