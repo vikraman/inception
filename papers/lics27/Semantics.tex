@@ -70,6 +70,7 @@ $F$-algebras $(A,\alpha)$ such that $L(A,\alpha) = R(A,\alpha)$.
 }
 
 \begin{theorem}[{\protect\cite[Sections~5 and~6]{FioreHur}}]
+\label{Theorem:EquationalSystemMonadicity}
 Let $E = (F,G;L,R)$ be an equational system on a presentable category 
 $\lscat S$ with $F$ and $G$ accessible.  Then, the embedding 
 $\alg{E}{S} \embto \alg{F}{S}$ has a left adjoint, the forgetful functors 
@@ -157,7 +158,7 @@ $l(\powalg\alpha{Y})
 so that, $L(A^Y,\powalg\alpha{Y}) = R(A^Y,\powalg\alpha{Y})$.
 \end{proof}
 
-\begin{corollary}
+\begin{corollary} \label{Corollary:StrongEquationalSystemMonad}
 Let $E=(F,G;L,R)$ be a strong equational system on a cartesian closed category
 $\lscat S$.  If the forgetful functor $U_E\colon \alg E S \to \lscat S$ has a
 left adjoint, then the induced monad on $\lscat S$ is strong.
@@ -185,6 +186,7 @@ respectively abstracting on the first and second arguments.
 \end{notation}
 
 \begin{definition}[Inception algebra~\cite{FioreIHP}]
+\label{Definition:InceptionAlgebra}
 For exponentiable objects $L$ and $P$ in a cartesian category, an
 $(L,P)$-inception algebra is a structure
 \[
@@ -299,13 +301,56 @@ f\colon (A^L\times A^P)^{\color{blue}L} , h\colon A^{\color{blue}P}
 }
 
 {\color{red}
-   \ldots $(0,0)$-inception algebras are pointed objects \ldots
+   \ldots example: $(0,0)$-inception algebras are pointed objects \ldots
 }
 
-{\color{red}
-  \ldots inception algebras arise from a strong equational system \ldots
-  inducing a strong monad on presentable cartesian closed categories \ldots
-}
+Inception algebras in bicartesian closed categories can be readily encoded as
+an equational system.
+
+\begin{definition}
+For objects $L$ and $P$ in a bicartesian closed category $\lscat S$, the
+equational system of $(L,P)$-inception algebras has endofunctors
+\[
+F(X) 
+= L\times P \, + X^L \times X^P
+\enspace,\quad
+G(X) 
+= P \times X^P + X^L\times L \, + X \times X^P + (X^L\times X^P)^L\times X^P
+\]
+and functors $L,R\colon \alg F S\to \alg G S$ mapping an $F$-algebra 
+$\big(\, A \,,\, [\mathrm{rec},\mathrm{inc}] \,\big)$ to the $G$-algebras
+\[
+L(A,\alpha) = \big(\,A\,,\,[l_s,l_e,l_w,l_a]\,\big)
+\enspace,\quad
+R(A,\alpha) = \big(\,A\,,\,[r_s,r_e,r_w,r_a]\,\big) 
+\]
+given by the parallel pairs $l_s, r_s \colon P \times A^P \to A$, 
+$l_e, r_e \colon A^L\times L \to A$, $l_w,r_w \colon A \times A^P \to A$, 
+$l_a,r_a \colon (A^L\times A^P)^L\times A^P\to A$ corresponding to the
+diagrams in (substitution), (extensionality), (weakening), (associativity) of
+Definition~\ref{Definition:InceptionAlgebra}.  
+\end{definition}
+
+\begin{proposition} \label{Proposition:IncAlgEqSysIsStrong}
+For objects $L$ and $P$ of a bicartesian closed category $\lscat S$, the
+equational system of $(L,P)$-inception algebras is strong.
+\end{proposition}
+\begin{proof}[Proof (indication).]
+As polynomial functors, the endofunctors $F$ and $G$ are canonically strong
+and one checks that so are the functors $L$ and $R$.
+\end{proof}
+
+\begin{corollary}
+For objects $L$ and $P$ of a cartesian closed presentable category $\lscat S$, 
+the category of $(L,P)$-inception algebras is monadic over $\lscat S$ and the
+induced monad is strong.
+\end{corollary}
+\begin{proof}
+Follows from Theorem~\ref{Theorem:EquationalSystemMonadicity}, noting that the
+inception-algebra endofunctors are accessible, and from
+Corollary~\ref{Corollary:StrongEquationalSystemMonad} and
+Proposition~\ref{Proposition:IncAlgEqSysIsStrong}.
+\end{proof}
 
 {\color{red}
   \ldots give the semantic interpretation of the inception calculus in a
