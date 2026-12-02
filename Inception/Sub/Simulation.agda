@@ -10,7 +10,7 @@ open import Inception.Sub.Syntax
 
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; subst; cong; trans; sym)
 
-open import Inception.Sub.GCMachine ℛ as GCM renaming (_→ᶜ_ to _→ᴳ_)
+--open import Inception.Sub.GCMachine ℛ as GCM renaming (_→ᶜ_ to _→ᴳ_)
 open import Inception.Sub.Machine ℛ as M renaming (_→ᶜ_ to _→ᴹ_)
 open import Inception.Sub.TelescopeMachine ℛ as TM renaming (_→ᶜ_ to _→ᵀᴹ_)
 
@@ -21,7 +21,7 @@ open import Inception.Sub.TelescopeTranslation ℛ
 
 open Reduction _→ᴹ_ renaming (_~>*_ to _→ᴹ*_; Normal to Normalᴹ; Step? to Step?ᴹ)
 open Reduction _→ᵀᴹ_ renaming (_~>*_ to _→ᵀᴹ*_; Normal to Normalᵀᴹ; Step? to Step?ᵀᴹ)
-open Reduction _→ᴳ_ renaming (_~>*_ to _→ᴳ*_; Normal to Normalᴳ; Step? to Step?ᴳ)
+--open Reduction _→ᴳ_ renaming (_~>*_ to _→ᴳ*_; Normal to Normalᴳ; Step? to Step?ᴳ)
 
 progress-t₁ : {σ₀ : TM.CState} {σ₀ᴹ σᴹ : M.CState} → (MProps.WkCState (tmcstate-to-mcstate σ₀) σ₀ᴹ) → (σ₀ᴹ →ᴹ σᴹ) → Σ[ σ ∈ TM.CState ] (σ₀ →ᵀᴹ σ)
 progress-t₁ {σ₀ = ⟨ 𝐖 ； γ ╎ π ╎ ◻ ⟩} ((wk-cstate-result x ())) return→
@@ -117,6 +117,7 @@ execᵀᴹ M =
 
 --------------------------------------------------------------------------
 
+{-
 mutual
   execᴳ-step : {σ₀ : GCM.CState} → Step?ᴳ σ₀ → {σ₀ᴹ σᴹ : M.CState} → (σ₀ᴹ →ᴹ* σᴹ) → Σ[ σ ∈ GCM.CState ] (σ₀ →ᴳ* σ)
   execᴳ-step {σ₀ = σ₀} (done _) _ = σ₀ , ε
@@ -131,3 +132,4 @@ wkext-ε = wkext-id
 
 execᴳ-quick : (M : ε ⊢ᶜ ℛ) → Σ[ σ ∈ GCM.CState ] GCM.⟨ ⋄ ╎ M ╎ wkext-ε ╎ GCM.◻ ⟩ →ᴳ* σ
 execᴳ-quick M = execᴳ-quick-rec GCM.⟨ ⋄ ╎ M ╎ wkext-ε ╎ GCM.◻ ⟩ (proj₁ (proj₂ (proj₂ (proj₂ (M.exec M)))))
+-}
