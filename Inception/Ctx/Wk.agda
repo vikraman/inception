@@ -157,7 +157,8 @@ wk-trans-trans-cong-wk-β π δ ρ = sym (wk-trans-assoc-η {π₁ = π} {π₂ 
 
 data WkExt : Γ ⊇ Δ → Set where
 
-  wkext-id : {π : Γ ⊇ Γ} → WkExt π
+  --wkext-id : {π : Γ ⊇ Γ} → WkExt π
+  wkext-id : WkExt (wk-id {Γ = Γ})
 
   wkext-wk : {π : Γ ⊇ Δ} → WkExt π → WkExt (wk-wk {X = X} π)
 
@@ -174,12 +175,14 @@ wkext-trans (wkext-wk p) (wkext-wk r) = wkext-wk (wkext-trans p (wkext-wk r))
 wkext-id-π : WkExt {Γ = Γ} wk-id
 wkext-id-π = wkext-id
 
-wkext-trans-idl-β : {π : Γ ⊇ Δ} → (p : WkExt π) → {ρ : Γ ⊇ Γ} → wkext-trans {π = ρ} wkext-id p ≡ p
+--wkext-trans-idl-β : {π : Γ ⊇ Δ} → (p : WkExt π) → {ρ : Γ ⊇ Γ} → wkext-trans {π = ρ} wkext-id p ≡ p
+wkext-trans-idl-β : {π : Γ ⊇ Δ} → (p : WkExt π) → wkext-trans wkext-id p ≡ p
 wkext-trans-idl-β wkext-id = refl
 wkext-trans-idl-β (wkext-wk p) = refl
 {-# REWRITE wkext-trans-idl-β #-}
 
-wkext-trans-idr-β : {π : Γ ⊇ Δ} → (p : WkExt π) → {ρ : Δ ⊇ Δ} → wkext-trans p {ρ = ρ} wkext-id ≡ p
+--wkext-trans-idr-β : {π : Γ ⊇ Δ} → (p : WkExt π) → {ρ : Δ ⊇ Δ} → wkext-trans p {ρ = ρ} wkext-id ≡ p
+wkext-trans-idr-β : {π : Γ ⊇ Δ} → (p : WkExt π) → wkext-trans p wkext-id ≡ p
 wkext-trans-idr-β wkext-id = refl
 wkext-trans-idr-β (wkext-wk p) = refl
 {-# REWRITE wkext-trans-idr-β #-}
