@@ -1295,6 +1295,23 @@ lam-to-comp-comm (γ ·﹝ M ╎ r ╎ K ﹞) δ i (menv-wk-jump {π = π} mx M 
   in
   goal
 
+lam-to-comp-lookup : (γ : GCM.MEnv Γ) → (i : Γ ∋ (X `⇒ Y)) → (lam-to-comp γ (var i)) ≡ (lam-to-comp γ (GCM.lookup i γ))
+lam-to-comp-lookup ⋄ ()
+lam-to-comp-lookup (γ · x) (there i) =
+  let
+    goal : wk-comp (Wk.wk-cong (wk-wk wk-id)) (lam-to-comp γ (var i)) ≡ lam-to-comp (γ · x) (wk-omval (wk-wk wk-id) (GCM.lookup i γ))
+    goal = trans (cong (wk-comp (Wk.wk-cong (wk-wk wk-id))) (lam-to-comp-lookup γ i)) (lam-to-comp-comm (γ · x) γ i (menv-wk-omval (menv-id γ) x))
+  in
+  goal
+lam-to-comp-lookup (γ · lam M) here = refl
+lam-to-comp-lookup (γ · var i) here = refl
+lam-to-comp-lookup (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) (there i) =
+  let
+    goal : wk-comp (Wk.wk-cong (Wk.wk-wk wk-id)) (lam-to-comp γ (var i)) ≡ lam-to-comp (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) (wk-omval (Wk.wk-wk wk-id) (GCM.lookup i γ))
+    goal = trans (cong (wk-comp (Wk.wk-cong (wk-wk wk-id))) (lam-to-comp-lookup γ i)) (lam-to-comp-comm (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) γ i (menv-wk-jump (menv-id γ) x x₁ x₂))
+  in
+  goal
+
 
 
 {-
@@ -1406,24 +1423,14 @@ clo-gc {Γ ∙ X} (γ · 𝐖) (Syntax.var (there i)) {π = wk-cong π} wkext-id
     IHb = proj₁ (proj₂ IH)
     IHc : WkMEnv IHa (gcmenv-to-menv (EvalGC.ψ-gc (lookup-gc γ WkExt.wkext-id i)) WkExt.wkext-id) (proj₂ (proj₂ (clo-to-comp (M.lookup i (gcmenv-to-menv γ WkExt.wkext-id)))))
     IHc = proj₂ (proj₂ IH)
-    π₁ : Γ ⊇ (EvalGC.Ψ-gc (lookup-gc γ WkExt.wkext-id i))
-    π₁ = (subst (λ x → Γ ⊇ x) (ctx-lookup-eq γ i) wk-id)
+
     a-goal : Wk (Γ ∙ X) (proj₁ (clo-to-comp (M.lookup i (gcmenv-to-menv γ {π = wk-id} WkExt.wkext-id))))
-    a-goal = wk-trans (wk-wk π₁) IHa
-    {-
-    b-goal₀ : wk-comp (Wk.wk-cong (Wk.wk-wk wk-id)) (lam-to-comp γ (GCM.lookup i γ)) ≡ lam-to-comp (γ · 𝐖) (wk-omval (Wk.wk-wk wk-id) (GCM.lookup i γ))
-    b-goal₀ = lam-to-comp-comm (γ · 𝐖) γ i (menv-wk-omval (menv-id wk-id γ) 𝐖)
-    b-goal₁ : wk-comp (wk-cong (wk-wk π)) (lam-to-comp γ (GCM.lookup i γ))                                                                     ≡ lam-to-comp (γ · 𝐖) (wk-omval (wk-wk π) (GCM.lookup i γ))
-    b-goal₁ = lam-to-comp-comm (γ · 𝐖) γ i (menv-wk-omval (menv-id π γ) 𝐖)
-    b-goal₂ : wk-comp (wk-cong (wk-wk π₁)) (lam-to-comp (EvalGC.ψ-gc (lookup-gc γ wkext-id i)) (EvalGC.result (lookup-gc γ WkExt.wkext-id i))) ≡ wk-comp (wk-cong (wk-wk wk-id)) (lam-to-comp γ (GCM.lookup i γ))
-    b-goal₂ = cong₂ (λ x y → wk-comp (wk-cong (wk-wk x)) y) {!sym (wk-id-η π₁)!} {!!}
-    b-goal₃ : wk-comp (wk-cong (wk-wk π₁)) (lam-to-comp (EvalGC.ψ-gc (lookup-gc γ wkext-id i)) (EvalGC.result (lookup-gc γ WkExt.wkext-id i))) ≡ lam-to-comp (γ · 𝐖) (wk-omval (wk-wk wk-id) (GCM.lookup i γ))
-    b-goal₃ = trans {!!} (subst (λ x → wk-comp (wk-cong (wk-wk x)) (lam-to-comp γ (GCM.lookup i γ)) ≡ lam-to-comp (γ · 𝐖) (wk-omval (wk-wk x) (GCM.lookup i γ))) (wk-id-η π) b-goal₁)
-    -}
+    a-goal = wk-wk IHa
+
     b-goal :   lam-to-comp (γ · 𝐖) (wk-omval (wk-wk wk-id) (GCM.lookup i γ)) ≡ wk-comp (wk-cong a-goal) (proj₁ (proj₂ (clo-to-comp (M.lookup i (gcmenv-to-menv γ WkExt.wkext-id)))))
-    b-goal = trans (sym {!!}) (cong (wk-comp (wk-cong (wk-wk π₁))) IHb) --trans (sym b-goal₃) (cong (wk-comp (wk-cong (wk-wk π₁))) IHb)
-    mx₀ : WkMEnv π₁ (gcmenv-to-menv γ WkExt.wkext-id) (gcmenv-to-menv (EvalGC.ψ-gc (lookup-gc γ WkExt.wkext-id i)) WkExt.wkext-id)
-    mx₀ = {!!}
+    b-goal = trans (sym (lam-to-comp-comm (γ · 𝐖) γ i (menv-wk-omval (menv-id γ) 𝐖))) (cong (wk-comp (wk-cong (wk-wk wk-id))) IHb) --trans (sym b-goal₃) (cong (wk-comp (wk-cong (wk-wk π₁))) IHb)
+    mx₀ : WkMEnv wk-id (gcmenv-to-menv γ WkExt.wkext-id) (gcmenv-to-menv (EvalGC.ψ-gc (lookup-gc γ WkExt.wkext-id i)) WkExt.wkext-id)
+    mx₀ = wk-menv-id
     c-goal : WkMEnv a-goal (gcmenv-to-menv γ wkext-id · omval-to-mval γ 𝐖) (proj₂ (proj₂ (clo-to-comp (M.lookup i (gcmenv-to-menv γ wkext-id)))))
     c-goal = wk-MEnvᴹ-trans (wk-menv-wk (omval-to-mval γ 𝐖) mx₀) IHc
   in
@@ -1446,21 +1453,17 @@ clo-gc (γ · var i) (Syntax.var here) wkext-id rewrite (clo-gc-eq γ i) =
           ≡ wk-comp (Wk.wk-cong IHa) (proj₁ (proj₂ (clo-to-comp (M.lookup i (gcmenv-to-menv γ WkExt.wkext-id)))))
     IHb = proj₁ (proj₂ IH)
     IHc = proj₂ (proj₂ IH)
-    -- a-goal : Wk (Γ ∙ X `⇒ Y) (proj₁ (clo-to-comp (omval-to-mval γ (var i))))
-    -- a-goal = {!!}
-    --ctx-wk-clo : (γ : GCM.MEnv Γ) → (i : Γ ∋ (X `⇒ Y)) → (π : Γ ⊇ Γ) → Γ ⊇ (proj₁ (clo-to-comp (M.lookup i (gcmenv-to-menv γ {π = π} wkext-id))))
-    a-goal' : Wk (Γ ∙ X `⇒ Y)                                                 (proj₁ (clo-to-comp (M.lookup i (gcmenv-to-menv γ {π = wk-id} WkExt.wkext-id))))
-    a-goal' = wk-trans {!!} IHa
-    {-
-    b-goal' :   lam-term-to-comp (wk-omval (Wk.wk-wk wk-id) (proj₁ (lookup-term γ i is-func-type)) , wk-omval-term (Wk.wk-wk wk-id) (proj₂ (lookup-term γ i is-func-type)))
-              ≡ wk-comp (Wk.wk-cong a-goal') (proj₁ (proj₂ (clo-to-comp (M.lookup i (gcmenv-to-menv γ WkExt.wkext-id)))))
-    b-goal' = {!!}
-    -}
+
+    b-goal₀ : (lam-to-comp γ (var i)) ≡ (lam-to-comp γ (GCM.lookup i γ))
+    b-goal₀ = lam-to-comp-lookup γ i
+
+    b-goal : wk-comp (wk-cong (wk-wk wk-id)) (lam-to-comp γ (var i)) ≡ wk-comp (wk-cong (wk-wk IHa)) (proj₁ (proj₂ (clo-to-comp (M.lookup i (gcmenv-to-menv γ wkext-id)))))
+    b-goal = trans (cong (wk-comp (wk-cong (wk-wk wk-id))) b-goal₀) (cong (wk-comp (wk-cong (wk-wk wk-id))) IHb)
   in
-  {!!} --a-goal' , b-goal' , {!!}
+  wk-wk IHa , b-goal , wk-menv-wk (omval-to-mval γ (var i)) IHc
 clo-gc (γ · var i) (Syntax.var here) (wkext-wk p) rewrite (clo-gc-eq γ i) = clo-gc γ (var i) p
-clo-gc (γ ·﹝ M ╎ p₁ ╎ K ﹞) (Syntax.var (there i)) wkext-id = --rewrite sym (clo-gc-eq γ i) =
-  let -- DOABLE
+clo-gc {Γ = Γ ∙ `ℓ} (γ ·﹝ M ╎ p₁ ╎ K ﹞) (Syntax.var (there i)) wkext-id =
+  let
     IH = clo-gc γ (var i) {π = wk-id} wkext-id
     IHa : Wk (EvalGC.Ψ-gc (lookup-gc γ WkExt.wkext-id i)) (proj₁ (clo-to-comp (M.lookup i (gcmenv-to-menv γ WkExt.wkext-id))))
     IHa = proj₁ IH
@@ -1469,15 +1472,13 @@ clo-gc (γ ·﹝ M ╎ p₁ ╎ K ﹞) (Syntax.var (there i)) wkext-id = --rewri
     IHb = proj₁ (proj₂ IH)
     IHc : WkMEnv IHa (gcmenv-to-menv (EvalGC.ψ-gc (lookup-gc γ WkExt.wkext-id i)) WkExt.wkext-id) (proj₂ (proj₂ (clo-to-comp (M.lookup i (gcmenv-to-menv γ WkExt.wkext-id)))))
     IHc = proj₂ (proj₂ IH)
-    a-goal : Wk Γ (proj₁ (clo-to-comp (M.lookup i (gcmenv-to-menv γ {π = wk-id} WkExt.wkext-id))))
-    a-goal = {!!}
+    b-goal₀ : lam-to-comp (γ ·﹝ M ╎ p₁ ╎ K ﹞) (wk-omval (wk-wk wk-id) (GCM.lookup i γ)) ≡ wk-comp (wk-cong (wk-wk wk-id)) (lam-to-comp γ (GCM.lookup i γ))
+    b-goal₀ = sym (lam-to-comp-comm (γ ·﹝ M ╎ p₁ ╎ K ﹞) γ i (menv-wk-jump (menv-id γ) M p₁ K))
     b-goal :   lam-to-comp (EvalGC.ψ-gc (lookup-gc (γ ·﹝ M ╎ p₁ ╎ K ﹞) {π = wk-id} WkExt.wkext-id (there i))) (EvalGC.result (lookup-gc (γ ·﹝ M ╎ p₁ ╎ K ﹞) {π = wk-id} WkExt.wkext-id (there i)))
-             ≡ wk-comp (wk-cong (wk-wk a-goal)) (proj₁ (proj₂ (clo-to-comp (M.lookup i (gcmenv-to-menv γ WkExt.wkext-id)))))
-    b-goal = {!!}
-    c-goal : WkMEnv a-goal (gcmenv-to-menv γ WkExt.wkext-id) (proj₂ (proj₂ (clo-to-comp (M.lookup i (gcmenv-to-menv γ WkExt.wkext-id)))))
-    c-goal = {!!}
+             ≡ wk-comp (wk-cong (wk-wk IHa)) (proj₁ (proj₂ (clo-to-comp (M.lookup i (gcmenv-to-menv γ WkExt.wkext-id)))))
+    b-goal = trans b-goal₀ (cong (wk-comp (wk-cong (wk-wk wk-id))) IHb)
   in
-  wk-wk a-goal , b-goal , wk-menv-wk (jumpᵛ M (gcmenv-to-menv γ wkext-id) (gcmcstack-to-mcstack γ p₁ K)) c-goal
+  wk-wk IHa , b-goal , wk-menv-wk (jumpᵛ M (gcmenv-to-menv γ wkext-id) (gcmcstack-to-mcstack γ p₁ K)) IHc
 clo-gc (γ ·﹝ M ╎ p₁ ╎ K ﹞) (Syntax.var (there i)) (wkext-wk p) = clo-gc γ (var i) p
 
 
