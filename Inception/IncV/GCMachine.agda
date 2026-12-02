@@ -247,17 +247,23 @@ record MEnvDiamondSplit {Γ Ψ₁ Ψ₂ Δ : Ctx} (γ : MEnv Γ) (ψ₁ : MEnv �
 
 open MEnvDiamondSplit
 
+menvext-split-id : {γ : MEnv Γ} → MEnvExtSplit γ γ γ
+menvext-split-id {Γ = Γ} {γ = γ} = record { π-part₁ = wk-id ; π-part₂ = wk-id ; p-part₁ = wkext-id ; p-part₂ = wkext-id ; m-part₁ = menv-id γ ; m-part₂ = menv-id γ }
+
+menv-diamond-split-id : {γ : MEnv Γ} → MEnvDiamondSplit γ γ γ γ
+menv-diamond-split-id {Γ = Γ} {γ = γ} = record { Ψ-merge = Γ ; lhs-split = menvext-split-id ; mid-split = menvext-split-id ; rhs-split = menvext-split-id }
+
 squash-env : {Γ Ψ₁ Ψ₂ Δ : Ctx} → {γ : MEnv Γ} {ψ₁ : MEnv Ψ₁} {ψ₂ : MEnv Ψ₂} {δ : MEnv Δ} → MEnvExtSplit γ ψ₁ δ → MEnvExtSplit γ ψ₂ δ → MEnvDiamondSplit γ ψ₁ ψ₂ δ
-squash-env record { p-part₁ = wkext-id ; p-part₂ = wkext-id } record { p-part₁ = wkext-id ; p-part₂ = wkext-id } = {!!} --diamond-split-id
-squash-env record { p-part₁ = wkext-id ; p-part₂ = wkext-id } record { p-part₁ = wkext-id ; p-part₂ = (wkext-wk p-part₄) } = {!!} --diamond-split-id
-squash-env record { p-part₁ = wkext-id ; p-part₂ = wkext-id } record { p-part₁ = (wkext-wk p-part₃) ; p-part₂ = wkext-id } = {!!} --diamond-split-id
-squash-env record { p-part₁ = wkext-id ; p-part₂ = wkext-id } record { π-part₁ = wk-wk π₃ ; p-part₁ = (wkext-wk p-part₃) ; π-part₂ = wk-wk π₄ ; p-part₂ = (wkext-wk p-part₄) } = ql (wk-absurd wk-id (wk-trans π₃ (wk-wk π₄))) _
-squash-env record { p-part₁ = wkext-id ; p-part₂ = (wkext-wk p-part₂) } record { p-part₁ = wkext-id ; p-part₂ = wkext-id } = {!!} --diamond-split-id
+squash-env record { p-part₁ = wkext-id ; p-part₂ = wkext-id ; m-part₁ = menv-id _ ; m-part₂ = menv-id _ } record { p-part₁ = wkext-id ; p-part₂ = wkext-id ; m-part₁ = menv-id _ ; m-part₂ = menv-id _ } = menv-diamond-split-id
+squash-env record { p-part₁ = wkext-id ; p-part₂ = wkext-id ; m-part₁ = menv-id _ ; m-part₂ = menv-id _ } record { p-part₁ = wkext-id ; p-part₂ = (wkext-wk p-part₄) ; m-part₁ = menv-id _ ; m-part₂ = m-part₄ } = menv-diamond-split-id
+squash-env record { p-part₁ = wkext-id ; p-part₂ = wkext-id ; m-part₁ = menv-id _ ; m-part₂ = menv-id _ } record { p-part₁ = (wkext-wk p-part₃) ; p-part₂ = wkext-id ; m-part₁ = m-part₃ ; m-part₂ = menv-id _ } = menv-diamond-split-id
+squash-env record { p-part₁ = wkext-id ; p-part₂ = wkext-id ; m-part₁ = menv-id _ ; m-part₂ = menv-id _ } record { π-part₁ = wk-wk π₃ ; p-part₁ = (wkext-wk p-part₃) ; π-part₂ = wk-wk π₄ ; p-part₂ = (wkext-wk p-part₄) ; m-part₁ = m-part₃ ; m-part₂ = m-part₄ } = ql (wk-absurd wk-id (wk-trans π₃ (wk-wk π₄))) _
+squash-env record { p-part₁ = wkext-id ; p-part₂ = (wkext-wk p-part₂) ; m-part₁ = menv-id _ } record { p-part₁ = wkext-id ; p-part₂ = wkext-id ; m-part₁ = menv-id _ ; m-part₂ = menv-id _ } = menv-diamond-split-id
 squash-env {Γ = Γ} {Ψ₁ = Ψ₁} record { p-part₁ = wkext-id ; p-part₂ = (wkext-wk p-part₂) ; m-part₁ = menv-id _ ; m-part₂ = m-part₂ } record { p-part₁ = wkext-id ; p-part₂ = (wkext-wk p-part₄) ; m-part₁ = menv-id _ ; m-part₂ = m-part₄ } =
    record { Ψ-merge = Ψ₁ ;
-            lhs-split = {!!} ; --wkext-split-id ;
+            lhs-split = menvext-split-id ;
             mid-split = record { π-part₁ = wk-id ; p-part₁ = wkext-id ; p-part₂ = wkext-wk p-part₂ ; m-part₁ = menv-id _ ; m-part₂ = m-part₂ } ;
-            rhs-split = {!!} } --wkext-split-id }
+            rhs-split = menvext-split-id }
 squash-env {Γ = Γ ∙ X} {Ψ₁ = Ψ₁} record { p-part₁ = wkext-id ; p-part₂ = (wkext-wk p-part₂) ; m-part₁ = menv-id _ ; m-part₂ = m-part₂ } record { p-part₁ = (wkext-wk p-part₃) ; p-part₂ = wkext-id ; m-part₁ = m-part₃ ; m-part₂ = menv-id _ } =
   record { Ψ-merge = Γ ∙ X ;
            lhs-split = record { π-part₁ = wk-id ; p-part₁ = wkext-id ; p-part₂ = wkext-wk p-part₂ ; m-part₁ = menv-id _ ; m-part₂ = m-part₂ } ;
@@ -268,7 +274,7 @@ squash-env {Ψ₂ = Ψ₂ ∙ X} record { p-part₁ = wkext-id ; p-part₂ = (wk
            lhs-split = record { π-part₁ = wk-id ; p-part₁ = wkext-id ; p-part₂ = wkext-wk p-part₃ ; m-part₁ = menv-id _ ; m-part₂ = m-part₃ } ;
            mid-split = record { p-part₁ = wkext-wk p-part₃ ; p-part₂ = wkext-wk p-part₄ ; m-part₁ = m-part₃ ; m-part₂ = m-part₄ } ;
            rhs-split = record { π-part₂ = wk-id ; p-part₁ = wkext-wk p-part₃ ; p-part₂ = wkext-id ; m-part₁ = m-part₃ ; m-part₂ = menv-id _ } }
-squash-env record { p-part₁ = (wkext-wk p-part₁) ; p-part₂ = wkext-id } record { p-part₁ = wkext-id ; p-part₂ = wkext-id } = {!!} --diamond-split-id
+squash-env record { p-part₁ = (wkext-wk p-part₁) ; p-part₂ = wkext-id ; m-part₁ = m-part₁ ; m-part₂ = menv-id _ } record { p-part₁ = wkext-id ; p-part₂ = wkext-id ; m-part₁ = menv-id _ ; m-part₂ = menv-id _ } = menv-diamond-split-id
 squash-env {Γ = Γ ∙ X} record { p-part₁ = (wkext-wk p-part₁) ; p-part₂ = wkext-id ; m-part₁ = m-part₁ ; m-part₂ = menv-id _ } record { p-part₁ = wkext-id ; p-part₂ = (wkext-wk p-part₄) ; m-part₁ = menv-id _ ; m-part₂ = m-part₄ } =
   record { Ψ-merge = Γ ∙ X ;
            lhs-split = record { π-part₂ = wk-id ; p-part₁ = wkext-wk p-part₁ ; p-part₂ = wkext-id ; m-part₁ = m-part₁ ; m-part₂ = menv-id _ } ;
