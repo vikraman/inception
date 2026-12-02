@@ -437,7 +437,6 @@ lookup-gc (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) {π = wk-wk π} wkext-id i = ql (wk
 --
 
 lookup-gc : (γ : MEnv Γ) → {π : Γ ⊇ Δ} → (p : WkExt π) → Γ ∋ X → EvalGC γ p X
-lookup-gc ⋄ wkext-id ()
 lookup-gc {Γ = Γ ∙ X} (γ · 𝐖) {π = π} wkext-id here =
   record { Ψ-gc = Γ ∙ X ;
            ψ-gc = γ · 𝐖 ;
@@ -978,6 +977,7 @@ eval₁ W γ = proj₁-omval γ (eval γ W)
 eval₂ : Γ ⊢ᵛ (X `× Y) → MEnv Γ → OMVal Γ Y
 eval₂ W γ = proj₂-omval γ (eval γ W)
 
+{-
 lam-term-to-comp : Σ[ 𝐖 ∈ OMVal Γ (X `⇒ Y) ] (OMValTerm 𝐖) → (Γ ∙ X) ⊢ᶜ Y
 lam-term-to-comp ((lam M) , (is-lam M)) = M
 lam-term-to-comp ((var i) , ())
@@ -985,6 +985,14 @@ lam-term-to-comp ((var i) , ())
 lam-to-comp :  MEnv Γ → OMVal Γ (X `⇒ Y) → (Γ ∙ X) ⊢ᶜ Y
 lam-to-comp γ (lam M) = M
 lam-to-comp γ (var i) = lam-term-to-comp (lookup-term γ i is-func-type)
+-}
+
+lam-to-comp :  MEnv Γ → OMVal Γ (X `⇒ Y) → (Γ ∙ X) ⊢ᶜ Y
+lam-to-comp γ (lam M) = M
+lam-to-comp (γ · 𝐖) (var (there i)) = wk-comp (wk-cong (Wk.wk-wk wk-id)) (lam-to-comp γ (var i))
+lam-to-comp (γ · lam M) (var here) = wk-comp (wk-cong (wk-wk wk-id)) M
+lam-to-comp (γ · var i) (var here) = wk-comp (wk-cong (Wk.wk-wk wk-id)) (lam-to-comp γ (var i))
+lam-to-comp (γ ·﹝ M ╎ p ╎ K ﹞) (var (there i)) = wk-comp (wk-cong (Wk.wk-wk wk-id)) (lam-to-comp γ (var i))
 
 eval-app : MEnv Γ → Γ ⊢ᵛ (X `⇒ Y) → Γ ⊢ᵛ X
            → {π : Γ ⊇ Δ} → WkExt π → CStack Δ Y → CState
