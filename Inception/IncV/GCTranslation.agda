@@ -155,12 +155,12 @@ gc-wkext-id (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) (wk-cong π) = refl
 gc-wkext-id (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) (wk-wk π) = refl
 -}
 
-gc-wkext-id : (γ : GCM.MEnv Γ) → gc γ wkext-id ≡ γ
+gc-wkext-id : (γ : GCM.MEnv Γ) → proj₁ (gc γ wkext-id) ≡ γ
 gc-wkext-id ⋄ = refl
 gc-wkext-id (γ · x) = refl
 gc-wkext-id (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) = refl
 
-gc-menvext-l : (γ : GCM.MEnv Γ) → (δ : GCM.MEnv Δ) → {π₁ : Γ ⊇ Ψ} → (p₁ : WkExt π₁) → {π₂ : Ψ ⊇ Δ} → (p₂ : WkExt π₂) → {π₃ : Γ ⊇ Δ} → (MEnvExt π₃ γ δ) → MEnvExt π₂ (gc γ p₁) δ
+gc-menvext-l : (γ : GCM.MEnv Γ) → (δ : GCM.MEnv Δ) → {π₁ : Γ ⊇ Ψ} → (p₁ : WkExt π₁) → {π₂ : Ψ ⊇ Δ} → (p₂ : WkExt π₂) → {π₃ : Γ ⊇ Δ} → (MEnvExt π₃ γ δ) → MEnvExt π₂ (proj₁ (gc γ p₁)) δ
 --gc-menvext-l γ δ {π₁ = π₁} wkext-id wkext-id (menv-id π γ₁) rewrite gc-wkext-id γ π₁ = menv-id _ γ
 gc-menvext-l γ δ {π₁ = π₁} wkext-id wkext-id (menv-id γ₁) rewrite gc-wkext-id γ = menv-id γ
 --gc-menvext-l γ δ {π₁ = π₁} wkext-id wkext-id (menv-wk-omval {π = π} mx 𝐖) rewrite gc-wkext-id γ π₁ = ql (wk-absurd wk-id π) _
@@ -1669,18 +1669,18 @@ gcmstep-to-mstep (app→ {V = V} {W = W} {γ = γ} {π = π} {p = p} {K = K}) =
 
     M₁ = wk-comp (Wk.wk-cong π₁) (lam-to-comp (EvalGC.ψ-gc (eval-gc γ p V)) (EvalGC.result (eval-gc γ p V)))
     M₂ = (proj₁ (proj₂ (clo-to-comp (M.eval V (gcmenv-to-menv γ WkExt.wkext-id)))))
-    γ₁ = gcmenv-to-menv gc₁ WkExt.wkext-id                                        · omval-to-mval gc₁ mv₁
+    γ₁ = gcmenv-to-menv (proj₁ gc₁) WkExt.wkext-id                                        · omval-to-mval (proj₁ gc₁) mv₁
     γ₂ = proj₂ (proj₂ (clo-to-comp (M.eval V (gcmenv-to-menv γ WkExt.wkext-id)))) · M.eval W (gcmenv-to-menv γ WkExt.wkext-id)
 
     p₁ = ((WkExtSplit.p-part₁ (DiamondSplit.mid-split (squash (EvalGC.split (eval-gc γ p V)) (EvalGC.split (eval-gc γ p W))))))
-    K₀ = gcmcstack-to-mcstack gc₁ p₁ K
-    K₁ = gcmcstack-to-mcstack (gc₁ · mv₁) (WkExt.wkext-wk p₁) K
+    K₀ = gcmcstack-to-mcstack (proj₁ gc₁) p₁ K
+    K₁ = gcmcstack-to-mcstack (proj₁ gc₁ · mv₁) (WkExt.wkext-wk p₁) K
     K₂ = gcmcstack-to-mcstack γ p K
 
     cg = clo-gc γ V p
 
     ρ₀ : EvalGC.Ψ-gc (eval-gc γ p V) ⊇ proj₁ (clo-to-comp (M.eval V (gcmenv-to-menv γ {π = wk-id} wkext-id)))
-    ρ₀ = proj₁ cg --clo-gc-ctx γ V p
+    ρ₀ = proj₁ cg
 
     eq₀ : lam-to-comp (EvalGC.ψ-gc (eval-gc γ p V)) (EvalGC.result (eval-gc γ p V)) ≡ wk-comp (wk-cong ρ₀) M₂
     eq₀ = proj₁ (proj₂ cg)
@@ -1692,16 +1692,16 @@ gcmstep-to-mstep (app→ {V = V} {W = W} {γ = γ} {π = π} {p = p} {K = K}) =
     mx₀ : WkMEnv ρ₀ (gcmenv-to-menv (EvalGC.ψ-gc (eval-gc γ p V)) wkext-id) (proj₂ (proj₂ (clo-to-comp (M.eval V (gcmenv-to-menv γ wkext-id)))))
     mx₀ = proj₂ (proj₂ cg)
 
-    mx₁ : WkMEnv π₁ (gcmenv-to-menv gc₁ WkExt.wkext-id) (gcmenv-to-menv (EvalGC.ψ-gc (eval-gc γ p V)) {π = wk-id} wkext-id)
-    mx₁ = {!!}
+    mx₁ : WkMEnv π₁ (gcmenv-to-menv (proj₁ gc₁) WkExt.wkext-id) (gcmenv-to-menv (EvalGC.ψ-gc (eval-gc γ p V)) {π = wk-id} wkext-id)
+    mx₁ = {! !}
 
     wkm₀ : WkMVal (omval-to-mval (EvalGC.ψ-gc (eval-gc γ p W)) (EvalGC.result (eval-gc γ p W))) (M.eval W (gcmenv-to-menv γ WkExt.wkext-id))
     wkm₀ = eval-gc-wk γ W p
 
-    wkm₁ : WkMVal (omval-to-mval (gc γ p₂) (wk-omval π₃ (EvalGC.result (eval-gc γ p W)))) (omval-to-mval (EvalGC.ψ-gc (eval-gc γ p W)) (EvalGC.result (eval-gc γ p W)))
-    wkm₁ = {!!}
+    wkm₁ : WkMVal (omval-to-mval (proj₁ gc₁) (wk-omval π₃ (EvalGC.result (eval-gc γ p W)))) (omval-to-mval (EvalGC.ψ-gc (eval-gc γ p W)) (EvalGC.result (eval-gc γ p W)))
+    wkm₁ = {!-u!}
 
-    wkm : WkMVal (omval-to-mval (gc γ p₂) (wk-omval π₃ (EvalGC.result (eval-gc γ p W)))) (M.eval W (gcmenv-to-menv γ WkExt.wkext-id))
+    wkm : WkMVal (omval-to-mval (proj₁ gc₁) (wk-omval π₃ (EvalGC.result (eval-gc γ p W)))) (M.eval W (gcmenv-to-menv γ WkExt.wkext-id))
     wkm = wk-mval-trans wkm₁ wkm₀
 
     mx : WkMEnv (wk-cong (wk-trans π₁ ρ₀)) γ₁ γ₂
@@ -1715,9 +1715,9 @@ gcmstep-to-mstep (app→ {V = V} {W = W} {γ = γ} {π = π} {p = p} {K = K}) =
     ρ = wk-cong (wk-trans π₁ ρ₀)
 
     cseq₁ : K₁ ≡ K₀
-    cseq₁ = gcstackeq (menv-wk-omval (menv-id gc₁) mv₁) (wkext-wk p₁) p₁ K
+    cseq₁ = gcstackeq (menv-wk-omval (menv-id (proj₁ gc₁)) mv₁) (wkext-wk p₁) p₁ K
     cseq₂ : K₂ ≡ K₀
-    cseq₂ = gcstackeq {!!} p p₁ K
+    cseq₂ = gcstackeq (proj₂ gc₁) p p₁ K
 
     wk₁ : WkCState ⟨ M₁ ╎ γ₁ ╎ K₁ ⟩ ⟨ M₂ ╎ γ₂ ╎ K₂ ⟩
     wk₁ = wk-cstate-comp ρ eq mx (subst (λ x → WkCStack x K₂) (trans cseq₂ (sym cseq₁)) wk-cstack-id)
