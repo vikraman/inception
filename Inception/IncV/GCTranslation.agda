@@ -1656,7 +1656,72 @@ gcmstep-to-mstep (pmᶜ→ {W = W} {γ = γ} {M = M} {π = π} {p = p} {K = K}) 
     eqv = ≈ᴹ-bc (≈-wk₁ (wk-cstate-comp wk-id (sym (wk-comp-id-β M)) (wk-menv-cong (eval₂-wk γ W) (wk-menv-cong (eval₁-wk γ W) wk-menv-id)) wkcs))
   in
   _ , pmᶜ→ , eqv
-gcmstep-to-mstep (app→ {V = V} {W = W} {γ = γ} {π = π} {p = p} {K = K}) = {!!}
+gcmstep-to-mstep (app→ {V = V} {W = W} {γ = γ} {π = π} {p = p} {K = K}) =
+  let
+    π₁  = MEnvExtSplit.π-part₂ (MEnvDiamondSplit.lhs-split (squash-env (EvalGC.split (eval-gc γ p V)) (EvalGC.split (eval-gc γ p W))))
+    p₂  = MEnvExtSplit.p-part₂ (MEnvDiamondSplit.mid-split (squash-env (EvalGC.split (eval-gc γ p V)) (EvalGC.split (eval-gc γ p W))))
+    π₃  = MEnvExtSplit.π-part₂ (MEnvDiamondSplit.rhs-split (squash-env (EvalGC.split (eval-gc γ p V)) (EvalGC.split (eval-gc γ p W))))
+    gc₁ = gc γ p₂
+    mv₁ = wk-omval π₃ (EvalGC.result (eval-gc γ p W))
+
+    M₁ = wk-comp (Wk.wk-cong π₁) (lam-to-comp (EvalGC.ψ-gc (eval-gc γ p V)) (EvalGC.result (eval-gc γ p V)))
+    M₂ = (proj₁ (proj₂ (clo-to-comp (M.eval V (gcmenv-to-menv γ WkExt.wkext-id)))))
+    γ₁ = gcmenv-to-menv (proj₁ gc₁) WkExt.wkext-id                                        · omval-to-mval (proj₁ gc₁) mv₁
+    γ₂ = proj₂ (proj₂ (clo-to-comp (M.eval V (gcmenv-to-menv γ WkExt.wkext-id)))) · M.eval W (gcmenv-to-menv γ WkExt.wkext-id)
+
+    p₁ = ((MEnvExtSplit.p-part₁ (MEnvDiamondSplit.mid-split (squash-env (EvalGC.split (eval-gc γ p V)) (EvalGC.split (eval-gc γ p W))))))
+    K₀ = gcmcstack-to-mcstack (proj₁ gc₁) p₁ K
+    K₁ = gcmcstack-to-mcstack (proj₁ gc₁ · mv₁) (WkExt.wkext-wk p₁) K
+    K₂ = gcmcstack-to-mcstack γ p K
+
+    cg = clo-gc γ V p
+
+    ρ₀ : EvalGC.Ψ-gc (eval-gc γ p V) ⊇ proj₁ (clo-to-comp (M.eval V (gcmenv-to-menv γ {π = wk-id} wkext-id)))
+    ρ₀ = proj₁ cg
+
+    eq₀ : lam-to-comp (EvalGC.ψ-gc (eval-gc γ p V)) (EvalGC.result (eval-gc γ p V)) ≡ wk-comp (wk-cong ρ₀) M₂
+    eq₀ = proj₁ (proj₂ cg)
+    eq₁ : M₁ ≡ wk-comp (wk-cong π₁) (wk-comp (wk-cong ρ₀) M₂)
+    eq₁ = cong (wk-comp (wk-cong π₁)) eq₀
+    eq : M₁ ≡ wk-comp (wk-cong (wk-trans π₁ ρ₀)) M₂
+    eq = trans eq₁ (wk-comp-id-β (wk-comp (wk-cong (wk-trans π₁ ρ₀)) M₂))
+
+    mx₀ : WkMEnv ρ₀ (gcmenv-to-menv (EvalGC.ψ-gc (eval-gc γ p V)) wkext-id) (proj₂ (proj₂ (clo-to-comp (M.eval V (gcmenv-to-menv γ wkext-id)))))
+    mx₀ = proj₂ (proj₂ cg)
+
+    mx₁₁ : MEnvExt π₁ (MEnvDiamondSplit.ψ-merge (squash-env (EvalGC.split (eval-gc γ p V)) (EvalGC.split (eval-gc γ p W)))) (EvalGC.ψ-gc (eval-gc γ p V))
+    mx₁₁ = MEnvExtSplit.m-part₂ (MEnvDiamondSplit.lhs-split (squash-env (EvalGC.split (eval-gc γ p V)) (EvalGC.split (eval-gc γ p W))))
+
+    mx₁ : WkMEnv π₁ (gcmenv-to-menv (proj₁ gc₁) WkExt.wkext-id) (gcmenv-to-menv (EvalGC.ψ-gc (eval-gc γ p V)) {π = wk-id} wkext-id)
+    mx₁ = {! !}
+
+    wkm₀ : WkMVal (omval-to-mval (EvalGC.ψ-gc (eval-gc γ p W)) (EvalGC.result (eval-gc γ p W))) (M.eval W (gcmenv-to-menv γ WkExt.wkext-id))
+    wkm₀ = eval-gc-wk γ W p
+
+    wkm₁ : WkMVal (omval-to-mval (proj₁ gc₁) (wk-omval π₃ (EvalGC.result (eval-gc γ p W)))) (omval-to-mval (EvalGC.ψ-gc (eval-gc γ p W)) (EvalGC.result (eval-gc γ p W)))
+    wkm₁ = {!-u!}
+
+    wkm : WkMVal (omval-to-mval (proj₁ gc₁) (wk-omval π₃ (EvalGC.result (eval-gc γ p W)))) (M.eval W (gcmenv-to-menv γ WkExt.wkext-id))
+    wkm = wk-mval-trans wkm₁ wkm₀
+
+    mx : WkMEnv (wk-cong (wk-trans π₁ ρ₀)) γ₁ γ₂
+    mx = wk-menv-cong wkm (wk-MEnvᴹ-trans mx₁ mx₀)
+
+    ρ : Wk (MEnvDiamondSplit.Ψ-merge (squash-env (EvalGC.split (eval-gc γ p V)) (EvalGC.split (eval-gc γ p W))) ∙ X) (proj₁ (clo-to-comp (M.eval V (gcmenv-to-menv γ {π = wk-id} wkext-id))) ∙ X)
+    ρ = wk-cong (wk-trans π₁ ρ₀)
+
+    cseq₁ : K₁ ≡ K₀
+    cseq₁ = gcstackeq (menv-wk-omval (menv-id (proj₁ gc₁)) mv₁) (wkext-wk p₁) p₁ K
+    cseq₂ : K₂ ≡ K₀
+    cseq₂ = gcstackeq (proj₂ gc₁) p p₁ K
+
+    wk₁ : WkCState ⟨ M₁ ╎ γ₁ ╎ K₁ ⟩ ⟨ M₂ ╎ γ₂ ╎ K₂ ⟩
+    wk₁ = wk-cstate-comp ρ eq mx (subst (λ x → WkCStack x K₂) (trans cseq₂ (sym cseq₁)) wk-cstack-id)
+
+    eqv = ≈ᴹ-bc (≈-wk₁ wk₁)
+  in
+  _ , app→ , eqv
+
 {-
   let
     π₁  = WkExtSplit.π-part₂ (DiamondSplit.lhs-split (squash (EvalGC.split (eval-gc γ p V)) (EvalGC.split (eval-gc γ p W))))
