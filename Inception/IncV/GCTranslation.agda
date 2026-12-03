@@ -53,6 +53,19 @@ gcmcstate-to-mcstate ⟨ γ ╎ M ╎ p ╎ K ⟩ = ⟨ M ╎ gcmenv-to-menv γ 
 
 --------------------------------------------------------------------------
 
+menvext-to-wkmenv : {π : Γ ⊇ Δ} {γ : GCM.MEnv Γ} {δ : GCM.MEnv Δ} → MEnvExt π γ δ → WkMEnv π (gcmenv-to-menv γ wkext-id) (gcmenv-to-menv δ wkext-id)
+menvext-to-wkmenv {π = wk-ε} {γ = ⋄} {δ = ⋄} (menv-id γ) = wk-menv-ε
+menvext-to-wkmenv {π = wk-cong π} {γ = γ · x} {δ = δ · _} (menv-id γ₁) = wk-menv-id
+menvext-to-wkmenv {π = wk-cong π} {γ = γ · x} {δ = δ ·﹝ x₁ ╎ x₂ ╎ x₃ ﹞} ()
+menvext-to-wkmenv {π = wk-cong π} {γ = γ ·﹝ x ╎ x₁ ╎ x₂ ﹞} {δ = δ · x₃} ()
+menvext-to-wkmenv {π = wk-cong π} {γ = γ ·﹝ x ╎ x₁ ╎ x₂ ﹞} {δ = δ ·﹝ _ ╎ _ ╎ _ ﹞} (menv-id γ₁) = wk-menv-id
+menvext-to-wkmenv {π = wk-wk π} {γ = γ · x} {δ = ⋄} (menv-wk-omval mx 𝐖) = wk-menv-wk (omval-to-mval γ x) (menvext-to-wkmenv mx)
+menvext-to-wkmenv {π = wk-wk π} {γ = γ · x} {δ = δ · x₁} (menv-wk-omval mx 𝐖) = wk-menv-wk (omval-to-mval γ x) (menvext-to-wkmenv mx)
+menvext-to-wkmenv {π = wk-wk π} {γ = γ · x} {δ = δ ·﹝ x₁ ╎ x₂ ╎ x₃ ﹞} (menv-wk-omval mx 𝐖) = wk-menv-wk (omval-to-mval γ x) (menvext-to-wkmenv mx)
+menvext-to-wkmenv {π = wk-wk π} {γ = γ ·﹝ x ╎ x₁ ╎ x₂ ﹞} {δ = ⋄} (menv-wk-jump mx M r K) = wk-menv-wk (jumpᵛ x (gcmenv-to-menv γ wkext-id) (gcmcstack-to-mcstack γ x₁ x₂)) (menvext-to-wkmenv mx)
+menvext-to-wkmenv {π = wk-wk π} {γ = γ ·﹝ x ╎ x₁ ╎ x₂ ﹞} {δ = δ · x₃} (menv-wk-jump mx M r K) = wk-menv-wk (jumpᵛ x (gcmenv-to-menv γ wkext-id) (gcmcstack-to-mcstack γ x₁ x₂)) (menvext-to-wkmenv mx)
+menvext-to-wkmenv {π = wk-wk π} {γ = γ ·﹝ x ╎ x₁ ╎ x₂ ﹞} {δ = δ ·﹝ x₃ ╎ x₄ ╎ x₅ ﹞} (menv-wk-jump mx M r K) = wk-menv-wk (jumpᵛ x (gcmenv-to-menv γ wkext-id) (gcmcstack-to-mcstack γ x₁ x₂)) (menvext-to-wkmenv mx)
+
 menvext-to-wkext : {π : Γ ⊇ Δ} {γ : GCM.MEnv Γ} {δ : GCM.MEnv Δ} → MEnvExt π γ δ → WkExt π
 --menvext-to-wkext {π = wk-ε} {γ = ⋄} {δ = ⋄} (menv-id π γ) = wkext-id
 menvext-to-wkext {π = wk-ε} {γ = ⋄} {δ = ⋄} (menv-id γ) = wkext-id
@@ -1478,6 +1491,31 @@ clo-gc {Γ = Γ ∙ `ℓ} (γ ·﹝ M ╎ p₁ ╎ K ﹞) (Syntax.var (there i))
   wk-wk IHa , b-goal , wk-menv-wk (jumpᵛ M (gcmenv-to-menv γ wkext-id) (gcmcstack-to-mcstack γ p₁ K)) IHc
 clo-gc (γ ·﹝ M ╎ p₁ ╎ K ﹞) (Syntax.var (there i)) (wkext-wk p) = clo-gc γ (var i) p
 
+{-
+    mx₁₀ : MEnvExt (MEnvExtSplit.π-part₂ (MEnvDiamondSplit.mid-split squashed)) γ (MEnvDiamondSplit.ψ-merge squashed)
+    mx₁₀ = (MEnvExtSplit.m-part₂ (MEnvDiamondSplit.mid-split squashed))
+
+    mx₁₁ : MEnvExt π₁ (MEnvDiamondSplit.ψ-merge squashed) (EvalGC.ψ-gc (eval-gc γ p V))
+    mx₁₁ = MEnvExtSplit.m-part₂ (MEnvDiamondSplit.lhs-split (squash-env (EvalGC.split (eval-gc γ p V)) (EvalGC.split (eval-gc γ p W))))
+
+    mx₁₂ : MEnvExt π₁ (proj₁ (gc γ (MEnvExtSplit.p-part₂ (MEnvDiamondSplit.mid-split squashed)))) (EvalGC.ψ-gc (eval-gc γ p V))
+    mx₁₂ = {!!}
+-}
+
+merge-gc-eq : {Γ Ψ₁ Ψ₂ Δ : Ctx} {γ : GCM.MEnv Γ} {ψ₁ : GCM.MEnv Ψ₁} {ψ₂ : GCM.MEnv Ψ₂} {δ : GCM.MEnv Δ} → (DS : MEnvDiamondSplit γ ψ₁ ψ₂ δ) → (MEnvDiamondSplit.ψ-merge DS) ≡ (proj₁ (gc γ (MEnvExtSplit.p-part₂ (MEnvDiamondSplit.mid-split DS))))
+merge-gc-eq {γ = ⋄} {ψ₁ = ψ₁} {ψ₂ = ψ₂} {δ = δ} record { Ψ-merge = Ψ-merge ; ψ-merge = ⋄ ; lhs-split = lhs-split ; mid-split = record { π-part₁ = π-part₁ ; π-part₂ = π-part₂ ; p-part₁ = p-part₁ ; p-part₂ = wkext-id ; m-part₁ = m-part₁ ; m-part₂ = m-part₂ } ; rhs-split = rhs-split } = refl
+merge-gc-eq {γ = γ · x} {ψ₁ = ψ₁} {ψ₂ = ψ₂} {δ = δ} record { Ψ-merge = Ψ-merge ; ψ-merge = ⋄ ; lhs-split = lhs-split ; mid-split = record { π-part₁ = π-part₁ ; π-part₂ = (wk-wk π-part₂) ; p-part₁ = p-part₁ ; p-part₂ = (wkext-wk p-part₂) ; m-part₁ = m-part₁ ; m-part₂ = (menv-wk-omval m-part₂ 𝐖) } ; rhs-split = rhs-split } = merge-gc-eq {γ = γ} (record { Ψ-merge = ε ; ψ-merge = ⋄ ; lhs-split = lhs-split ; mid-split = record { π-part₁ = π-part₁ ; π-part₂ = π-part₂ ; p-part₁ = p-part₁ ; p-part₂ = p-part₂ ; m-part₁ = m-part₁ ; m-part₂ = m-part₂} ; rhs-split = lhs-split})
+merge-gc-eq {γ = γ ·﹝ x ╎ x₁ ╎ x₂ ﹞} {ψ₁ = ψ₁} {ψ₂ = ψ₂} {δ = δ} record { Ψ-merge = Ψ-merge ; ψ-merge = ⋄ ; lhs-split = lhs-split ; mid-split = record { π-part₁ = π-part₁ ; π-part₂ = (wk-wk π-part₂) ; p-part₁ = p-part₁ ; p-part₂ = (wkext-wk p-part₂) ; m-part₁ = m-part₁ ; m-part₂ = (menv-wk-jump m-part₂ M r K) } ; rhs-split = rhs-split } = merge-gc-eq {γ = γ} (record { Ψ-merge = ε ; ψ-merge = ⋄ ; lhs-split = lhs-split ; mid-split = record { π-part₁ = π-part₁ ; π-part₂ = π-part₂ ; p-part₁ = p-part₁ ; p-part₂ = p-part₂ ; m-part₁ = m-part₁ ; m-part₂ = m-part₂} ; rhs-split = lhs-split})
+
+merge-gc-eq {γ = γ · 𝐖} {ψ₁ = ψ₁} {ψ₂ = ψ₂} {δ = δ} record { Ψ-merge = Ψ-merge ; ψ-merge = (ψ-merge · 𝐖) ; lhs-split = lhs-split ; mid-split = record { π-part₁ = π-part₁ ; π-part₂ = π-part₂ ; p-part₁ = p-part₁ ; p-part₂ = wkext-id ; m-part₁ = m-part₁ ; m-part₂ = (menv-id γ₁) } ; rhs-split = rhs-split } = refl
+merge-gc-eq {γ = γ · 𝐖} {ψ₁ = ψ₁} {ψ₂ = ψ₂} {δ = δ} record { Ψ-merge = Ψ-merge ; ψ-merge = (ψ-merge · 𝐕) ; lhs-split = lhs-split ; mid-split = record { π-part₁ = π-part₁ ; π-part₂ = (wk-wk π-part₂) ; p-part₁ = p-part₁ ; p-part₂ = (wkext-wk p-part₂) ; m-part₁ = m-part₁ ; m-part₂ = (menv-wk-omval m-part₂ 𝐖₁) } ; rhs-split = rhs-split } = merge-gc-eq {γ = γ} (record { ψ-merge = ψ-merge · 𝐕 ; lhs-split = lhs-split ; mid-split = record { π-part₁ = π-part₁ ; π-part₂ = π-part₂ ; p-part₁ = p-part₁ ; p-part₂ = p-part₂ ; m-part₁ = m-part₁ ; m-part₂ = m-part₂} ; rhs-split = lhs-split})
+merge-gc-eq {γ = γ ·﹝ M ╎ p ╎ K ﹞} {ψ₁ = ψ₁} {ψ₂ = ψ₂} {δ = δ} record { Ψ-merge = Ψ-merge ; ψ-merge = (ψ-merge · 𝐕) ; lhs-split = lhs-split ; mid-split = record { π-part₁ = π-part₁ ; π-part₂ = (wk-wk π-part₂) ; p-part₁ = p-part₁ ; p-part₂ = (wkext-wk p-part₂) ; m-part₁ = m-part₁ ; m-part₂ = (menv-wk-jump m-part₂ M₁ r K₁) } ; rhs-split = rhs-split } = merge-gc-eq {γ = γ} (record { ψ-merge = ψ-merge · 𝐕 ; lhs-split = lhs-split ; mid-split = record { π-part₁ = π-part₁ ; π-part₂ = π-part₂ ; p-part₁ = p-part₁ ; p-part₂ = p-part₂ ; m-part₁ = m-part₁ ; m-part₂ = m-part₂} ; rhs-split = lhs-split})
+
+merge-gc-eq {γ = γ · 𝐖} {ψ₁ = ψ₁} {ψ₂ = ψ₂} {δ = δ} record { Ψ-merge = Ψ-merge ; ψ-merge = (ψ-merge ·﹝ M ╎ p ╎ K ﹞) ; lhs-split = lhs-split ; mid-split = record { π-part₁ = π-part₁ ; π-part₂ = (wk-wk π-part₂) ; p-part₁ = p-part₁ ; p-part₂ = (wkext-wk p-part₂) ; m-part₁ = m-part₁ ; m-part₂ = (menv-wk-omval m-part₂ 𝐖₁) } ; rhs-split = rhs-split } = merge-gc-eq {γ = γ} (record { ψ-merge = ψ-merge ·﹝ M ╎ p ╎ K ﹞ ; lhs-split = lhs-split ; mid-split = record { π-part₁ = π-part₁ ; π-part₂ = π-part₂ ; p-part₁ = p-part₁ ; p-part₂ = p-part₂ ; m-part₁ = m-part₁ ; m-part₂ = m-part₂} ; rhs-split = lhs-split})
+
+merge-gc-eq {γ = γ ·﹝ M ╎ p ╎ K ﹞} {ψ₁ = ψ₁} {ψ₂ = ψ₂} {δ = δ} record { Ψ-merge = Ψ-merge ; ψ-merge = (ψ-merge ·﹝ M₁ ╎ p₁ ╎ K₁ ﹞) ; lhs-split = lhs-split ; mid-split = record { π-part₁ = π-part₁ ; π-part₂ = (wk-cong π-part₃) ; p-part₁ = p-part₁ ; p-part₂ = wkext-id ; m-part₁ = m-part₁ ; m-part₂ = (menv-id γ₁) } ; rhs-split = rhs-split } = refl
+merge-gc-eq {γ = γ ·﹝ M ╎ p ╎ K ﹞} {ψ₁ = ψ₁} {ψ₂ = ψ₂} {δ = δ} record { Ψ-merge = Ψ-merge ; ψ-merge = (ψ-merge ·﹝ M₁ ╎ p₁ ╎ K₁ ﹞) ; lhs-split = lhs-split ; mid-split = record { π-part₁ = π-part₁ ; π-part₂ = (wk-wk π-part₂) ; p-part₁ = p-part₁ ; p-part₂ = (wkext-wk p-part₂) ; m-part₁ = m-part₁ ; m-part₂ = (menv-wk-jump m-part₂ M₂ r K₂) } ; rhs-split = rhs-split } = merge-gc-eq {γ = γ} (record { ψ-merge = ψ-merge ·﹝ M₁ ╎ p₁ ╎ K₁ ﹞ ; lhs-split = lhs-split ; mid-split = record { π-part₁ = π-part₁ ; π-part₂ = π-part₂ ; p-part₁ = p-part₁ ; p-part₂ = p-part₂ ; m-part₁ = m-part₁ ; m-part₂ = m-part₂} ; rhs-split = lhs-split})
+
 
 --not used
 {-
@@ -1616,6 +1654,7 @@ gcmstep-to-mstep (app→ {V = V} {W = W} {γ = γ} {π = π} {p = p} {K = K}) =
   _ , app→ , eqv
 -}
 
+
 gcmstep-to-mstep : {σ σ₁ : GCM.CState} → (σ →ᴳ σ₁) → Σ[ σᴹ ∈ M.CState ] (((gcmcstate-to-mcstate σ) →ᴹ σᴹ) × σᴹ ≈ᴹ (gcmcstate-to-mcstate σ₁))
 
 gcmstep-to-mstep (eval→ {W = W} {γ = γ} {π = π} {p = p} {K = K}) = _ , eval→ , ≈ᴹ-bc (≈-wk₁ (wk-cstate-result (eval-gc-wk γ W p) (wk-cstack γ p W K)))
@@ -1658,9 +1697,11 @@ gcmstep-to-mstep (pmᶜ→ {W = W} {γ = γ} {M = M} {π = π} {p = p} {K = K}) 
   _ , pmᶜ→ , eqv
 gcmstep-to-mstep (app→ {V = V} {W = W} {γ = γ} {π = π} {p = p} {K = K}) =
   let
-    π₁  = MEnvExtSplit.π-part₂ (MEnvDiamondSplit.lhs-split (squash-env (EvalGC.split (eval-gc γ p V)) (EvalGC.split (eval-gc γ p W))))
-    p₂  = MEnvExtSplit.p-part₂ (MEnvDiamondSplit.mid-split (squash-env (EvalGC.split (eval-gc γ p V)) (EvalGC.split (eval-gc γ p W))))
-    π₃  = MEnvExtSplit.π-part₂ (MEnvDiamondSplit.rhs-split (squash-env (EvalGC.split (eval-gc γ p V)) (EvalGC.split (eval-gc γ p W))))
+    squashed = (squash-env (EvalGC.split (eval-gc γ p V)) (EvalGC.split (eval-gc γ p W)))
+
+    π₁  = MEnvExtSplit.π-part₂ (MEnvDiamondSplit.lhs-split squashed)
+    p₂  = MEnvExtSplit.p-part₂ (MEnvDiamondSplit.mid-split squashed)
+    π₃  = MEnvExtSplit.π-part₂ (MEnvDiamondSplit.rhs-split squashed)
     gc₁ = gc γ p₂
     mv₁ = wk-omval π₃ (EvalGC.result (eval-gc γ p W))
 
@@ -1689,17 +1730,26 @@ gcmstep-to-mstep (app→ {V = V} {W = W} {γ = γ} {π = π} {p = p} {K = K}) =
     mx₀ : WkMEnv ρ₀ (gcmenv-to-menv (EvalGC.ψ-gc (eval-gc γ p V)) wkext-id) (proj₂ (proj₂ (clo-to-comp (M.eval V (gcmenv-to-menv γ wkext-id)))))
     mx₀ = proj₂ (proj₂ cg)
 
-    mx₁₁ : MEnvExt π₁ (MEnvDiamondSplit.ψ-merge (squash-env (EvalGC.split (eval-gc γ p V)) (EvalGC.split (eval-gc γ p W)))) (EvalGC.ψ-gc (eval-gc γ p V))
+    mx₁₀ : MEnvExt (MEnvExtSplit.π-part₂ (MEnvDiamondSplit.mid-split squashed)) γ (MEnvDiamondSplit.ψ-merge squashed)
+    mx₁₀ = (MEnvExtSplit.m-part₂ (MEnvDiamondSplit.mid-split squashed))
+
+    mx₁₁ : MEnvExt π₁ (MEnvDiamondSplit.ψ-merge squashed) (EvalGC.ψ-gc (eval-gc γ p V))
     mx₁₁ = MEnvExtSplit.m-part₂ (MEnvDiamondSplit.lhs-split (squash-env (EvalGC.split (eval-gc γ p V)) (EvalGC.split (eval-gc γ p W))))
 
+    mx₁₂ : MEnvExt π₁ (proj₁ (gc γ (MEnvExtSplit.p-part₂ (MEnvDiamondSplit.mid-split squashed)))) (EvalGC.ψ-gc (eval-gc γ p V))
+    mx₁₂ = subst (λ x → MEnvExt π₁ x (EvalGC.ψ-gc (eval-gc γ p V))) (merge-gc-eq squashed) mx₁₁
+
     mx₁ : WkMEnv π₁ (gcmenv-to-menv (proj₁ gc₁) WkExt.wkext-id) (gcmenv-to-menv (EvalGC.ψ-gc (eval-gc γ p V)) {π = wk-id} wkext-id)
-    mx₁ = {! !}
+    mx₁ = menvext-to-wkmenv mx₁₂
 
     wkm₀ : WkMVal (omval-to-mval (EvalGC.ψ-gc (eval-gc γ p W)) (EvalGC.result (eval-gc γ p W))) (M.eval W (gcmenv-to-menv γ WkExt.wkext-id))
     wkm₀ = eval-gc-wk γ W p
 
+    wkm₁₁ : WkMVal (omval-to-mval (proj₁ (gc γ (MEnvExtSplit.p-part₂ (MEnvDiamondSplit.mid-split squashed)))) (wk-omval π₃ (EvalGC.result (eval-gc γ p W)))) (omval-to-mval (EvalGC.ψ-gc (eval-gc γ p W)) (EvalGC.result (eval-gc γ p W)))
+    wkm₁₁ = {!!}
+
     wkm₁ : WkMVal (omval-to-mval (proj₁ gc₁) (wk-omval π₃ (EvalGC.result (eval-gc γ p W)))) (omval-to-mval (EvalGC.ψ-gc (eval-gc γ p W)) (EvalGC.result (eval-gc γ p W)))
-    wkm₁ = {!-u!}
+    wkm₁ = wkm₁₁
 
     wkm : WkMVal (omval-to-mval (proj₁ gc₁) (wk-omval π₃ (EvalGC.result (eval-gc γ p W)))) (M.eval W (gcmenv-to-menv γ WkExt.wkext-id))
     wkm = wk-mval-trans wkm₁ wkm₀
@@ -1721,71 +1771,3 @@ gcmstep-to-mstep (app→ {V = V} {W = W} {γ = γ} {π = π} {p = p} {K = K}) =
     eqv = ≈ᴹ-bc (≈-wk₁ wk₁)
   in
   _ , app→ , eqv
-
-{-
-  let
-    π₁  = WkExtSplit.π-part₂ (DiamondSplit.lhs-split (squash (EvalGC.split (eval-gc γ p V)) (EvalGC.split (eval-gc γ p W))))
-    p₂  = WkExtSplit.p-part₂ (DiamondSplit.mid-split (squash (EvalGC.split (eval-gc γ p V)) (EvalGC.split (eval-gc γ p W))))
-    π₃  = WkExtSplit.π-part₂ (DiamondSplit.rhs-split (squash (EvalGC.split (eval-gc γ p V)) (EvalGC.split (eval-gc γ p W))))
-    gc₁ = gc γ p₂
-    mv₁ = wk-omval π₃ (EvalGC.result (eval-gc γ p W))
-
-    M₁ = wk-comp (Wk.wk-cong π₁) (lam-to-comp (EvalGC.ψ-gc (eval-gc γ p V)) (EvalGC.result (eval-gc γ p V)))
-    M₂ = (proj₁ (proj₂ (clo-to-comp (M.eval V (gcmenv-to-menv γ WkExt.wkext-id)))))
-    γ₁ = gcmenv-to-menv (proj₁ gc₁) WkExt.wkext-id                                        · omval-to-mval (proj₁ gc₁) mv₁
-    γ₂ = proj₂ (proj₂ (clo-to-comp (M.eval V (gcmenv-to-menv γ WkExt.wkext-id)))) · M.eval W (gcmenv-to-menv γ WkExt.wkext-id)
-
-    p₁ = ((WkExtSplit.p-part₁ (DiamondSplit.mid-split (squash (EvalGC.split (eval-gc γ p V)) (EvalGC.split (eval-gc γ p W))))))
-    K₀ = gcmcstack-to-mcstack (proj₁ gc₁) p₁ K
-    K₁ = gcmcstack-to-mcstack (proj₁ gc₁ · mv₁) (WkExt.wkext-wk p₁) K
-    K₂ = gcmcstack-to-mcstack γ p K
-
-    cg = clo-gc γ V p
-
-    ρ₀ : EvalGC.Ψ-gc (eval-gc γ p V) ⊇ proj₁ (clo-to-comp (M.eval V (gcmenv-to-menv γ {π = wk-id} wkext-id)))
-    ρ₀ = proj₁ cg
-
-    eq₀ : lam-to-comp (EvalGC.ψ-gc (eval-gc γ p V)) (EvalGC.result (eval-gc γ p V)) ≡ wk-comp (wk-cong ρ₀) M₂
-    eq₀ = proj₁ (proj₂ cg)
-    eq₁ : M₁ ≡ wk-comp (wk-cong π₁) (wk-comp (wk-cong ρ₀) M₂)
-    eq₁ = cong (wk-comp (wk-cong π₁)) eq₀
-    eq : M₁ ≡ wk-comp (wk-cong (wk-trans π₁ ρ₀)) M₂
-    eq = trans eq₁ (wk-comp-id-β (wk-comp (wk-cong (wk-trans π₁ ρ₀)) M₂))
-
-    mx₀ : WkMEnv ρ₀ (gcmenv-to-menv (EvalGC.ψ-gc (eval-gc γ p V)) wkext-id) (proj₂ (proj₂ (clo-to-comp (M.eval V (gcmenv-to-menv γ wkext-id)))))
-    mx₀ = proj₂ (proj₂ cg)
-
-    mx₁ : WkMEnv π₁ (gcmenv-to-menv (proj₁ gc₁) WkExt.wkext-id) (gcmenv-to-menv (EvalGC.ψ-gc (eval-gc γ p V)) {π = wk-id} wkext-id)
-    mx₁ = {! !}
-
-    wkm₀ : WkMVal (omval-to-mval (EvalGC.ψ-gc (eval-gc γ p W)) (EvalGC.result (eval-gc γ p W))) (M.eval W (gcmenv-to-menv γ WkExt.wkext-id))
-    wkm₀ = eval-gc-wk γ W p
-
-    wkm₁ : WkMVal (omval-to-mval (proj₁ gc₁) (wk-omval π₃ (EvalGC.result (eval-gc γ p W)))) (omval-to-mval (EvalGC.ψ-gc (eval-gc γ p W)) (EvalGC.result (eval-gc γ p W)))
-    wkm₁ = {!-u!}
-
-    wkm : WkMVal (omval-to-mval (proj₁ gc₁) (wk-omval π₃ (EvalGC.result (eval-gc γ p W)))) (M.eval W (gcmenv-to-menv γ WkExt.wkext-id))
-    wkm = wk-mval-trans wkm₁ wkm₀
-
-    mx : WkMEnv (wk-cong (wk-trans π₁ ρ₀)) γ₁ γ₂
-    mx = wk-menv-cong wkm (wk-MEnvᴹ-trans mx₁ mx₀)
-
-    -- not used
-    -- ρ₁ : Wk (DiamondSplit.Ψ-merge (squash (EvalGC.split (eval-gc γ p V)) (EvalGC.split (eval-gc γ p W)))) (EvalGC.Ψ-gc (eval-gc γ p V))
-    -- ρ₁ = merge₁-wk (EvalGC.split (eval-gc γ p V)) (EvalGC.split (eval-gc γ p W))
-
-    ρ : Wk (DiamondSplit.Ψ-merge (squash (EvalGC.split (eval-gc γ p V)) (EvalGC.split (eval-gc γ p W))) ∙ X) (proj₁ (clo-to-comp (M.eval V (gcmenv-to-menv γ {π = wk-id} wkext-id))) ∙ X)
-    ρ = wk-cong (wk-trans π₁ ρ₀)
-
-    cseq₁ : K₁ ≡ K₀
-    cseq₁ = gcstackeq (menv-wk-omval (menv-id (proj₁ gc₁)) mv₁) (wkext-wk p₁) p₁ K
-    cseq₂ : K₂ ≡ K₀
-    cseq₂ = gcstackeq (proj₂ gc₁) p p₁ K
-
-    wk₁ : WkCState ⟨ M₁ ╎ γ₁ ╎ K₁ ⟩ ⟨ M₂ ╎ γ₂ ╎ K₂ ⟩
-    wk₁ = wk-cstate-comp ρ eq mx (subst (λ x → WkCStack x K₂) (trans cseq₂ (sym cseq₁)) wk-cstack-id)
-
-    eqv = ≈ᴹ-bc (≈-wk₁ wk₁)
-  in
-  _ , app→ , eqv
--}
