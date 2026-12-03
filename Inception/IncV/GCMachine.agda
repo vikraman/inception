@@ -373,6 +373,321 @@ record EvalGC {Γ Δ : Ctx} (γ : MEnv Γ) {π : Γ ⊇ Δ} (p : WkExt π) (X : 
   field
     Ψ-gc : Ctx
     ψ-gc : MEnv Ψ-gc
+    split : MEnvExtSplit γ ψ-gc (proj₁ (gc γ p))
+    menvext : MEnvExt (π-part₂ split) γ ψ-gc -- TODO: remove (included in above)
+    result : OMVal Ψ-gc X
+
+open EvalGC
+
+lookup-gc : (γ : MEnv Γ) → {π : Γ ⊇ Δ} → (p : WkExt π) → Γ ∋ X → EvalGC γ p X
+
+lookup-gc {Γ = Γ} γ wkext-id i =
+  record { Ψ-gc = Γ ;
+           ψ-gc = γ ;
+           split = record { π-part₁ = wk-id ;
+                            π-part₂ = wk-id ;
+                            p-part₁ = wkext-id ;
+                            p-part₂ = wkext-id ;
+                            m-part₁ = gc-menvext γ WkExt.wkext-id ;
+                            m-part₂ = menv-id γ } ;
+           menvext = menv-id γ ;
+           result = lookup i γ }
+
+lookup-gc {Δ = Δ} (γ · unit) {π = wk-wk π} (wkext-wk wx) here =
+  record { ψ-gc = proj₁ (gc γ wx) ;
+           split = record { π-part₁ = wk-id ;
+                            π-part₂ = wk-wk π ;
+                            p-part₁ = wkext-id ;
+                            p-part₂ = wkext-wk wx ;
+                            m-part₁ = menv-id (proj₁ (gc γ wx)) ;
+                            m-part₂ = menv-wk-omval (gc-menvext γ wx) unit } ;
+           menvext = menv-wk-omval (gc-menvext γ wx) unit ;
+           result = unit }
+lookup-gc (γ · pair 𝐕 𝐖) {π = wk-wk π} (wkext-wk wx) here =
+  record { ψ-gc = γ ;
+           split = record { π-part₁ = π ;
+                            π-part₂ = wk-wk wk-id ;
+                            p-part₁ = wx ;
+                            p-part₂ = wkext-wk wkext-id ;
+                            m-part₁ = gc-menvext γ wx ;
+                            m-part₂ = menv-wk-omval (menv-id γ) (pair 𝐕 𝐖) } ;
+           --menvext = menv-wk-omval (menv-id wk-id γ) (pair 𝐕 𝐖) ;
+           menvext = menv-wk-omval (menv-id γ) (pair 𝐕 𝐖) ;
+           result = pair 𝐕 𝐖 }
+lookup-gc (γ · lam M) {π = wk-wk π} (wkext-wk wx) here =
+  record { ψ-gc = γ ;
+           split = record { π-part₁ = π ;
+                            π-part₂ = wk-wk wk-id ;
+                            p-part₁ = wx ;
+                            p-part₂ = wkext-wk wkext-id ;
+                            m-part₁ = gc-menvext γ wx ;
+                            m-part₂ = menv-wk-omval (menv-id γ) (lam M) } ;
+           --menvext = menv-wk-omval (menv-id wk-id γ) (lam M) ;
+           menvext = menv-wk-omval (menv-id γ) (lam M) ;
+           result = lam M }
+lookup-gc (γ · var i) {π = wk-wk π} (wkext-wk wx) here =
+  let
+    IH = lookup-gc γ wx i
+  in
+  record { ψ-gc = ψ-gc IH ;
+           split = record { π-part₁ = π-part₁ (split IH) ;
+                            π-part₂ = wk-wk (π-part₂ (split IH)) ;
+                            p-part₁ = p-part₁ (split IH) ;
+                            p-part₂ = wkext-wk (p-part₂ (split IH)) ;
+                            m-part₁ = m-part₁ (split IH) ;
+                            m-part₂ = menv-wk-omval (m-part₂ (split IH)) (var i) } ;
+           menvext = menv-wk-omval (menvext IH) (var i) ;
+           result = result IH }
+lookup-gc (γ · (dat D)) {π = wk-wk π} (wkext-wk wx) here =
+  record { ψ-gc = γ ;
+           split = record { π-part₁ = π ;
+                            π-part₂ = wk-wk wk-id ;
+                            p-part₁ = wx ;
+                            p-part₂ = wkext-wk wkext-id ;
+                            m-part₁ = gc-menvext γ wx ;
+                            m-part₂ = menv-wk-omval (menv-id γ) (dat D) } ;
+           --menvext = menv-wk-omval (menv-id wk-id γ) (dat D) ;
+           menvext = menv-wk-omval (menv-id γ) (dat D) ;
+           result = dat D }
+lookup-gc (γ · (dat D)) {π = wk-wk π} (wkext-wk wx) (there i) =
+  let
+    IH = lookup-gc γ wx i
+  in
+  record { ψ-gc = ψ-gc IH ;
+           split = record { π-part₁ = π-part₁ (split IH) ;
+                            π-part₂ = wk-wk (π-part₂ (split IH)) ;
+                            p-part₁ = p-part₁ (split IH) ;
+                            p-part₂ = wkext-wk (p-part₂ (split IH)) ;
+                            m-part₁ = m-part₁ (split IH) ;
+                            m-part₂ = menv-wk-omval (m-part₂ (split IH)) (dat D) } ;
+           menvext = menv-wk-omval (menvext IH) (dat D) ;
+           result = result IH }
+lookup-gc (γ · unit) {π = wk-wk π} (wkext-wk wx) (there i) =
+  let
+    IH = lookup-gc γ wx i
+  in
+  record { ψ-gc = ψ-gc IH ;
+           split = record { π-part₁ = π-part₁ (split IH) ;
+                            π-part₂ = wk-wk (π-part₂ (split IH)) ;
+                            p-part₁ = p-part₁ (split IH) ;
+                            p-part₂ = wkext-wk (p-part₂ (split IH)) ;
+                            m-part₁ = m-part₁ (split IH) ;
+                            m-part₂ = menv-wk-omval (m-part₂ (split IH)) unit } ;
+           menvext = menv-wk-omval (menvext IH) unit ;
+           result = result IH }
+lookup-gc (γ · pair 𝐕 𝐖) {π = wk-wk π} (wkext-wk wx) (there i) =
+  let
+    IH = lookup-gc γ wx i
+  in
+  record { ψ-gc = ψ-gc IH ;
+           split = record { π-part₁ = π-part₁ (split IH) ;
+                            π-part₂ = wk-wk (π-part₂ (split IH)) ;
+                            p-part₁ = p-part₁ (split IH) ;
+                            p-part₂ = wkext-wk (p-part₂ (split IH)) ;
+                            m-part₁ = m-part₁ (split IH) ;
+                            m-part₂ = menv-wk-omval (m-part₂ (split IH)) (pair 𝐕 𝐖) } ;
+           menvext = menv-wk-omval (menvext IH) (pair 𝐕 𝐖) ;
+           result = result IH }
+lookup-gc (γ · lam M) {π = wk-wk π} (wkext-wk wx) (there i) =
+  let
+    IH = lookup-gc γ wx i
+  in
+  record { ψ-gc = ψ-gc IH ;
+           split = record { π-part₁ = π-part₁ (split IH) ;
+                            π-part₂ = wk-wk (π-part₂ (split IH)) ;
+                            p-part₁ = p-part₁ (split IH) ;
+                            p-part₂ = wkext-wk (p-part₂ (split IH)) ;
+                            m-part₁ = m-part₁ (split IH) ;
+                            m-part₂ = menv-wk-omval (m-part₂ (split IH)) (lam M) } ;
+           menvext = menv-wk-omval (menvext IH) (lam M) ;
+           result = result IH }
+lookup-gc (γ · var i₂) {π = wk-wk π} (wkext-wk wx) (there i) =
+  let
+    IH = lookup-gc γ wx i
+  in
+  record { ψ-gc = ψ-gc IH ;
+           split = record { π-part₁ = π-part₁ (split IH) ;
+                            π-part₂ = wk-wk (π-part₂ (split IH)) ;
+                            p-part₁ = p-part₁ (split IH) ;
+                            p-part₂ = wkext-wk (p-part₂ (split IH)) ;
+                            m-part₁ = m-part₁ (split IH) ;
+                            m-part₂ = menv-wk-omval (m-part₂ (split IH)) (var i₂) } ;
+           menvext = menv-wk-omval (menvext IH) (var i₂) ;
+           result = result IH }
+lookup-gc (γ ·﹝ M ╎ wx ╎ K ﹞) {π = π} (wkext-wk wx₁) here =
+  record { ψ-gc = γ ·﹝ M ╎ wx ╎ K ﹞ ;
+           split = record { π-part₂ = wk-id ;
+                            p-part₁ = wkext-wk wx₁ ;
+                            p-part₂ = wkext-id ;
+                            m-part₁ = gc-menvext (γ ·﹝ M ╎ wx ╎ K ﹞) (WkExt.wkext-wk wx₁) ;
+                            m-part₂ = menv-id (γ ·﹝ M ╎ wx ╎ K ﹞) } ;
+           --menvext = menv-id wk-id (γ ·﹝ M ╎ wx ╎ K ﹞) ;
+           menvext = menv-id (γ ·﹝ M ╎ wx ╎ K ﹞) ;
+           result = var here }
+lookup-gc (γ ·﹝ M ╎ wx ╎ K ﹞) (wkext-wk wx₁) (there i) =
+  let
+    IH = lookup-gc γ wx₁ i
+  in
+  record { ψ-gc = ψ-gc IH ;
+           split = record { π-part₁ = π-part₁ (split IH) ;
+                            π-part₂ = wk-wk (π-part₂ (split IH)) ;
+                            p-part₁ = p-part₁ (split IH) ;
+                            p-part₂ = wkext-wk (p-part₂ (split IH)) ;
+                            m-part₁ = m-part₁ (split IH) ;
+                            m-part₂ = menv-wk-jump (m-part₂ (split IH)) M wx K } ;
+           menvext = menv-wk-jump (menvext IH) M wx K ;
+           result = result IH }
+
+eval : MEnv Γ → Γ ⊢ᵛ X → OMVal Γ X
+eval γ (var i) = lookup i γ
+eval γ (lam M) = lam M
+eval γ (pair V W) = pair (eval γ V) (eval γ W)
+eval γ unit = unit
+eval γ (dat D) = dat D
+eval γ (op o a) = dat (apply o a)
+
+eval-gc : (γ : MEnv Γ) → {π : Γ ⊇ Δ} → (p : WkExt π) → Γ ⊢ᵛ X → EvalGC γ p X
+eval-gc γ wx (var i) = lookup-gc γ wx i
+eval-gc γ {π = π} wx (lam M) =
+  record { ψ-gc = γ ;
+           split = record { π-part₁ = π ;
+                            π-part₂ = wk-id ;
+                            p-part₁ = wx ;
+                            p-part₂ = wkext-id ;
+                            m-part₁ = gc-menvext γ wx ;
+                            m-part₂ = menv-id γ } ;
+           --menvext = menv-id wk-id γ ;
+           menvext = menv-id γ ;
+           result = lam M }
+eval-gc γ wx (pair V W) =
+  let
+    IH₁ = eval-gc γ wx V
+    IH₂ = eval-gc γ wx W
+    --m = squash (split IH₁) (split IH₂)
+    m = squash-env (split IH₁) (split IH₂)
+    s = mid-split m
+  in
+  record { ψ-gc = ψ-merge m ; --proj₁ (gc γ (p-part₂ (mid-split m))) ;
+           split = mid-split m;
+           menvext = m-part₂ (mid-split m) ; --gc-menvext γ (p-part₂ (mid-split m)) ;
+           result = pair (wk-omval (π-part₂ (lhs-split m)) (result IH₁)) (wk-omval (π-part₂ (rhs-split m)) (result IH₂)) }
+eval-gc {Δ = Δ} γ wkext-id unit =
+  record { ψ-gc = γ ;
+           split = record { π-part₁ = wk-id ;
+                            π-part₂ = wk-id ;
+                            p-part₁ = wkext-id ;
+                            p-part₂ = wkext-id ;
+                            m-part₁ = gc-menvext γ WkExt.wkext-id ;
+                            m-part₂ = menv-id γ } ;
+           --menvext = menv-id wk-id γ ;
+           menvext = menv-id γ ;
+           result = unit }
+eval-gc {Δ = Δ} γ wkext-id (dat D) =
+  record { ψ-gc = γ ;
+           split = record { π-part₁ = wk-id ;
+                            π-part₂ = wk-id ;
+                            p-part₁ = wkext-id ;
+                            p-part₂ = wkext-id ;
+                            m-part₁ = gc-menvext γ WkExt.wkext-id ;
+                            m-part₂ = menv-id γ } ;
+           --menvext = menv-id wk-id γ ;
+           menvext = menv-id γ ;
+           result = dat D }
+eval-gc {Δ = Δ} γ wkext-id (op o a) =
+  record { ψ-gc = γ ;
+           split = record { π-part₁ = wk-id ;
+                            π-part₂ = wk-id ;
+                            p-part₁ = wkext-id ;
+                            p-part₂ = wkext-id ;
+                            m-part₁ = gc-menvext γ WkExt.wkext-id ;
+                            m-part₂ = menv-id γ } ;
+           --menvext = menv-id wk-id γ ;
+           menvext = menv-id γ ;
+           result = dat (apply o a) }
+eval-gc {Δ = Δ} (γ · 𝐖) (wkext-wk wx) unit =
+  let
+    IH = eval-gc γ wx unit
+  in
+  record { ψ-gc = ψ-gc IH ;
+           split = record { π-part₁ = π-part₁ (split IH) ;
+                            π-part₂ = wk-wk (π-part₂ (split IH)) ;
+                            p-part₁ = p-part₁ (split IH) ;
+                            p-part₂ = wkext-wk (p-part₂ (split IH)) ;
+                            m-part₁ = m-part₁ (split IH) ;
+                            m-part₂ = menv-wk-omval (m-part₂ (split IH)) 𝐖 } ;
+           menvext = menv-wk-omval (menvext IH) 𝐖 ;
+           result = unit }
+eval-gc {Δ = Δ} (γ · 𝐖) (wkext-wk wx) (dat D) =
+  let
+    IH = eval-gc γ wx (dat D)
+  in
+  record { ψ-gc = ψ-gc IH ;
+           split = record { π-part₁ = π-part₁ (split IH) ;
+                            π-part₂ = wk-wk (π-part₂ (split IH)) ;
+                            p-part₁ = p-part₁ (split IH) ;
+                            p-part₂ = wkext-wk (p-part₂ (split IH)) ;
+                            m-part₁ = m-part₁ (split IH) ;
+                            m-part₂ = menv-wk-omval (m-part₂ (split IH)) 𝐖 } ;
+           menvext = menv-wk-omval (menvext IH) 𝐖 ;
+           result = dat D }
+eval-gc {Δ = Δ} (γ · 𝐖) (wkext-wk wx) (op o a) =
+  let
+    IH = eval-gc γ wx (op o a)
+  in
+  record { ψ-gc = ψ-gc IH ;
+           split = record { π-part₁ = π-part₁ (split IH) ;
+                            π-part₂ = wk-wk (π-part₂ (split IH)) ;
+                            p-part₁ = p-part₁ (split IH) ;
+                            p-part₂ = wkext-wk (p-part₂ (split IH)) ;
+                            m-part₁ = m-part₁ (split IH) ;
+                            m-part₂ = menv-wk-omval (m-part₂ (split IH)) 𝐖 } ;
+           menvext = menv-wk-omval (menvext IH) 𝐖 ;
+           result = dat (apply o a) }
+eval-gc {Δ = Δ} (γ ·﹝ M ╎ p ╎ K ﹞) (wkext-wk wx) unit =
+  let
+    IH = eval-gc γ wx unit
+  in
+  record { ψ-gc = ψ-gc IH ;
+           split = record { π-part₁ = π-part₁ (split IH) ;
+                            π-part₂ = wk-wk (π-part₂ (split IH)) ;
+                            p-part₁ = p-part₁ (split IH) ;
+                            p-part₂ = wkext-wk (p-part₂ (split IH)) ;
+                            m-part₁ = m-part₁ (split IH) ;
+                            m-part₂ = menv-wk-jump (m-part₂ (split IH)) M p K } ;
+           menvext = menv-wk-jump (menvext IH) M p K ;
+           result = unit }
+eval-gc {Δ = Δ} (γ ·﹝ M ╎ p ╎ K ﹞) (wkext-wk wx) (dat D) =
+  let
+    IH = eval-gc γ wx (dat D)
+  in
+  record { ψ-gc = ψ-gc IH ;
+           split = record { π-part₁ = π-part₁ (split IH) ;
+                            π-part₂ = wk-wk (π-part₂ (split IH)) ;
+                            p-part₁ = p-part₁ (split IH) ;
+                            p-part₂ = wkext-wk (p-part₂ (split IH)) ;
+                            m-part₁ = m-part₁ (split IH) ;
+                            m-part₂ = menv-wk-jump (m-part₂ (split IH)) M p K } ;
+           menvext = menv-wk-jump (menvext IH) M p K ;
+           result = dat D }
+eval-gc {Δ = Δ} (γ ·﹝ M ╎ p ╎ K ﹞) (wkext-wk wx) (op o a) =
+  let
+    IH = eval-gc γ wx (op o a)
+  in
+  record { ψ-gc = ψ-gc IH ;
+           split = record { π-part₁ = π-part₁ (split IH) ;
+                            π-part₂ = wk-wk (π-part₂ (split IH)) ;
+                            p-part₁ = p-part₁ (split IH) ;
+                            p-part₂ = wkext-wk (p-part₂ (split IH)) ;
+                            m-part₁ = m-part₁ (split IH) ;
+                            m-part₂ = menv-wk-jump (m-part₂ (split IH)) M p K } ;
+           menvext = menv-wk-jump (menvext IH) M p K ;
+           result = dat (apply o a) }
+
+{- AAA
+record EvalGC {Γ Δ : Ctx} (γ : MEnv Γ) {π : Γ ⊇ Δ} (p : WkExt π) (X : Ty) : Set where
+  field
+    Ψ-gc : Ctx
+    ψ-gc : MEnv Ψ-gc
     split : WkExtSplit Γ Ψ-gc Δ
     menvext : MEnvExt (π-part₂ split) γ ψ-gc
     result : OMVal Ψ-gc X
@@ -640,6 +955,7 @@ eval-gc {Δ = Δ} (γ ·﹝ M ╎ p ╎ K ﹞) (wkext-wk wx) (op o a) =
            menvext = menv-wk-jump (menvext IH) M p K ;
            result = dat (apply o a) }
 
+AAA -}
 --------------------------------------------------------------------------
 
 str-dat : OMVal Γ `𝓅 → {π : Γ ⊇ Δ} → (WkExt π) → (MEnv Γ) → OMVal Δ `𝓅
@@ -744,7 +1060,8 @@ eval-app γ V W p K =
     v = eval-gc γ p V
     w = eval-gc γ p W
     M = lam-to-comp (ψ-gc v) (result v)
-    m = squash (split v) (split w)
+    --m = squash (split v) (split w)
+    m = squash-env (split v) (split w)
     δ = proj₁ (gc γ (p-part₂ (mid-split m)))
     𝐖 = wk-omval (π-part₂ (rhs-split m)) (result w)
   in
@@ -828,3 +1145,4 @@ halting-state ⟨ γ ╎ push _ _ ╎ p ╎ K ⟩ normal = ql (normal push→) _
 halting-state ⟨ γ ╎ app _ _ ╎ p ╎ K ⟩ normal = ql (normal app→) _
 halting-state ⟨ γ ╎ rec _ _ ╎ p ╎ K ⟩ normal = ql (normal rec→) _
 halting-state ⟨ γ ╎ inc _ _ ╎ p ╎ K ⟩ normal = ql (normal inc→) _
+
