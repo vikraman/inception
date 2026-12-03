@@ -1779,3 +1779,14 @@ gcmstep-to-mstep (app→ {V = V} {W = W} {γ = γ} {π = π} {p = p} {K = K}) =
     eqv = ≈ᴹ-bc (≈-wk₁ wk₁)
   in
   _ , app→ , eqv
+
+
+gcmstep-to-mstep-eqv : {σ σ₁ : GCM.CState} {σᴹ : M.CState} → (σ →ᴳ σ₁) → ((gcmcstate-to-mcstate σ) →ᴹ σᴹ) → σᴹ ≈ᴹ (gcmcstate-to-mcstate σ₁)
+gcmstep-to-mstep-eqv {σ₁ = σ₁} {σᴹ = σᴹ} σ→ᵀᴹσ₁ mσ→ᴹσᴹ =
+  let
+    t = gcmstep-to-mstep σ→ᵀᴹσ₁
+    t₁ = proj₂ (proj₂ t)
+    goal : σᴹ ≈ᴹ gcmcstate-to-mcstate σ₁
+    goal = subst (λ x → x ≈ᴹ gcmcstate-to-mcstate σ₁) (M.determinismꟲ′ (proj₁ (proj₂ t)) mσ→ᴹσᴹ) t₁
+  in
+  goal

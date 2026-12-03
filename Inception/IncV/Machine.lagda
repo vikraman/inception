@@ -193,6 +193,15 @@ determinismꟲ rec→ rec→ = refl
 determinismꟲ pmᶜ→ pmᶜ→ = refl
 determinismꟲ app→ app→ = refl
 
+determinismꟲ′ : {σ σ₁ σ₂ : CState} → (s₁ : σ →ᶜ σ₁) → (s₂ : σ →ᶜ σ₂) → (σ₁ ≡ σ₂)
+determinismꟲ′ eval→ eval→ = refl
+determinismꟲ′ return→ return→ = refl
+determinismꟲ′ push→ push→ = refl
+determinismꟲ′ inc→ inc→ = refl
+determinismꟲ′ rec→ rec→ = refl
+determinismꟲ′ pmᶜ→ pmᶜ→ = refl
+determinismꟲ′ app→ app→ = refl
+
 open Reduction _→ᶜ_ public
   renaming (_~>*_ to _→ᶜ*_)
 
