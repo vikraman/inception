@@ -1736,8 +1736,10 @@ gcmstep-to-mstep (app→ {V = V} {W = W} {γ = γ} {π = π} {p = p} {K = K}) =
     mx₁₁ : MEnvExt π₁ (MEnvDiamondSplit.ψ-merge squashed) (EvalGC.ψ-gc (eval-gc γ p V))
     mx₁₁ = MEnvExtSplit.m-part₂ (MEnvDiamondSplit.lhs-split (squash-env (EvalGC.split (eval-gc γ p V)) (EvalGC.split (eval-gc γ p W))))
 
+    mge = merge-gc-eq squashed
+
     mx₁₂ : MEnvExt π₁ (proj₁ (gc γ (MEnvExtSplit.p-part₂ (MEnvDiamondSplit.mid-split squashed)))) (EvalGC.ψ-gc (eval-gc γ p V))
-    mx₁₂ = subst (λ x → MEnvExt π₁ x (EvalGC.ψ-gc (eval-gc γ p V))) (merge-gc-eq squashed) mx₁₁
+    mx₁₂ = subst (λ x → MEnvExt π₁ x (EvalGC.ψ-gc (eval-gc γ p V))) mge mx₁₁
 
     mx₁ : WkMEnv π₁ (gcmenv-to-menv (proj₁ gc₁) WkExt.wkext-id) (gcmenv-to-menv (EvalGC.ψ-gc (eval-gc γ p V)) {π = wk-id} wkext-id)
     mx₁ = menvext-to-wkmenv mx₁₂
@@ -1745,8 +1747,14 @@ gcmstep-to-mstep (app→ {V = V} {W = W} {γ = γ} {π = π} {p = p} {K = K}) =
     wkm₀ : WkMVal (omval-to-mval (EvalGC.ψ-gc (eval-gc γ p W)) (EvalGC.result (eval-gc γ p W))) (M.eval W (gcmenv-to-menv γ WkExt.wkext-id))
     wkm₀ = eval-gc-wk γ W p
 
+    mx₂₁ : MEnvExt π₃ (MEnvDiamondSplit.ψ-merge squashed) (EvalGC.ψ-gc (eval-gc γ p W))
+    mx₂₁ = MEnvExtSplit.m-part₂ (MEnvDiamondSplit.rhs-split squashed)
+
+    mx₂ : MEnvExt π₃ (proj₁ (gc γ p₂)) (EvalGC.ψ-gc (eval-gc γ p W))
+    mx₂ = subst (λ x → MEnvExt π₃ x (EvalGC.ψ-gc (eval-gc γ p W))) mge mx₂₁
+
     wkm₁₁ : WkMVal (omval-to-mval (proj₁ (gc γ (MEnvExtSplit.p-part₂ (MEnvDiamondSplit.mid-split squashed)))) (wk-omval π₃ (EvalGC.result (eval-gc γ p W)))) (omval-to-mval (EvalGC.ψ-gc (eval-gc γ p W)) (EvalGC.result (eval-gc γ p W)))
-    wkm₁₁ = {!!}
+    wkm₁₁ = omval-wk (EvalGC.result (eval-gc γ p W)) mx₂
 
     wkm₁ : WkMVal (omval-to-mval (proj₁ gc₁) (wk-omval π₃ (EvalGC.result (eval-gc γ p W)))) (omval-to-mval (EvalGC.ψ-gc (eval-gc γ p W)) (EvalGC.result (eval-gc γ p W)))
     wkm₁ = wkm₁₁
