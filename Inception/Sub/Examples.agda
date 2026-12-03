@@ -7,8 +7,8 @@ open import Inception.Sub.Syntax
 open import Inception.Sub.Machine `𝟙 renaming (_→ᶜ_ to _→ᴹ_; exec to execᴹ)
 import Inception.Sub.TelescopeMachine `𝟙 as TM
 open TM renaming (_→ᶜ_ to _→ᵀᴹ_)
-import Inception.Sub.GCMachine `𝟙 as GCM
-open GCM renaming (_→ᶜ_ to _→ᴳ_)
+-- import Inception.Sub.GCMachine `𝟙 as GCM
+-- open GCM renaming (_→ᶜ_ to _→ᴳ_)
 open import Inception.Sub.Simulation `𝟙
 
 open import Data.Product using (_,_)
@@ -18,7 +18,6 @@ open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 ex15 : ε ⊢ᶜ (`𝟙)
 ex15 = push (push (app (lam {X = `𝟙} (sub (var (var here)) (return unit))) unit) (return unit)) (return unit)
 
-{-
 module Mexamples where
 
   open StarReasoning _→ᴹ_
@@ -37,7 +36,6 @@ module Mexamples where
       ⟶⟨ eval→ ⟩ ⟨ unitᵛ ╎ ◻ ⟩ ∎)
       , _)
   _ = refl
--}
 
 module TMexamples where
 
@@ -61,6 +59,7 @@ module TMexamples where
       ⟶⟨ eval→ ⟩ TM.⟨ TM.eval (wk-val (wk-cong (wk-wk (wk-trans (wk-wk wk-id) wk-id))) unit) (⋄ · TM.eval unit ⋄ · TM.eval unit (⋄ · TM.eval unit ⋄) · TM.eval (wk-val (wk-cong (wk-wk wk-id)) unit) (⋄ · TM.eval unit ⋄ · TM.eval unit (⋄ · TM.eval unit ⋄))) ； ⋄ · TM.eval unit ⋄ · TM.eval unit (⋄ · TM.eval unit ⋄) · TM.eval (wk-val (wk-cong (wk-wk wk-id)) unit) (⋄ · TM.eval unit ⋄ · TM.eval unit (⋄ · TM.eval unit ⋄)) ╎ wk-wk (wk-trans (wk-wk (wk-trans (wk-wk wk-id) wk-id)) wk-ε) ╎ ◻ ⟩ ∎ ))
   _ = refl
 
+{-
 module GCMexamples where
 
   open StarReasoning _→ᴳ_
@@ -80,3 +79,4 @@ module GCMexamples where
 
   -- _ : (execᴳ-quick ex15) ≡ (GCM.⟨ ⋄ ； unit ╎ wkext-ε ╎ ◻ ⟩ , (push→ ◅ push→ ◅ app→ ◅ sub→ ◅ var→ ◅ eval→ ◅ return→ ◅ eval→ ◅ return→ ◅ eval→ ◅ ε))
   -- _ = refl
+-}
