@@ -53,56 +53,16 @@ module Gexamples where
 
   open StarReasoning _→ᴳ_
 
-  --_ : execᴳ ex1 ≡ (_ , _ , push→ ◅ push→ ◅ app→ ◅ inc→ ◅ rec→ ◅ eval→ ◅ return→ ◅ eval→ ◅ return→ ◅ eval→ ◅ ε)
-  --_ = refl
-
-  --_ : execᴳ-quick ex1 ≡ (_ , (push→ ◅ push→ ◅ app→ ◅ inc→ ◅ rec→ ◅ eval→ ◅ return→ ◅ eval→ ◅ return→ ◅ eval→ ◅ ε))
-  --_ = refl
-
-
-
-{-
-
-module TMexamples where
-
-  open StarReasoning _→ᵀᴹ_
-  open Reduction _→ᵀᴹ_ renaming (_~>*_ to _→ᵀᴹ*_)
-
-  _ : (execᵀᴹ ex15) ≡ (_ , _ , (push→ ◅ push→ ◅ app→ ◅ sub→ ◅ var→ ◅ eval→ ◅ return→ ◅ eval→ ◅ return→ ◅ eval→ ◅ ε))
+  _ : execᴳ-quick ex1 ≡ (_ , (begin
+                              ⟨ ⋄ ╎ push (push (app (lam (inc (rec (var here) (dat 1)) (return (dat 2)))) (dat 3)) (return (dat 4))) (return (dat 5)) ╎ wkext-id ╎ GCM.◻ ⟩
+                  ⟶⟨ push→ ⟩ ⟨ ⋄ ╎ push (app (lam (inc (rec (var here) (dat 1)) (return (dat 2)))) (dat 3)) (return (dat 4)) ╎ WkExt.wkext-id ╎ < return (dat 5) ； wkext-id >∷ ◻ ⟩
+                  ⟶⟨ push→ ⟩ ⟨ ⋄ ╎ app (lam (inc (rec (var here) (dat 1)) (return (dat 2)))) (dat 3) ╎ WkExt.wkext-id ╎ < return (dat 4) ； WkExt.wkext-id >∷ (< return (dat 5) ； wkext-id >∷ ◻) ⟩
+                  ⟶⟨ app→ ⟩  ⟨ ⋄ · dat 3 ╎ inc (rec (var _∋_.here) (dat 1)) (return (dat 2)) ╎ WkExt.wkext-wk WkExt.wkext-id ╎ < return (dat 4) ； WkExt.wkext-id >∷ (< return (dat 5) ； WkExt.wkext-id >∷ ◻) ⟩
+                  ⟶⟨ inc→ ⟩  ⟨ ⋄ · dat 3 ·﹝ return (dat 2) ╎ WkExt.wkext-wk WkExt.wkext-id ╎ < return (dat 4) ； WkExt.wkext-id >∷ (< return (dat 5) ； WkExt.wkext-id >∷ ◻) ﹞ ╎ rec (var here) (dat 1) ╎ wkext-wk (WkExt.wkext-wk WkExt.wkext-id) ╎ < return (dat 4) ； WkExt.wkext-id >∷ (< return (dat 5) ； WkExt.wkext-id >∷ ◻) ⟩
+                  ⟶⟨ rec→ ⟩  ⟨ ⋄ · dat 3 · dat 1 ╎ return (dat 2) ╎ WkExt.wkext-wk (WkExt.wkext-wk WkExt.wkext-id) ╎ < return (dat 4) ； WkExt.wkext-id >∷ (< return (dat 5) ； WkExt.wkext-id >∷ ◻) ⟩
+                  ⟶⟨ eval→ ⟩  ⟨_；_╎_╎_⟩ ⋄ (dat 2) WkExt.wkext-id (< return (dat 4) ； WkExt.wkext-id >∷ (< return (dat 5) ； WkExt.wkext-id >∷ ◻))
+                  ⟶⟨ return→ ⟩ ⟨ ⋄ · dat 2 ╎ return (dat 4) ╎ wkext-wk wkext-id ╎ < return (dat 5) ； WkExt.wkext-id >∷ ◻ ⟩
+                  ⟶⟨ eval→ ⟩ ⟨_；_╎_╎_⟩ ⋄ (dat 4) WkExt.wkext-id (< return (dat 5) ； WkExt.wkext-id >∷ ◻)
+                  ⟶⟨ return→ ⟩ ⟨ ⋄ · (dat 4) ╎  return (dat 5) ╎ wkext-wk wkext-id ╎ ◻ ⟩
+                  ⟶⟨ eval→ ⟩ ⟨_；_╎_╎_⟩ ⋄ (dat 5) wkext-id ◻ ∎))
   _ = refl
-
-  _ : (execᵀᴹ ex15) ≡ (TM.⟨ unit ； ⋄ · unit · unit · unit ╎ wk-wk (wk-wk (wk-wk wk-ε)) ╎ ◻ ⟩ , _ , (begin
-                 TM.⟨ ex15 ╎ ⋄ ╎ wk-ε ╎ TM.◻ ⟩
-      ⟶⟨ push→ ⟩ TM.⟨ push (app (lam (sub (var (var here)) (return unit))) unit) (return unit) ╎ ⋄ ╎ wk-id ╎ TM.< return unit ； ⋄ ； wk-ε >∷ ◻ ⟩
-      ⟶⟨ push→ ⟩ TM.⟨ app (lam (sub (var (var here)) (return unit))) unit ╎ ⋄ ╎ wk-id ╎ TM.< return unit ； ⋄ ； wk-id >∷ (TM.< return unit ； ⋄ ； wk-ε >∷ ◻) ⟩
-      ⟶⟨ app→ ⟩ TM.⟨ sub (var (var here)) (return unit) ╎ ⋄ · TM.eval unit ⋄ ╎ wk-wk wk-id ╎ TM.< return unit ； ⋄ ； wk-id >∷ (TM.< return unit ； ⋄ ； wk-ε >∷ ◻) ⟩
-      ⟶⟨ sub→ ⟩ TM.⟨ var (var here) ╎ ⋄ · TM.eval unit ⋄ ·﹝ return unit ╎ wk-wk wk-id ╎ TM.< return unit ； ⋄ ； wk-id >∷ (TM.< return unit ； ⋄ ； wk-ε >∷ ◻) ﹞ ╎ wk-wk (wk-wk wk-id) ╎ TM.< return unit ； ⋄ ； wk-id >∷ (TM.< return unit ； ⋄ ； wk-ε >∷ ◻) ⟩
-      ⟶⟨ var→ ⟩ TM.⟨ return unit ╎ ⋄ · TM.eval unit ⋄ ╎ wk-wk wk-id ╎ TM.< return unit ； ⋄ ； wk-id >∷ (TM.< return unit ； ⋄ ； wk-ε >∷ ◻) ⟩
-      ⟶⟨ eval→ ⟩ TM.⟨ TM.eval unit (⋄ · TM.eval unit ⋄) ； ⋄ · TM.eval unit ⋄ ╎ wk-wk wk-id ╎ TM.< return unit ； ⋄ ； wk-id >∷ (TM.< return unit ； ⋄ ； wk-ε >∷ ◻) ⟩
-      ⟶⟨ return→ ⟩ TM.⟨ return (wk-val (wk-cong (wk-wk wk-id)) unit) ╎ ⋄ · TM.eval unit ⋄ · TM.eval unit (⋄ · TM.eval unit ⋄) ╎ wk-wk (wk-trans (wk-wk wk-id) wk-id) ╎ TM.< return unit ； ⋄ ； wk-ε >∷ ◻ ⟩
-      ⟶⟨ eval→ ⟩ TM.⟨ TM.eval (wk-val (wk-cong (wk-wk wk-id)) unit) (⋄ · TM.eval unit ⋄ · TM.eval unit (⋄ · TM.eval unit ⋄)) ； ⋄ · TM.eval unit ⋄ · TM.eval unit (⋄ · TM.eval unit ⋄) ╎ wk-wk (wk-trans (wk-wk wk-id) wk-id) ╎ TM.< return unit ； ⋄ ； wk-ε >∷ ◻ ⟩
-      ⟶⟨ return→ ⟩ ⟨ return (wk-val (wk-cong (wk-wk (wk-trans (wk-wk wk-id) wk-id))) unit) ╎ ⋄ · TM.eval unit ⋄ · TM.eval unit (⋄ · TM.eval unit ⋄) · TM.eval (wk-val (wk-cong (wk-wk wk-id)) unit) (⋄ · TM.eval unit ⋄ · TM.eval unit (⋄ · TM.eval unit ⋄)) ╎ wk-wk (wk-trans (wk-wk (wk-trans (wk-wk wk-id) wk-id)) wk-ε) ╎ ◻ ⟩
-      ⟶⟨ eval→ ⟩ TM.⟨ TM.eval (wk-val (wk-cong (wk-wk (wk-trans (wk-wk wk-id) wk-id))) unit) (⋄ · TM.eval unit ⋄ · TM.eval unit (⋄ · TM.eval unit ⋄) · TM.eval (wk-val (wk-cong (wk-wk wk-id)) unit) (⋄ · TM.eval unit ⋄ · TM.eval unit (⋄ · TM.eval unit ⋄))) ； ⋄ · TM.eval unit ⋄ · TM.eval unit (⋄ · TM.eval unit ⋄) · TM.eval (wk-val (wk-cong (wk-wk wk-id)) unit) (⋄ · TM.eval unit ⋄ · TM.eval unit (⋄ · TM.eval unit ⋄)) ╎ wk-wk (wk-trans (wk-wk (wk-trans (wk-wk wk-id) wk-id)) wk-ε) ╎ ◻ ⟩ ∎ ))
-  _ = refl
-
-module GCMexamples where
-
-  open StarReasoning _→ᴳ_
-  open Reduction _→ᴳ_ renaming (_~>*_ to _→ᴳ*_)
-
-  _ = begin             ⟨ ⋄ ╎ ex15 ╎ wkext-ε ╎ ◻ ⟩
-      ⟶⟨ push→ ⟩        ⟨ ⋄ ╎ push (app (lam (sub (var (var here)) (return unit))) unit) (return unit) ╎ wkext-id-π ╎ < return unit ； wkext-ε >∷ ◻ ⟩
-      ⟶⟨ push→ ⟩        ⟨ ⋄ ╎ app (lam (sub (var (var here)) (return unit))) unit ╎ wkext-id-π ╎ < return unit ； wkext-id-π >∷ (< return unit ； wkext-ε >∷ ◻) ⟩
-      ⟶⟨ app→ ⟩         ⟨ ⋄ · unit ╎ sub (var (var here)) (return unit) ╎ wkext-wk wkext-id ╎ < return unit ； wkext-id-π >∷ (< return unit ； wkext-ε >∷ ◻) ⟩
-      ⟶⟨ sub→ ⟩         ⟨ ⋄ · unit ·﹝ return unit ╎ wkext-wk wkext-id ╎ < return unit ； wkext-id-π >∷ (< return unit ； wkext-ε >∷ ◻) ﹞ ╎ var (var here) ╎ wkext-wk (wkext-wk wkext-id) ╎ < return unit ； wkext-id-π >∷ (< return unit ； wkext-ε >∷ ◻) ⟩
-      ⟶⟨ var→ ⟩         ⟨ ⋄ · unit ╎ return unit ╎ wkext-wk wkext-id ╎ < return unit ； wkext-id-π >∷ (< return unit ； wkext-ε >∷ ◻) ⟩
-      ⟶⟨ eval→ ⟩    GCM.⟨ ⋄ ； unit ╎ wkext-id ╎ < return unit ； wkext-id >∷ (< return unit ； wkext-id >∷ ◻) ⟩
-      ⟶⟨ return→ ⟩      ⟨ ⋄ · unit ╎ return (wk-val (wk-cong wk-ε) unit) ╎ wkext-wk wkext-id ╎ < return unit ； wkext-id >∷ ◻ ⟩
-      ⟶⟨ eval→ ⟩    GCM.⟨ ⋄ ； unit ╎ wkext-id ╎ < return unit ； wkext-id >∷ ◻ ⟩
-      ⟶⟨ return→ ⟩      ⟨ ⋄ · unit ╎ return (wk-val (wk-cong wk-ε) unit) ╎ wkext-wk wkext-id ╎ ◻ ⟩
-      ⟶⟨ eval→ ⟩    GCM.⟨ ⋄ ； unit ╎ wkext-id ╎ ◻ ⟩ ∎
-
-  -- _ : (execᴳ-quick ex15) ≡ (GCM.⟨ ⋄ ； unit ╎ wkext-ε ╎ ◻ ⟩ , (push→ ◅ push→ ◅ app→ ◅ sub→ ◅ var→ ◅ eval→ ◅ return→ ◅ eval→ ◅ return→ ◅ eval→ ◅ ε))
-  -- _ = refl
-
-ZZZ -}
