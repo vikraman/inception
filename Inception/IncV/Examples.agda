@@ -53,7 +53,7 @@ module Gexamples where
 
   open StarReasoning _→ᴳ_
 
-  _ : execᴳ-quick ex1 ≡ (_ , (begin
+  _ : execᴳ ex1 ≡ (_ , _ , (begin
                               ⟨ ⋄ ╎ push (push (app (lam (inc (rec (var here) (dat 1)) (return (dat 2)))) (dat 3)) (return (dat 4))) (return (dat 5)) ╎ wkext-id ╎ GCM.◻ ⟩
                   ⟶⟨ push→ ⟩ ⟨ ⋄ ╎ push (app (lam (inc (rec (var here) (dat 1)) (return (dat 2)))) (dat 3)) (return (dat 4)) ╎ WkExt.wkext-id ╎ < return (dat 5) ； wkext-id >∷ ◻ ⟩
                   ⟶⟨ push→ ⟩ ⟨ ⋄ ╎ app (lam (inc (rec (var here) (dat 1)) (return (dat 2)))) (dat 3) ╎ WkExt.wkext-id ╎ < return (dat 4) ； WkExt.wkext-id >∷ (< return (dat 5) ； wkext-id >∷ ◻) ⟩
