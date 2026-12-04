@@ -224,7 +224,6 @@ squash record { p-part₁ = (wkext-wk p-part₁) ; p-part₂ = (wkext-wk p-part�
                           p-part₂ = wkext-wk (WkExtSplit.p-part₂ (mid-split IH))} ;
      rhs-split = rhs-split IH }
 
---------------------
 
 record MEnvExtSplit {Γ Ψ Δ : Ctx} (γ : MEnv Γ) (ψ : MEnv Ψ) (δ : MEnv Δ) : Set where
   field
@@ -333,7 +332,6 @@ squash-env record { π-part₁ = _ ; π-part₂ = _ ; p-part₁ = (wkext-wk p-pa
                           m-part₂ = menv-wk-jump (MEnvExtSplit.m-part₂ (mid-split IH)) M r K } ;
      rhs-split = rhs-split IH }
 
---------------------
 
 {-
 gc : MEnv Γ → {π : Γ ⊇ Δ} → WkExt π → MEnv Δ
