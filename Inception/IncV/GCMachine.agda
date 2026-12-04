@@ -372,7 +372,8 @@ record EvalGC {Γ Δ : Ctx} (γ : MEnv Γ) {π : Γ ⊇ Δ} (p : WkExt π) (X : 
     Ψ-gc : Ctx
     ψ-gc : MEnv Ψ-gc
     split : MEnvExtSplit γ ψ-gc (proj₁ (gc γ p))
-    menvext : MEnvExt (π-part₂ split) γ ψ-gc -- TODO: remove (included in above)
+    -- TODO: remove menvext (included in above)
+    menvext : MEnvExt (π-part₂ split) γ ψ-gc
     result : OMVal Ψ-gc X
 
 open EvalGC
@@ -565,9 +566,9 @@ eval-gc γ wx (pair V W) =
     m = squash-env (split IH₁) (split IH₂)
     s = mid-split m
   in
-  record { ψ-gc = ψ-merge m ; --proj₁ (gc γ (p-part₂ (mid-split m))) ;
+  record { ψ-gc = ψ-merge m ;
            split = mid-split m;
-           menvext = m-part₂ (mid-split m) ; --gc-menvext γ (p-part₂ (mid-split m)) ;
+           menvext = m-part₂ (mid-split m) ;
            result = pair (wk-omval (π-part₂ (lhs-split m)) (result IH₁)) (wk-omval (π-part₂ (rhs-split m)) (result IH₂)) }
 eval-gc {Δ = Δ} γ wkext-id unit =
   record { ψ-gc = γ ;
@@ -1012,7 +1013,7 @@ proj₁-omval : MEnv Γ → OMVal Γ (X `× Y) → OMVal Γ X
 proj₁-omval _ (pair 𝐕 𝐖) = 𝐕
 proj₁-omval ⋄ (var ())
 --proj₁-omval (γ · 𝐖) (var here) = proj₁-omval-term (lookup-term (γ · 𝐖) here is-pair-type)
-proj₁-omval (γ · 𝐖) (var here) = wk-omval (wk-wk wk-id) (proj₁-omval γ 𝐖)--proj₁-omval-term (lookup-term (γ · 𝐖) here is-pair-type)
+proj₁-omval (γ · 𝐖) (var here) = wk-omval (wk-wk wk-id) (proj₁-omval γ 𝐖)
 proj₁-omval (γ · _) (var (there i)) = wk-omval (wk-wk wk-id) (proj₁-omval γ (var i))
 proj₁-omval (γ ·﹝ _ ╎ _ ╎ _ ﹞) (var (there i)) = wk-omval (wk-wk wk-id) (proj₁-omval γ (var i))
 
