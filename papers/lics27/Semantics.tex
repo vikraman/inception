@@ -1,20 +1,196 @@
 The standard denotational semantics of the fine-grained calculus~\cite{Levy}
-relies on categorical structure provided by a cartesian closed category
-equipped with a strong monad~\cite{Moggi}.  While the cartesian closed
-structure gives interpretation to type structure, the strong monad
-encapsulates and provides interpretation for effectful computations.  The
-theory of algebraic effects~\cite{PlotkinPower} further advocates the
+relies on categorical structure provided by a cartesian closed category 
+$(\lscat S,1,\times,\Rightarrow)$ equipped with a strong monad
+$(T,\eta,\mu,\mathrm{st})$~\cite{Moggi}.  While the cartesian closed structure
+gives interpretation to type structure, the strong monad encapsulates and
+provides interpretation for effectful computations.  
+
+{\color{red}
+  Value judgements are interpreted in the category $\lscat S$ and
+  computation judgements in the Kleisli category $\lscat S_T$
+  \ldots give the interpretation of the core calculus from
+  Section~\ref{subsection:InceptionCalculusSyntax} \ldots
+}
+
+The theory of algebraic effects~\cite{PlotkinPower} further advocates the
 consideration of computational monads that arise from algebraic theories.  In
 this context, the operators of a theory turn into computational constructs
 whose behavioural laws are specified by the equational presentation of the
 theory.  The inception calculus was designed from first principles from this
-viewpoint from the theory of inception algebras~\cite{FioreIHP2014}
+viewpoint from the theory of inception algebras~\cite{FioreIHP}
+(Section~\ref{subsubsection:SemanticsInceptionAlgebras}) within the framework
+of equational systems~\cite{FioreHur}
+(Section~\ref{subsubsection:SemanticsStrongEquationalSystems}).
+
+\subsubsection{Strong equational systems}
+\label{subsubsection:SemanticsStrongEquationalSystems}
+
+Equational systems provide a flexible formalism for the abstract specification
+of a algebraic-like structure that supports free constructions
+%, and hence monads, 
+under standard assumptions~\cite{FioreHur,FiorePittsSteenkamp}.  
+%
+This sections recalls the needed basic monadic theory of equational systems
+and extends it to incorporate strong monads as needed for the modelling of
+effectful computation.
+
+\paragraph{Equational systems}
+
+In outline, an equational system is a parallel pair of functors between
+categories of functor algebras over a base category.
+
+\begin{definition}[Functor algebras]
+An $F$-algebra for an endofunctor $F$ on a category $\lscat S$ is a pair
+$(A,\alpha)$ with $A$ an object of $\lscat S$ and $\alpha$ a morphism $FA\to
+A$ in $\lscat S$.  An $F$-algebra homomorphism 
+$h\colon (A,\alpha) \to (B,\beta)$ is a morphism 
+$h\colon A\to B$ of $\lscat S$ such that $h \comp \alpha = \beta \comp Fh$.  
+%
+We write $\alg{F}{S}$ for the category of $F$-algebras and their
+homomorphisms, and $U_F \colon \alg{F}{S} \to \lscat S$ for the forgetful
+functor.
+%
+For endofunctors $F$ and $G$ on $\lscat S$, a functor 
+$H \colon \alg F S \to \alg G S$ is said to be over $\lscat S$ whenever 
+$U_F = U_G\circ H$.
+\end{definition}
+
+\begin{definition}[Equational system~\cite{FioreHur}]
+An equational system $E=(F,G;L,R)$ on a category $\lscat S$ consists of two
+endofunctors $F, G$ on $\lscat S$ and a parallel pair of functors 
+$L, R \colon \alg{F}{S}\to\alg{G}{S}$ over $\lscat S$.
+%
+The category of $E$-algebras $\alg{E}{S}$ is the equalizer of the parallel
+pair $L,R$; that is, the full subcategory of $\alg{F}{S}$ consisting of the
+$F$-algebras $(A,\alpha)$ such that $L(A,\alpha) = R(A,\alpha)$.
+\end{definition}
+
+{\color{red}
+  \ldots presentable categories and accessible functors \ldots
+}
+
+\begin{theorem}[{\protect\cite[Sections~5 and~6]{FioreHur}}]
+\label{Theorem:EquationalSystemMonadicity}
+Let $E = (F,G;L,R)$ be an equational system on a presentable category 
+$\lscat S$ with $F$ and $G$ accessible.  Then, the embedding 
+$\alg{E}{S} \embto \alg{F}{S}$ has a left adjoint, the forgetful functors 
+$\alg{F}{S} \to \lscat S$ and $\alg{E}{S} \to \lscat S$ are monadic, their
+induced monads are accessible and, consequently, $\alg{F}{S}$ and $\alg{E}{S}$
+are presentable.
+\end{theorem}
+
+\paragraph{Strong functors}
+
+{\color{red}
+  \ldots strengths \ldots
+}
 
 \begin{definition}
+Let $F$ be an endofunctor on a cartesian closed category $\lscat S$ with
+cartesian strength $\str$.  
+%
+The $Y$-power $F$-algebra structure on an
+$F$-algebra $(A,\alpha)$ is the map $\powalg\alpha Y \colon F(A^Y)\to A^Y$
+obtained as the exponential transpose of the composite
+$F(A^Y)\times Y 
+    \xrightarrow{\str_{A^Y,Y}} 
+  F(A^Y\times Y) 
+    \xrightarrow{F(\ev)} 
+  FA
+    \xrightarrow{\alpha} 
+  A$.
+\end{definition}
+
+\begin{proposition}
+Let $F$ be a strong endofunctor on a cartesian closed category $\lscat S$.
+The exponential functor 
+$(=)^{(-)}\colon \lscat S^\op \times \lscat S \to \lscat S$ lifts to an
+exponential monoidal action 
+$\lscat S^\op \times \alg F S \to \alg F S 
+ \colon Y,(A,\alpha) \mapsto (A^Y,\powalg \alpha Y)$.
+\end{proposition}
+\begin{proof}[Proof (indication).]
+The monoidal structure 
+$(A,\alpha)\iso(A^1,\powalg\alpha 1)$
+and
+$\big((A^Y)^Z,\powalg{(\powalg\alpha{Y})}{Z}\big) 
+ \iso
+ \big( A^{Y\times Z},\powalg\alpha{Y\times Z}\big)$ 
+is the canonical one.
+\end{proof}
+
+\begin{definition}
+Let $F$ and $G$ be strong endofunctors on a cartesian closed category 
+$\lscat S$.  A functor 
+$\alg F S\to\alg G S \colon (A,\alpha) \mapsto (A,\widetilde\alpha)$ over
+$\lscat S$ is said to be strong whenever it commutes with the respective
+exponential monoidal actions; that is, 
+$\widetilde{\powalg\alpha Y} = \powalg{\widetilde\alpha}Y 
+ \colon G(A^Y)\to A^Y$ 
+for all $A$, $Y$, and $\alpha\colon FA\to A$ in $\lscat S$.
+\end{definition}
+
+\begin{definition}[Strong equational system]
+An strong equational system $E=(F,G;L,R)$ on a cartesian closed category 
+$\lscat S$ consists of two strong endofunctors $F, G$ on $\lscat S$ and a
+parallel pair of strong functors $L, R \colon \alg{F}{S}\to\alg{G}{S}$ over 
+$\lscat S$.
+\end{definition}
+
+\begin{proposition}
+For a strong equational system $E=(F,G;L,R)$ on a cartesian closed category
+$\lscat S$, the exponential monoidal action 
+$\lscat S^\op\times\alg F S \to \alg F S$ restricts along the embedding 
+$\alg E S \embto \alg F S$.
+\end{proposition}
+\begin{proof}
+Because, for an $F$-algebra $(A,\alpha)$, letting 
+$L(A,\alpha) = \big(A,l(\alpha)\big)$ and $R(A,\alpha)=(A,r(\alpha))$, if
+$l(\alpha)=r(\alpha)\colon GA\to A$ then
+$l(\powalg\alpha{Y})
+ =
+ \powalg{(l(\alpha))}Y
+ =
+ \powalg{(r(\alpha))}Y
+ =
+ r(\powalg\alpha{Y})
+ \colon G(A^Y)\to A^Y$; 
+so that, $L(A^Y,\powalg\alpha{Y}) = R(A^Y,\powalg\alpha{Y})$.
+\end{proof}
+
+\begin{corollary} \label{Corollary:StrongEquationalSystemMonad}
+Let $E=(F,G;L,R)$ be a strong equational system on a cartesian closed category
+$\lscat S$.  If the forgetful functor $U_E\colon \alg E S \to \lscat S$ has a
+left adjoint, then the induced monad on $\lscat S$ is strong.
+\end{corollary}
+\begin{proof}[Proof (indication).]
+Let $(T,\tau)\colon \lscat S\to \alg E S: X \mapsto (TX,\tau_X)$ be left
+adjoint to $U_E$; so that, $(TX,\tau_X)$ is the free $E$-algebra on $X$.
+Then, the component $T(X)\times Y\to T(X\times Y)$ of the cartesian strength
+for the induced monad $T$ is the transpose of the unique homomorphic extension
+of the map $X\to\big(T(X\times Y)\big)^Y$ with respect to the $Y$-power
+$E$-algebra structure on the free $E$-algebra 
+$(T(X\times Y),\tau_{X\times Y})$ on $X\times Y$.
+\end{proof}
+
+\subsubsection{Inception algebras}
+\label{subsubsection:SemanticsInceptionAlgebras}
+
+\begin{notation}
+In a cartesian closed category, we write $\pi_1\colon A_1\times A_2\to A_1$
+and $\pi_2\colon A_1\times A_2 \to A_2$ for the product projections, and
+$\ev\colon A^B\times B\to A$ for the evaluation map.  Further, for a map 
+$f \colon A_1\times A_2\to B$, we let $\lambda_1(f) \colon A_2\to B^{A_1}$ and
+$\lambda_2(f) \colon A_1\to B^{A_2}$ be the exponential transposes
+respectively abstracting on the first and second arguments.
+\end{notation}
+
+\begin{definition}[Inception algebra~\cite{FioreIHP}]
+\label{Definition:InceptionAlgebra}
 For exponentiable objects $L$ and $P$ in a cartesian category, an
 $(L,P)$-inception algebra is a structure
 \[
-\mathrm{rec} : L\times P \to A \leftarrow A^L\times A^P : \mathrm{inc}
+\mathrm{rec} \colon L\times P \to A \leftarrow A^L\times A^P \colon \mathrm{inc}
 \]
 satisfying the following laws (expressed both in the internal language and
 diagrammatically):\\[2mm]
@@ -23,16 +199,17 @@ $\begin{array}{ll}
 \mathrm{(substitution)}
 \\
 \qquad
-p:P , h:A^P
+p\colon P , h\colon A^P
 \vdash
 \mathrm{inc}
  \big(\,
-   \lambda\,{\ell\!:\!L}.\ \mathrm{rec}(\ell,p) 
+   \lambda\,{\ell\colon\!L}.\ \mathrm{rec}(\ell,p) 
    \,,\, 
    h 
  \,\big)
  =
  h(p)
+ \colon A
 & \qquad 
 \begin{array}{c}\xymatrix{
   P\times A^P \ar[d]_-{\lambda_1(\mathrm{rec})\times\mathrm{id}} 
@@ -46,10 +223,10 @@ p:P , h:A^P
 $\begin{array}{ll}
 \mathrm{(extensionality)}
 \\ \qquad
-f: A^L, \ell: L\vdash 
-\mathrm{inc}\big(\, f \,,\, \lambda\,{p\!:\!P}.\ \mathrm{rec}(\ell,p) \,\big) 
+f\colon A^L, \ell\colon L \vdash 
+\mathrm{inc}\big(\, f \,,\, \lambda\,{p\colon\!P}.\ \mathrm{rec}(\ell,p) \,\big)
 = 
-f(\ell)
+f(\ell) \colon A
 & \qquad
 \begin{array}{c}\xymatrix{
   A^L\times L \ar[d]_-{\mathrm{id}\times\lambda_2(\mathrm{rec})} 
@@ -64,7 +241,8 @@ $\begin{array}{ll}
 \mathrm{(weakening)}
 \\
 \qquad
-a:A, h: A^P \vdash \mathrm{inc}(\, \lambda\,{\ell\!:\!L}.\ a \,,\, h \,) =  a
+a\colon A, h\colon A^P 
+\vdash \mathrm{inc}(\, \lambda\,{\ell\colon\!L}.\ a \,,\, h \,) =  a \colon A
 & \qquad\qquad\qquad
 \begin{array}{c}\xymatrix{
   A\times A^P \ar[d]_-{\lambda_2(\pi_1)\times\mathrm{id}} \ar[dr]^-{\pi_1} \\
@@ -77,31 +255,34 @@ a:A, h: A^P \vdash \mathrm{inc}(\, \lambda\,{\ell\!:\!L}.\ a \,,\, h \,) =  a
 $\begin{array}{l} 
 \mathrm{(associativity)}
 \\[1mm]
-\
-f: (A^L\times A^P)^{\color{blue}L} , h: A^{\color{blue}P}
+\qquad
+f\colon (A^L\times A^P)^{\color{blue}L} , h\colon A^{\color{blue}P}
 \\[1mm]
-\enspace \vdash 
+\qquad\qquad \vdash \
 {\color{blue}\mathrm{inc}}
-  \big(\, 
-    \lambda\,{\ell\!:\!{\color{blue}L}}.\,\mathrm{inc} (f\,\ell) 
-    \,,\, 
+  \big( \,
+    \lambda\,{\ell\colon\!{\color{blue}L}}.\,\mathrm{inc} (f\,\ell) 
+    \, , \,
     h
-  \,\big)
-  \! = 
+  \, \big)
+\\[1mm]
+\qquad\qquad\qquad = \,
   \mathrm{inc}\big(\,
-    \lambda\,{k\!:\!L}.\,
+    \lambda\,{k\colon\!L}.\,
       {\color{blue}\mathrm{inc}}\big(\,
-        \lambda\,{\ell\!:\!{\color{blue}L}}.\,\pi_1(f\ell)k
+        \lambda\,{\ell\colon\!{\color{blue}L}}.\,\pi_1(f\ell)k
         \,,\,
         h
       \,\big)
     \,,\,
-      \lambda\,{p\!:\!P}.\,
+      \lambda\,{p\colon\!P}.\,
         {\color{blue}\mathrm{inc}}\big(\, \pi_2(f\ell)p ,\, h \,\big)
-  \,\big)
+    \,\big)
+  \colon A
 \end{array}$
 %
-\[\xymatrix@C45pt{
+\[\quad
+  \xymatrix@C45pt{
   (A^L \times A^P)^{\color{blue}L} \times A^{\color{blue}P} 
   \ar[d]_-{\mathrm{inc}^{\color{blue}L}\times\mathrm{id}} \ar[r]
   & (A^{\color{blue}L}\times A^{\color{blue}P})^L \times 
@@ -114,7 +295,76 @@ f: (A^L\times A^P)^{\color{blue}L} , h: A^{\color{blue}P}
 }\]
 \end{definition}
 
+{\color{red}
+  \ldots give intuitive reading of the axioms in connection to the inception
+  calculus \ldots
+}
+
+{\color{red}
+   \ldots example: $(0,0)$-inception algebras are pointed objects \ldots
+}
+
+Inception algebras in bicartesian closed categories can be readily encoded as
+an equational system.
+
+\begin{definition}
+For objects $L$ and $P$ in a bicartesian closed category $\lscat S$, the
+equational system of $(L,P)$-inception algebras has endofunctors
+\[
+F(X) 
+= L\times P \, + X^L \times X^P
+\enspace,\quad
+G(X) 
+= P \times X^P + X^L\times L \, + X \times X^P + (X^L\times X^P)^L\times X^P
+\]
+and functors $L,R\colon \alg F S\to \alg G S$ mapping an $F$-algebra 
+$\big(\, A \,,\, [\mathrm{rec},\mathrm{inc}] \,\big)$ to the $G$-algebras
+\[
+L(A,\alpha) = \big(\,A\,,\,[l_s,l_e,l_w,l_a]\,\big)
+\enspace,\quad
+R(A,\alpha) = \big(\,A\,,\,[r_s,r_e,r_w,r_a]\,\big) 
+\]
+given by the parallel pairs $l_s, r_s \colon P \times A^P \to A$, 
+$l_e, r_e \colon A^L\times L \to A$, $l_w,r_w \colon A \times A^P \to A$, 
+$l_a,r_a \colon (A^L\times A^P)^L\times A^P\to A$ corresponding to the
+diagrams in (substitution), (extensionality), (weakening), (associativity) of
+Definition~\ref{Definition:InceptionAlgebra}.  
+\end{definition}
+
+\begin{proposition} \label{Proposition:IncAlgEqSysIsStrong}
+For objects $L$ and $P$ of a bicartesian closed category $\lscat S$, the
+equational system of $(L,P)$-inception algebras is strong.
+\end{proposition}
+\begin{proof}[Proof (indication).]
+As polynomial functors, the endofunctors $F$ and $G$ are canonically strong
+and one checks that so are the functors $L$ and $R$.
+\end{proof}
+
+\begin{corollary}
+For objects $L$ and $P$ of a cartesian closed presentable category $\lscat S$, 
+the category of $(L,P)$-inception algebras is monadic over $\lscat S$ and the
+induced monad is strong.
+\end{corollary}
+\begin{proof}
+Follows from Theorem~\ref{Theorem:EquationalSystemMonadicity}, noting that the
+inception-algebra endofunctors are accessible, and from
+Corollary~\ref{Corollary:StrongEquationalSystemMonad} and
+Proposition~\ref{Proposition:IncAlgEqSysIsStrong}.
+\end{proof}
+
+{\color{red}
+  \ldots give the semantic interpretation of the inception calculus in a
+  presentable cartesian closed category \ldots
+}
+
+\subsubsection{Standard model}
+
+{\color{red}
+   \ldots $\Set^\F$ \ldots
+}
+
 \begin{proposition}
 A $(V,1)$-inception algebra in $\Set^\F$ is equivalently a substitution
 algebra~\cite[Definition~???]{FiorePlotkinTuri}.
 \end{proposition}
+
