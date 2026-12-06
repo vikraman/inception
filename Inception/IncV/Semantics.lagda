@@ -17,7 +17,7 @@ open import Data.Unit using (⊤; tt)
 open import Function.Base using (const; _∘_; id)
 
 import Relation.Binary.PropositionalEquality as Eq
-open Eq using (_≡_; refl; cong; cong₂; sym; trans; subst)
+open Eq using (_≡_; refl; cong; cong₂; cong-app; sym; trans; subst)
 open Eq.≡-Reasoning using (step-≡-⟩; step-≡-∣; step-≡-⟨; _∎; step-≡)
 
 --------------------------------------------------------------------------
@@ -200,13 +200,17 @@ wk-sem-trans (wk-wk π) (wk-wk δ) γ = wk-sem-trans π (wk-wk δ) (proj₁ γ)
 
 module TopLevel {ℛ : Ty} {k₀ : ⟦ ℛ ⟧ → R} where
 
-  open import Inception.IncV.Machine 𝒜 ℛ
+  open import Inception.IncV.Machine 𝒜 ℛ as M renaming (_→ᶜ_ to _→ᴹ_; _→ᶜ*_ to _→ᴹ*_)
+  open import Inception.IncV.GCMachine 𝒜 ℛ as GCM renaming (_→ᶜ_ to _→ᴳ_)
+
+  --open import Inception.IncV.Simulation 𝒜 ℛ
+  open import Inception.IncV.GCTranslation 𝒜 ℛ
 
 \end{code}
 %<*SemMEnv>
 \begin{code}
   mutual
-    ⟦_⟧ᴱ : MEnv Γ → ⟦ Γ ⟧ˣ
+    ⟦_⟧ᴱ : M.MEnv Γ → ⟦ Γ ⟧ˣ
     ⟦ ⋄ ⟧ᴱ = tt
     ⟦ γ · 𝐖 ⟧ᴱ = ⟦ γ ⟧ᴱ , ⟦ 𝐖 ⟧ⱽ
 
@@ -217,30 +221,30 @@ module TopLevel {ℛ : Ty} {k₀ : ⟦ ℛ ⟧ → R} where
     ⟦ datᵛ D ⟧ⱽ = D
     ⟦ jumpᵛ M γ K ⟧ⱽ = λ x → ⟦ M ⟧ᶜ (⟦ γ ⟧ᴱ , x) ⟦ K ⟧ᴷ
 
-    ⟦_⟧ᶜˢ : CStack X → K ⟦ X ⟧ → K ⟦ ℛ ⟧
+    ⟦_⟧ᶜˢ : M.CStack X → K ⟦ X ⟧ → K ⟦ ℛ ⟧
     ⟦ ◻ ⟧ᶜˢ = idf
     ⟦ < M ； γ >∷ K ⟧ᶜˢ = < const ⟦ γ ⟧ᴱ , idf > ； τ ； (⟦ M ⟧ᶜ *) ； ⟦ K ⟧ᶜˢ
 
-    ⟦_⟧ᴷ : CStack X → ⟦ X ⟧ → R
+    ⟦_⟧ᴷ : M.CStack X → ⟦ X ⟧ → R
     ⟦_⟧ᴷ K t = ⟦ K ⟧ᶜˢ (η t) k₀
 \end{code}
-%</SemMEnv>
+%</SemM.MEnv>
 
 %<*SemCState>
 \begin{code}
-  ⟦_⟧ᶜꟴ : CState → R
+  ⟦_⟧ᶜꟴ : M.CState → R
   ⟦ ⟨ 𝐖 ╎ K ⟩ ⟧ᶜꟴ = (η ⟦ 𝐖 ⟧ⱽ) ⟦ K ⟧ᴷ
   ⟦ ⟨ M ╎ γ ╎ K ⟩ ⟧ᶜꟴ = ⟦ M ⟧ᶜ ⟦ γ ⟧ᴱ ⟦ K ⟧ᴷ
 \end{code}
-%</SemCState>
+%</SemM.CState>
 
 \begin{code}
 
-  lookup-eq : (i : Γ ∋ X) → (γ : MEnv Γ) → ⟦ i ⟧ᵐ ⟦ γ ⟧ᴱ ≡ ⟦ lookup i γ ⟧ⱽ
+  lookup-eq : (i : Γ ∋ X) → (γ : M.MEnv Γ) → ⟦ i ⟧ᵐ ⟦ γ ⟧ᴱ ≡ ⟦ M.lookup i γ ⟧ⱽ
   lookup-eq here (γ · 𝐖) = refl
   lookup-eq (there i) (γ · 𝐖) = lookup-eq i γ
 
-  eval-correct : (W : Γ ⊢ᵛ X) → (γ : MEnv Γ) → ⟦ W ⟧ᵛ ⟦ γ ⟧ᴱ ≡ ⟦ eval W γ ⟧ⱽ
+  eval-correct : (W : Γ ⊢ᵛ X) → (γ : M.MEnv Γ) → ⟦ W ⟧ᵛ ⟦ γ ⟧ᴱ ≡ ⟦ M.eval W γ ⟧ⱽ
   eval-correct (var i) γ = lookup-eq i γ
   eval-correct (lam M) γ = refl
   eval-correct (pair V W) γ = cong₂ _,_ (eval-correct V γ) (eval-correct W γ)
@@ -248,7 +252,7 @@ module TopLevel {ℛ : Ty} {k₀ : ⟦ ℛ ⟧ → R} where
   eval-correct (dat D) γ = refl
   eval-correct (op o a) γ = refl
 
-  push-eq : (K : CStack X) → (KX : K[ R ] ⟦ X ⟧) → ⟦ K ⟧ᶜˢ (λ k → KX k) k₀ ≡ KX (λ y → ⟦ K ⟧ᶜˢ (λ k → k y) k₀)
+  push-eq : (K : M.CStack X) → (KX : K[ R ] ⟦ X ⟧) → ⟦ K ⟧ᶜˢ (λ k → KX k) k₀ ≡ KX (λ y → ⟦ K ⟧ᶜˢ (λ k → k y) k₀)
   push-eq ◻ KX = refl
   push-eq {X = X} ((< M ； γ >∷ K)) KX =           ⟦ < M ； γ >∷ K ⟧ᶜˢ KX k₀
                                     ≡⟨ refl ⟩
@@ -272,8 +276,8 @@ module TopLevel {ℛ : Ty} {k₀ : ⟦ ℛ ⟧ → R} where
   jump-eq : (𝐖 : MVal `ℓ) → (𝐕 : MVal `𝓅) → ⟦ 𝐖 ⟧ⱽ ⟦ 𝐕 ⟧ⱽ ≡ ⟦ jump-to-state 𝐖 𝐕 ⟧ᶜꟴ
   jump-eq (jumpᵛ _ _ _) 𝐕 = refl
 
-  eval-jump-eq : (W : Γ ⊢ᵛ `ℓ) → (V : Γ ⊢ᵛ `𝓅) → (γ : MEnv Γ) → ⟦ eval W γ ⟧ⱽ ⟦ eval V γ ⟧ⱽ ≡ ⟦ jump-to-state (eval W γ) (eval V γ) ⟧ᶜꟴ
-  eval-jump-eq W V γ = jump-eq (eval W γ) (eval V γ)
+  eval-jump-eq : (W : Γ ⊢ᵛ `ℓ) → (V : Γ ⊢ᵛ `𝓅) → (γ : M.MEnv Γ) → ⟦ M.eval W γ ⟧ⱽ ⟦ M.eval V γ ⟧ⱽ ≡ ⟦ jump-to-state (M.eval W γ) (M.eval V γ) ⟧ᶜꟴ
+  eval-jump-eq W V γ = jump-eq (M.eval W γ) (M.eval V γ)
 
   clo-eq : (𝐖 : MVal (X `⇒ Y)) → (w : ⟦ X ⟧) → (γ : ⟦ proj₁ (clo-to-comp 𝐖) ⟧ˣ) → (eq : γ ≡ ⟦ proj₂ (proj₂ (clo-to-comp 𝐖)) ⟧ᴱ) → ⟦ 𝐖 ⟧ⱽ w ≡ ⟦ proj₁ (proj₂ (clo-to-comp 𝐖)) ⟧ᶜ (γ , w)
   clo-eq (cloᵛ M _) w γ eq = cong (λ x → curry ⟦ M ⟧ᶜ x w) (sym eq)
@@ -284,15 +288,15 @@ module TopLevel {ℛ : Ty} {k₀ : ⟦ ℛ ⟧ → R} where
   proj₂-val-eq : (𝐖 : MVal (X `× Y)) → proj₂ ⟦ 𝐖 ⟧ⱽ ≡ ⟦ proj₂-val 𝐖 ⟧ⱽ
   proj₂-val-eq (pairᵛ 𝐕 𝐖) = refl
 
-  eval-proj₁-eq : (W : Γ ⊢ᵛ (X `× Y)) → (γ : MEnv Γ) → (proj₁ (⟦ W ⟧ᵛ ⟦ γ ⟧ᴱ)) ≡ ⟦ proj₁-val (eval W γ) ⟧ⱽ
-  eval-proj₁-eq W γ = trans (cong proj₁ (eval-correct W γ)) (proj₁-val-eq (eval W γ))
+  eval-proj₁-eq : (W : Γ ⊢ᵛ (X `× Y)) → (γ : M.MEnv Γ) → (proj₁ (⟦ W ⟧ᵛ ⟦ γ ⟧ᴱ)) ≡ ⟦ proj₁-val (M.eval W γ) ⟧ⱽ
+  eval-proj₁-eq W γ = trans (cong proj₁ (eval-correct W γ)) (proj₁-val-eq (M.eval W γ))
 
-  eval-proj₂-eq : (W : Γ ⊢ᵛ (X `× Y)) → (γ : MEnv Γ) → (proj₂ (⟦ W ⟧ᵛ ⟦ γ ⟧ᴱ)) ≡ ⟦ proj₂-val (eval W γ) ⟧ⱽ
-  eval-proj₂-eq W γ = trans (cong proj₂ (eval-correct W γ)) (proj₂-val-eq (eval W γ))
+  eval-proj₂-eq : (W : Γ ⊢ᵛ (X `× Y)) → (γ : M.MEnv Γ) → (proj₂ (⟦ W ⟧ᵛ ⟦ γ ⟧ᴱ)) ≡ ⟦ proj₂-val (M.eval W γ) ⟧ⱽ
+  eval-proj₂-eq W γ = trans (cong proj₂ (eval-correct W γ)) (proj₂-val-eq (M.eval W γ))
 
-  compstate-eq : {σ σ₁ : CState} → σ →ᶜ σ₁ → ⟦ σ ⟧ᶜꟴ ≡ ⟦ σ₁ ⟧ᶜꟴ
+  compstate-eq : {σ σ₁ : M.CState} → σ →ᴹ σ₁ → ⟦ σ ⟧ᶜꟴ ≡ ⟦ σ₁ ⟧ᶜꟴ
   compstate-eq (eval→ {W = W} {γ = γ} {K = K}) =
-    η (⟦ W ⟧ᵛ ⟦ γ ⟧ᴱ) ⟦ K ⟧ᴷ ≡⟨ cong (λ x → η x ⟦ K ⟧ᴷ) eq ⟩ η ⟦ eval W γ ⟧ⱽ ⟦ K ⟧ᴷ ∎
+    η (⟦ W ⟧ᵛ ⟦ γ ⟧ᴱ) ⟦ K ⟧ᴷ ≡⟨ cong (λ x → η x ⟦ K ⟧ᴷ) eq ⟩ η ⟦ M.eval W γ ⟧ⱽ ⟦ K ⟧ᴷ ∎
     where
       eq = eval-correct W γ
   compstate-eq (return→ {𝐖 = 𝐖} {M = M} {γ = γ} {K = K}) =
@@ -315,7 +319,7 @@ module TopLevel {ℛ : Ty} {k₀ : ⟦ ℛ ⟧ → R} where
      ⟦ M ⟧ᶜ ⟦ γ ⟧ᴱ ⟦ < N ； γ >∷ K ⟧ᴷ ∎
   compstate-eq (inc→) = refl
   compstate-eq (rec→ {V = V} {W = W} {γ = γ} {K = K}) =
-    (< ⟦ V ⟧ᵛ , ⟦ W ⟧ᵛ > ； recK) ⟦ γ ⟧ᴱ ⟦ K ⟧ᴷ ≡⟨ refl ⟩ ⟦ V ⟧ᵛ ⟦ γ ⟧ᴱ (⟦ W ⟧ᵛ ⟦ γ ⟧ᴱ) ≡⟨ cong₂ (λ x y → x y) eq₁ eq₂ ⟩ ⟦ eval V γ ⟧ⱽ ⟦ eval W γ ⟧ⱽ ≡⟨ eval-jump-eq V W γ ⟩ ⟦ eval-jump V W γ ⟧ᶜꟴ ∎
+    (< ⟦ V ⟧ᵛ , ⟦ W ⟧ᵛ > ； recK) ⟦ γ ⟧ᴱ ⟦ K ⟧ᴷ ≡⟨ refl ⟩ ⟦ V ⟧ᵛ ⟦ γ ⟧ᴱ (⟦ W ⟧ᵛ ⟦ γ ⟧ᴱ) ≡⟨ cong₂ (λ x y → x y) eq₁ eq₂ ⟩ ⟦ M.eval V γ ⟧ⱽ ⟦ M.eval W γ ⟧ⱽ ≡⟨ eval-jump-eq V W γ ⟩ ⟦ M.eval-jump V W γ ⟧ᶜꟴ ∎
     where
       eq₁ = eval-correct V γ
       eq₂ = eval-correct W γ
@@ -324,22 +328,22 @@ module TopLevel {ℛ : Ty} {k₀ : ⟦ ℛ ⟧ → R} where
     ≡⟨ refl ⟩
       ⟦ M ⟧ᶜ (assocl ( ⟦ γ ⟧ᴱ , ⟦ W ⟧ᵛ ⟦ γ ⟧ᴱ )) ⟦ K ⟧ᴷ
     ≡⟨ cong (λ x → ⟦ M ⟧ᶜ (assocl ( ⟦ γ ⟧ᴱ , x )) ⟦ K ⟧ᴷ) (cong₂ _,_ (eval-proj₁-eq W γ) (eval-proj₂-eq W γ)) ⟩
-     ⟦ M ⟧ᶜ ((⟦ γ ⟧ᴱ , ⟦ proj₁-val (eval W γ) ⟧ⱽ) , ⟦ proj₂-val (eval W γ) ⟧ⱽ) ⟦ K ⟧ᴷ ∎
+     ⟦ M ⟧ᶜ ((⟦ γ ⟧ᴱ , ⟦ proj₁-val (M.eval W γ) ⟧ⱽ) , ⟦ proj₂-val (M.eval W γ) ⟧ⱽ) ⟦ K ⟧ᴷ ∎
   compstate-eq (app→ {V = V} {W = W} {γ = γ} {K = K}) =
     cong (λ x → x (λ y → ⟦ K ⟧ᶜˢ (λ k → k y) k₀))
       (⟦ V ⟧ᵛ ⟦ γ ⟧ᴱ (⟦ W ⟧ᵛ ⟦ γ ⟧ᴱ)
       ≡⟨ cong (λ x → x (⟦ W ⟧ᵛ ⟦ γ ⟧ᴱ)) (eval-correct V γ) ⟩
-      ⟦ eval V γ ⟧ⱽ (⟦ W ⟧ᵛ ⟦ γ ⟧ᴱ)
-      ≡⟨ clo-eq (eval V γ) (⟦ W ⟧ᵛ ⟦ γ ⟧ᴱ) ⟦ proj₂ (proj₂ (clo-to-comp (eval V γ))) ⟧ᴱ refl ⟩
-      ⟦ proj₁ (proj₂ (clo-to-comp (eval V γ))) ⟧ᶜ (⟦ proj₂ (proj₂ (clo-to-comp (eval V γ))) ⟧ᴱ , (⟦ W ⟧ᵛ ⟦ γ ⟧ᴱ))
+      ⟦ M.eval V γ ⟧ⱽ (⟦ W ⟧ᵛ ⟦ γ ⟧ᴱ)
+      ≡⟨ clo-eq (M.eval V γ) (⟦ W ⟧ᵛ ⟦ γ ⟧ᴱ) ⟦ proj₂ (proj₂ (clo-to-comp (M.eval V γ))) ⟧ᴱ refl ⟩
+      ⟦ proj₁ (proj₂ (clo-to-comp (M.eval V γ))) ⟧ᶜ (⟦ proj₂ (proj₂ (clo-to-comp (M.eval V γ))) ⟧ᴱ , (⟦ W ⟧ᵛ ⟦ γ ⟧ᴱ))
       ≡⟨ refl ⟩
-      curry ⟦ proj₁ (proj₂ (clo-to-comp (eval V γ))) ⟧ᶜ ⟦ proj₂ (proj₂ (clo-to-comp (eval V γ))) ⟧ᴱ (⟦ W ⟧ᵛ ⟦ γ ⟧ᴱ)
-      ≡⟨ cong (λ x → curry ⟦ proj₁ (proj₂ (clo-to-comp (eval V γ))) ⟧ᶜ ⟦ proj₂ (proj₂ (clo-to-comp (eval V γ))) ⟧ᴱ x) (eval-correct W γ) ⟩
-      curry ⟦ proj₁ (proj₂ (clo-to-comp (eval V γ))) ⟧ᶜ ⟦ proj₂ (proj₂ (clo-to-comp (eval V γ))) ⟧ᴱ ⟦ eval W γ ⟧ⱽ
-      ≡⟨ cong (λ x → curry ⟦ proj₁ (proj₂ (clo-to-comp (eval V γ))) ⟧ᶜ x ⟦ eval W γ ⟧ⱽ) refl ⟩
-      ⟦ proj₁ (proj₂ (clo-to-comp (eval V γ))) ⟧ᶜ (⟦ proj₂ (proj₂ (clo-to-comp (eval V γ))) ⟧ᴱ , ⟦ eval W γ ⟧ⱽ) ∎ )
+      curry ⟦ proj₁ (proj₂ (clo-to-comp (M.eval V γ))) ⟧ᶜ ⟦ proj₂ (proj₂ (clo-to-comp (M.eval V γ))) ⟧ᴱ (⟦ W ⟧ᵛ ⟦ γ ⟧ᴱ)
+      ≡⟨ cong (λ x → curry ⟦ proj₁ (proj₂ (clo-to-comp (M.eval V γ))) ⟧ᶜ ⟦ proj₂ (proj₂ (clo-to-comp (M.eval V γ))) ⟧ᴱ x) (eval-correct W γ) ⟩
+      curry ⟦ proj₁ (proj₂ (clo-to-comp (M.eval V γ))) ⟧ᶜ ⟦ proj₂ (proj₂ (clo-to-comp (M.eval V γ))) ⟧ᴱ ⟦ M.eval W γ ⟧ⱽ
+      ≡⟨ cong (λ x → curry ⟦ proj₁ (proj₂ (clo-to-comp (M.eval V γ))) ⟧ᶜ x ⟦ M.eval W γ ⟧ⱽ) refl ⟩
+      ⟦ proj₁ (proj₂ (clo-to-comp (M.eval V γ))) ⟧ᶜ (⟦ proj₂ (proj₂ (clo-to-comp (M.eval V γ))) ⟧ᴱ , ⟦ M.eval W γ ⟧ⱽ) ∎ )
 
-  compstate-eq* : {σ σ₁ : CState} → σ →ᶜ* σ₁ → ⟦ σ ⟧ᶜꟴ ≡ ⟦ σ₁ ⟧ᶜꟴ
+  compstate-eq* : {σ σ₁ : M.CState} → σ →ᴹ* σ₁ → ⟦ σ ⟧ᶜꟴ ≡ ⟦ σ₁ ⟧ᶜꟴ
   compstate-eq* ε = refl
   compstate-eq* (s ◅ ss) = trans (compstate-eq s) (compstate-eq* ss)
 
@@ -359,13 +363,88 @@ module TopLevel {ℛ : Ty} {k₀ : ⟦ ℛ ⟧ → R} where
     ≡⟨ eq ⟩
       ⟦ proj₁ (exec M) ⟧ᶜꟴ
     ≡⟨ cong ⟦_⟧ᶜꟴ hs ⟩
-      ⟦ ⟨ proj₁ (halting-state (proj₁ (exec M)) (proj₁ (proj₂ (proj₂ (exec M))))) ╎ ◻ ⟩ ⟧ᶜꟴ
+      ⟦ ⟨ proj₁ (M.halting-state (proj₁ (exec M)) (proj₁ (proj₂ (proj₂ (exec M))))) ╎ ◻ ⟩ ⟧ᶜꟴ
     ≡⟨ refl ⟩
-      k₀ ⟦ proj₁ (halting-state (proj₁ (exec M)) (proj₁ (proj₂ (proj₂ (exec M))))) ⟧ⱽ
+      k₀ ⟦ proj₁ (M.halting-state (proj₁ (exec M)) (proj₁ (proj₂ (proj₂ (exec M))))) ⟧ⱽ
     ≡⟨ cong (λ x → k₀ ⟦ x ⟧ⱽ) (sym (proj₂ (proj₂ (proj₂ (proj₂ (exec M)))))) ⟩
       k₀ ⟦ proj₁ (proj₂ (exec M)) ⟧ⱽ ∎
     where
       eq = comp-machine-transitions-correct M
-      hs = proj₂ (halting-state (proj₁ (exec M)) (proj₁ (proj₂ (proj₂ (exec M)))))
+      hs = proj₂ (M.halting-state (proj₁ (exec M)) (proj₁ (proj₂ (proj₂ (exec M)))))
 
+\end{code}
+
+\begin{code}
+  mutual
+    ⟦_⟧ᴱᴳ : GCM.MEnv Γ → ⟦ Γ ⟧ˣ
+    ⟦ ⋄ ⟧ᴱᴳ = tt
+    ⟦ γ · 𝐖 ⟧ᴱᴳ = ⟦ γ ⟧ᴱᴳ , (⟦ 𝐖 ⟧ⱽᴳ ⟦ γ ⟧ᴱᴳ)
+    ⟦ γ ·﹝ M ╎ p ╎ K ﹞ ⟧ᴱᴳ =
+      let
+        a = ⟦ M ⟧ᶜ
+      in
+      ⟦ γ ⟧ᴱᴳ , λ x → ⟦ M ⟧ᶜ (⟦ γ ⟧ᴱᴳ , x) (⟦ K ⟧ᴷᴳ (⟦ p ⟧ʷˣ ⟦ γ ⟧ᴱᴳ))
+
+    ⟦_⟧ⱽᴳ : (𝐖 : GCM.OMVal Γ X) → ⟦ Γ ⟧ˣ → ⟦ X ⟧
+    ⟦ unit ⟧ⱽᴳ e = tt
+    ⟦ pair 𝐕 𝐖 ⟧ⱽᴳ e = ⟦ 𝐕 ⟧ⱽᴳ e , ⟦ 𝐖 ⟧ⱽᴳ e
+    ⟦ lam M ⟧ⱽᴳ e = (curry ⟦ M ⟧ᶜ) e
+    ⟦ var i ⟧ⱽᴳ e = ⟦ i ⟧ᵐ e
+    ⟦ dat D ⟧ⱽᴳ e = D
+
+    ⟦_⟧ᶜˢᴳ : GCM.CStack Γ X → ⟦ Γ ⟧ˣ → K ⟦ X ⟧ → K ⟦ ℛ ⟧
+    ⟦ ◻ ⟧ᶜˢᴳ tt = idf
+    ⟦ < M ； p >∷ K ⟧ᶜˢᴳ e = < const e , idf > ； τ ； (⟦ M ⟧ᶜ *) ； ⟦ K ⟧ᶜˢᴳ (⟦ p ⟧ʷˣ e)
+
+    ⟦_⟧ᴷᴳ : GCM.CStack Γ X → ⟦ Γ ⟧ˣ → ⟦ X ⟧ → R
+    ⟦_⟧ᴷᴳ K e t = (⟦ K ⟧ᶜˢᴳ e) (η t) k₀
+
+  ⟦_⟧ᶜꟴᴳ : GCM.CState → R
+  ⟦ ⟨ γ ； 𝐖 ╎ p ╎ K ⟩ ⟧ᶜꟴᴳ = (η (⟦ 𝐖 ⟧ⱽᴳ ⟦ γ ⟧ᴱᴳ)) (⟦ K ⟧ᴷᴳ (⟦ p ⟧ʷˣ ⟦ γ ⟧ᴱᴳ))
+  ⟦ ⟨ γ ╎ M ╎ p ╎ K ⟩ ⟧ᶜꟴᴳ = ⟦ M ⟧ᶜ ⟦ γ ⟧ᴱᴳ (⟦ K ⟧ᴷᴳ (⟦ p ⟧ʷˣ ⟦ γ ⟧ᴱᴳ))
+
+  initial-states-agree : (M : ε ⊢ᶜ ℛ) → ⟦ GCM.⟨ GCM.⋄ ╎ M ╎ wkext-id ╎ GCM.◻ ⟩ ⟧ᶜꟴᴳ ≡ ⟦ gcmcstate-to-mcstate GCM.⟨ GCM.⋄ ╎ M ╎ wkext-id ╎ GCM.◻ ⟩ ⟧ᶜꟴ
+  initial-states-agree M = refl
+
+  open Reduction _→ᴹ_ renaming (_~>*_ to _→ᴹ*_; Normal to Normalᴹ; Step? to Step?ᴹ)
+  open Reduction _→ᴳ_ renaming (_~>*_ to _→ᴳ*_; Normal to Normalᴳ; Step? to Step?ᴳ)
+
+  mutual
+    vals-agree : {Γ : Ctx} → (γ : GCM.MEnv Γ) → (𝐖 : OMVal Γ X) → ⟦ 𝐖 ⟧ⱽᴳ ⟦ γ ⟧ᴱᴳ ≡ ⟦ omval-to-mval γ 𝐖 ⟧ⱽ
+    vals-agree γ unit = refl
+    vals-agree γ (pair 𝐕 𝐖) = cong₂ _,_ (vals-agree γ 𝐕) (vals-agree γ 𝐖)
+    vals-agree γ (lam M) = cong (curry ⟦ M ⟧ᶜ) (envs-agree γ wkext-id)
+    vals-agree (γ · 𝐖) (var here) = vals-agree γ 𝐖
+    vals-agree (γ · 𝐖) (var (there i)) = vals-agree γ (var i)
+    vals-agree (γ ·﹝ M ╎ p ╎ K ﹞) (var here) = funext (λ x → cong₂ (λ y z → ⟦ M ⟧ᶜ (y , x) z) (envs-agree γ wkext-id) (cstacks-agree K p γ))
+    vals-agree (γ ·﹝ M ╎ p ╎ K ﹞) (var (there i)) = vals-agree γ (var i)
+    vals-agree γ (dat N) = refl
+
+    envs-agree : {Γ : Ctx} → (γ : GCM.MEnv Γ) → {π : Γ ⊇ Δ} → (p : WkExt π) → ⟦ π ⟧ʷ ⟦ γ ⟧ᴱᴳ ≡ ⟦ gcmenv-to-menv γ p ⟧ᴱ
+    envs-agree ⋄ wkext-id = refl
+    envs-agree (γ · 𝐖) {π = wk-cong π} wkext-id = cong₂ _,_ (envs-agree γ wkext-id) (vals-agree γ 𝐖)
+    envs-agree (γ · 𝐖) {π = wk-wk π} (wkext-wk p) = envs-agree γ p
+    envs-agree (γ ·﹝ M ╎ p₁ ╎ K ﹞) wkext-id = cong₂ _,_ (envs-agree γ wkext-id) (funext (λ x → cong₂ (λ y z → ⟦ M ⟧ᶜ (y , x) z) (envs-agree γ wkext-id) (cstacks-agree K p₁ γ)))
+    envs-agree (γ ·﹝ M ╎ p₁ ╎ K ﹞) (wkext-wk p) = envs-agree γ p
+
+    cstacks-rec-agree : (K : GCM.CStack Δ X) → {π : Wk Γ Δ} → (p : WkExt π) → (γ : GCM.MEnv Γ) → ⟦ K ⟧ᶜˢᴳ (⟦ p ⟧ʷˣ ⟦ γ ⟧ᴱᴳ) ≡ ⟦ gcmcstack-to-mcstack γ p K ⟧ᶜˢ
+    cstacks-rec-agree ◻ p γ = refl
+    cstacks-rec-agree (<_；_>∷_ M {π = π₁} p₁ K₁) {π = π} p γ =
+       (< const (⟦ p ⟧ʷˣ ⟦ γ ⟧ᴱᴳ) , idf > ； τ ； (λ m k → m (λ a → ⟦ M ⟧ᶜ a k)) ； ⟦ K₁ ⟧ᶜˢᴳ (⟦ p₁ ⟧ʷˣ (⟦ p ⟧ʷˣ ⟦ γ ⟧ᴱᴳ)))
+      ≡⟨ cong (λ x → (< const x , idf > ； τ ； (λ m k → m (λ a → ⟦ M ⟧ᶜ a k)) ； ⟦ K₁ ⟧ᶜˢᴳ (⟦ p₁ ⟧ʷˣ (⟦ p ⟧ʷˣ ⟦ γ ⟧ᴱᴳ)))) (envs-agree γ p) ⟩
+       (< const ⟦ gcmenv-to-menv γ p ⟧ᴱ , idf > ； τ ； (λ m k → m (λ a → ⟦ M ⟧ᶜ a k)) ； ⟦ K₁ ⟧ᶜˢᴳ (⟦ p₁ ⟧ʷˣ (⟦ p ⟧ʷˣ ⟦ γ ⟧ᴱᴳ)))
+      ≡⟨ cong (λ x → < const ⟦ gcmenv-to-menv γ p ⟧ᴱ , idf > ； τ ； (λ m k → m (λ a → ⟦ M ⟧ᶜ a k)) ； ⟦ K₁ ⟧ᶜˢᴳ (x ⟦ γ ⟧ᴱᴳ)) (wk-trans-sem π π₁) ⟩
+       < const ⟦ gcmenv-to-menv γ p ⟧ᴱ , idf > ； τ ； (λ m k → m (λ a → ⟦ M ⟧ᶜ a k)) ； ⟦ K₁ ⟧ᶜˢᴳ (⟦ wkext-trans p p₁ ⟧ʷˣ ⟦ γ ⟧ᴱᴳ)
+      ≡⟨ cong (λ x → < const ⟦ gcmenv-to-menv γ p ⟧ᴱ , idf > ； τ ； (λ m k → m (λ a → ⟦ M ⟧ᶜ a k)) ； x) (cstacks-rec-agree K₁ (wkext-trans p p₁) γ)  ⟩
+       (< const ⟦ gcmenv-to-menv γ p ⟧ᴱ , idf > ； τ ； (λ m k → m (λ a → ⟦ M ⟧ᶜ a k)) ； ⟦ gcmcstack-to-mcstack γ (wkext-trans p p₁) K₁ ⟧ᶜˢ) ∎
+
+    cstacks-agree : (K : GCM.CStack Δ X) → {π : Wk Γ Δ} → (p : WkExt π) → (γ : GCM.MEnv Γ) → ⟦ K ⟧ᴷᴳ (⟦ p ⟧ʷˣ ⟦ γ ⟧ᴱᴳ) ≡ ⟦ gcmcstack-to-mcstack γ p K ⟧ᴷ
+    cstacks-agree K p γ = funext (λ t → cong (λ x → x (η t) k₀) (cstacks-rec-agree K p γ))
+
+  final-states-agree : {Γ : Ctx} → (γ : GCM.MEnv Γ) → (𝐖 : OMVal Γ ℛ) → {π : Γ ⊇ ε} → (p : WkExt π) → ⟦ GCM.⟨ γ ； 𝐖 ╎ p ╎ ◻ ⟩ ⟧ᶜꟴᴳ ≡ ⟦ gcmcstate-to-mcstate GCM.⟨ γ ； 𝐖 ╎ p ╎ ◻ ⟩ ⟧ᶜꟴ
+  final-states-agree γ unit p = refl
+  final-states-agree γ (pair 𝐕 𝐖) p = cong₂ (λ x y → x y) (cstacks-agree ◻ p γ) (cong₂ _,_ (vals-agree γ 𝐕) (vals-agree γ 𝐖))
+  final-states-agree γ (lam M) p = cong₂ (λ x y → x y) (cstacks-agree ◻ p γ) (cong (curry ⟦ M ⟧ᶜ) (envs-agree γ wkext-id))
+  final-states-agree γ (var i) p = cong₂ (λ x y → x y) (cstacks-agree ◻ p γ) (vals-agree γ (var i))
+  final-states-agree γ (dat N) p = refl
 \end{code}

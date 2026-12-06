@@ -894,19 +894,19 @@ lookup-eq (there i) (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) {π = wk-cong π} =
   goal
 -}
 
-lookup-eq : (i : Γ ∋ `𝓅) → (γ : GCM.MEnv Γ) → omval-to-mval γ (GCM.lookup i γ) ≡ M.lookup i (gcmenv-to-menv γ wkext-id)
-lookup-eq here (γ · var i) = refl
-lookup-eq here (γ · dat N) = refl
-lookup-eq (there i) (γ · 𝐖) =
+lookup-t-eq : (i : Γ ∋ `𝓅) → (γ : GCM.MEnv Γ) → omval-to-mval γ (GCM.lookup i γ) ≡ M.lookup i (gcmenv-to-menv γ wkext-id)
+lookup-t-eq here (γ · var i) = refl
+lookup-t-eq here (γ · dat N) = refl
+lookup-t-eq (there i) (γ · 𝐖) =
   let
-    IH = lookup-eq i γ
+    IH = lookup-t-eq i γ
     goal : omval-to-mval (γ · 𝐖) (wk-omval (Wk.wk-wk wk-id) (GCM.lookup i γ)) ≡ M.lookup i (gcmenv-to-menv γ WkExt.wkext-id)
     goal = trans (omval-lookup-ext-eq (γ · 𝐖) γ (menv-wk-omval (menv-id γ) 𝐖) (GCM.lookup i γ)) IH
   in
   goal
-lookup-eq (there i) (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) =
+lookup-t-eq (there i) (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) =
   let
-    IH = lookup-eq i γ
+    IH = lookup-t-eq i γ
     goal = trans (omval-lookup-ext-eq (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) γ (menv-wk-jump (menv-id γ) x x₁ x₂) (GCM.lookup i γ)) IH
   in
   goal
@@ -927,7 +927,7 @@ omval-eval-eq : (W : Γ ⊢ᵛ `𝓅) → (γ : GCM.MEnv Γ) → omval-to-mval �
 omval-eval-eq (Syntax.var i) γ =
   let
     goal : omval-to-mval γ (GCM.lookup i γ) ≡ M.lookup i (gcmenv-to-menv γ WkExt.wkext-id)
-    goal = lookup-eq i γ
+    goal = lookup-t-eq i γ
   in
   goal
 omval-eval-eq (Syntax.dat D) γ = refl
