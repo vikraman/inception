@@ -395,3 +395,11 @@ mstep-eqv (≈-trans eqv₁ eqv₂) σ→σ′ =
     eqvIH₂ = proj₂ (proj₂ IH₂)
   in
   proj₁ IH₂ , proj₁ (proj₂ IH₂) , ≈ᴹ-trans eqvIH₁ eqvIH₂
+
+wk-menv-id-uniq : (γ : MEnv Γ) → (π₁ π₂ : Γ ⊇ Γ) → WkMEnv π₁ γ γ ≡ WkMEnv π₂ γ γ
+wk-menv-id-uniq γ π₁ π₂ =
+  let
+    a = refl {x = WkMEnv wk-id γ γ}
+    b = subst (λ x → WkMEnv x γ γ ≡ WkMEnv wk-id γ γ) (sym (wk-id-η π₁)) a
+  in
+  subst (λ x → WkMEnv π₁ γ γ ≡ WkMEnv x γ γ) (sym (wk-id-η π₂)) b
