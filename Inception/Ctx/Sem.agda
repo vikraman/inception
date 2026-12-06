@@ -25,6 +25,9 @@ open import Inception.Prelude
 ⟦ wk-cong π ⟧ʷ = < proj₁ ； ⟦ π ⟧ʷ , proj₂ >
 ⟦ wk-wk π ⟧ʷ   = proj₁ ； ⟦ π ⟧ʷ
 
+⟦_⟧ʷˣ : {π : Γ ⊇ Δ} → WkExt π → ⟦ Γ ⟧ˣ → ⟦ Δ ⟧ˣ
+⟦_⟧ʷˣ {π = π} _ = ⟦ π ⟧ʷ
+
 ⟦_⟧ᵐ : Γ ∋ X → ⟦ Γ ⟧ˣ → ⟦ X ⟧
 ⟦ here ⟧ᵐ    = proj₂
 ⟦ there i ⟧ᵐ = proj₁ ； ⟦ i ⟧ᵐ
@@ -71,3 +74,11 @@ wk-mem-coh̃ (wk-cong ρ) here      = funext λ a → refl
 wk-mem-coh̃ (wk-cong ρ) (there i) = funext λ a → cong inj₁ (happly (wk-mem-coh̃ ρ i) a)
 wk-mem-coh̃ (wk-wk ρ) here        = funext λ a → cong inj₁ (happly (wk-mem-coh̃ ρ here) a)
 wk-mem-coh̃ (wk-wk ρ) (there i)   = funext λ a → cong inj₁ (happly (wk-mem-coh̃ ρ (there i)) a)
+
+wk-trans-sem : (ρ : Γ ⊇ Δ) → (π : Δ ⊇ Ψ) → ⟦ π ⟧ʷ ∘ ⟦ ρ ⟧ʷ ≡ ⟦ wk-trans ρ π ⟧ʷ
+wk-trans-sem wk-ε wk-ε = refl
+wk-trans-sem (wk-cong ρ) (wk-cong π) = funext (λ x → cong (λ y →  (y (proj₁ x) , proj₂ x) ) (wk-trans-sem ρ π))
+wk-trans-sem (wk-cong ρ) (wk-wk π) = funext (λ x → cong (λ y → y (proj₁ x)) (wk-trans-sem ρ π))
+wk-trans-sem (wk-wk ρ) wk-ε = refl
+wk-trans-sem (wk-wk ρ) (wk-cong π) = funext (λ x → cong (λ y → y (proj₁ x)) (wk-trans-sem ρ (wk-cong π)))
+wk-trans-sem (wk-wk ρ) (wk-wk π) = funext (λ x → cong (λ y → y (proj₁ x)) (wk-trans-sem ρ (wk-wk π)))
