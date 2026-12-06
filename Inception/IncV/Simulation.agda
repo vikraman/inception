@@ -14,7 +14,6 @@ open import Inception.IncV.GCMachine 𝒜 ℛ as GCM renaming (_→ᶜ_ to _→�
 open import Inception.IncV.Machine 𝒜 ℛ as M renaming (_→ᶜ_ to _→ᴹ_)
 
 open import Inception.IncV.MachineProps 𝒜 ℛ as MProps
---open import Inception.Sub.TelescopeMachineProps 𝒜 ℛ as TMProps
 
 open import Inception.IncV.GCTranslation 𝒜 ℛ
 
