@@ -334,21 +334,21 @@ gcmcstack-wk-eq γ N p K p₁ (< N₂ ； wkext-wk p₂ >∷ K₁) = cong (< N�
 --------------------------------------------------------------------------
 ---- lemmas for rec→ case
 
-omval-str-dat-eq : (γ : GCM.MEnv Γ) → (𝐕 : OMVal Γ X) → (i : (Γ ∙ X) ∋ `𝓅) → omval-to-mval γ (str-dat (var i) (WkExt.wkext-wk WkExt.wkext-id) (γ · 𝐕)) ≡ omval-to-mval (γ · 𝐕) (var i)
-omval-str-dat-eq ⋄ (dat N) here = refl
-omval-str-dat-eq (γ · 𝐖) 𝐕 here =
+omval-str-dat-eq₀ : (γ : GCM.MEnv Γ) → (𝐕 : OMVal Γ X) → (i : (Γ ∙ X) ∋ `𝓅) → omval-to-mval γ (str-dat (var i) (WkExt.wkext-wk WkExt.wkext-id) (γ · 𝐕)) ≡ omval-to-mval (γ · 𝐕) (var i)
+omval-str-dat-eq₀ ⋄ (dat N) here = refl
+omval-str-dat-eq₀ (γ · 𝐖) 𝐕 here =
   let
     goal : omval-to-mval (γ · 𝐖) (str-dat 𝐕 (WkExt.wkext-id) (γ · 𝐖)) ≡ omval-to-mval (γ · 𝐖) 𝐕
     goal = subst (λ x → omval-to-mval (γ · 𝐖) x ≡ omval-to-mval (γ · 𝐖) 𝐕) (sym (str-dat-id (γ · 𝐖) 𝐕)) refl
   in
   goal
-omval-str-dat-eq (γ · 𝐖) 𝐕 (there i) = subst (λ x → omval-to-mval (γ · 𝐖) x ≡ omval-to-mval (γ · 𝐖) (var i)) (sym (str-dat-id (γ · 𝐖) (var i))) refl
-omval-str-dat-eq (γ ·﹝ M ╎ p ╎ K ﹞) 𝐕 here = subst (λ x → omval-to-mval (γ ·﹝ M ╎ p ╎ K ﹞) x ≡ omval-to-mval (γ ·﹝ M ╎ p ╎ K ﹞) 𝐕) (sym (str-dat-id (γ ·﹝ M ╎ p ╎ K ﹞) 𝐕)) refl
-omval-str-dat-eq (γ ·﹝ M ╎ p ╎ K ﹞) 𝐕 (there i) = subst (λ x → omval-to-mval (γ ·﹝ M ╎ p ╎ K ﹞) x ≡ omval-to-mval (γ ·﹝ M ╎ p ╎ K ﹞) (var i)) (sym (str-dat-id (γ ·﹝ M ╎ p ╎ K ﹞) (var i))) refl
+omval-str-dat-eq₀ (γ · 𝐖) 𝐕 (there i) = subst (λ x → omval-to-mval (γ · 𝐖) x ≡ omval-to-mval (γ · 𝐖) (var i)) (sym (str-dat-id (γ · 𝐖) (var i))) refl
+omval-str-dat-eq₀ (γ ·﹝ M ╎ p ╎ K ﹞) 𝐕 here = subst (λ x → omval-to-mval (γ ·﹝ M ╎ p ╎ K ﹞) x ≡ omval-to-mval (γ ·﹝ M ╎ p ╎ K ﹞) 𝐕) (sym (str-dat-id (γ ·﹝ M ╎ p ╎ K ﹞) 𝐕)) refl
+omval-str-dat-eq₀ (γ ·﹝ M ╎ p ╎ K ﹞) 𝐕 (there i) = subst (λ x → omval-to-mval (γ ·﹝ M ╎ p ╎ K ﹞) x ≡ omval-to-mval (γ ·﹝ M ╎ p ╎ K ﹞) (var i)) (sym (str-dat-id (γ ·﹝ M ╎ p ╎ K ﹞) (var i))) refl
 
-omval-str-dat-eq' : (γ : GCM.MEnv Γ) → (𝐕 : OMVal Γ X) → (𝐖 : OMVal (Γ ∙ X) `𝓅) → omval-to-mval γ (str-dat 𝐖 (WkExt.wkext-wk WkExt.wkext-id) (γ · 𝐕)) ≡ omval-to-mval (γ · 𝐕) 𝐖
-omval-str-dat-eq' γ 𝐕 (var i) = omval-str-dat-eq γ 𝐕 i
-omval-str-dat-eq' γ 𝐕 (dat N) = refl
+omval-str-dat-eq : (γ : GCM.MEnv Γ) → (𝐕 : OMVal Γ X) → (𝐖 : OMVal (Γ ∙ X) `𝓅) → omval-to-mval γ (str-dat 𝐖 (WkExt.wkext-wk WkExt.wkext-id) (γ · 𝐕)) ≡ omval-to-mval (γ · 𝐕) 𝐖
+omval-str-dat-eq γ 𝐕 (var i) = omval-str-dat-eq₀ γ 𝐕 i
+omval-str-dat-eq γ 𝐕 (dat N) = refl
 
 lookup-omval-comm : (γ : GCM.MEnv Γ) → (i : Γ ∋ X) → (M.lookup i (gcmenv-to-menv γ wkext-id)) ≡ (omval-to-mval γ (var i))
 lookup-omval-comm ⋄ ()
@@ -367,7 +367,7 @@ lookup-label-v here 𝐖 (γ · var i) =
     a  = lookup-omval-comm γ i
 
     b : omval-to-mval (γ · var i) 𝐖 ≡ omval-to-mval γ (str-dat 𝐖 (WkExt.wkext-wk WkExt.wkext-id) (γ · var i))
-    b = sym (omval-str-dat-eq' γ (var i) 𝐖)
+    b = sym (omval-str-dat-eq γ (var i) 𝐖)
 
     d : jump-to-state (omval-to-mval γ (var i)) (omval-to-mval (γ · var i) 𝐖) ≡ jump-to-state (M.lookup i (gcmenv-to-menv γ WkExt.wkext-id)) (omval-to-mval γ (str-dat 𝐖 (WkExt.wkext-wk WkExt.wkext-id) (γ · var i)))
     d = subst₂ (λ x y → jump-to-state (omval-to-mval γ (var i)) (omval-to-mval (γ · var i) 𝐖) ≡ jump-to-state x y) (sym a) b refl
@@ -400,7 +400,7 @@ lookup-label-v (there i) (var i₂) (γ · 𝐕) =
     IH = lookup-label-v i (str-dat (var i₂) (WkExt.wkext-wk WkExt.wkext-id) (γ · 𝐕)) γ
     goal : jump-to-state (M.lookup i (gcmenv-to-menv γ WkExt.wkext-id)) (omval-to-mval (γ · 𝐕) (var i₂)) ≡ gcmcstate-to-mcstate (lookup-label i (str-dat (var i₂) (WkExt.wkext-wk WkExt.wkext-id) (γ · 𝐕)) γ)
     goal = subst (λ x → jump-to-state (M.lookup i (gcmenv-to-menv γ WkExt.wkext-id)) x ≡ gcmcstate-to-mcstate (lookup-label i (str-dat (var i₂) (WkExt.wkext-wk WkExt.wkext-id) (γ · 𝐕)) γ))
-                 (omval-str-dat-eq γ 𝐕 i₂) IH
+                 (omval-str-dat-eq₀ γ 𝐕 i₂) IH
   in
   goal
 lookup-label-v (there i) (dat N) (γ · 𝐕) = lookup-label-v i (str-dat (dat N) (WkExt.wkext-wk WkExt.wkext-id) (γ · 𝐕)) γ
