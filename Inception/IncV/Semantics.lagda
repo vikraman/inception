@@ -200,10 +200,9 @@ wk-sem-trans (wk-wk π) (wk-wk δ) γ = wk-sem-trans π (wk-wk δ) (proj₁ γ)
 
 module TopLevel {ℛ : Ty} {k₀ : ⟦ ℛ ⟧ → R} where
 
-  open import Inception.IncV.Machine 𝒜 ℛ as M renaming (_→ᶜ_ to _→ᴹ_; _→ᶜ*_ to _→ᴹ*_)
   open import Inception.IncV.GCMachine 𝒜 ℛ as GCM renaming (_→ᶜ_ to _→ᴳ_)
+  open import Inception.IncV.Machine 𝒜 ℛ as M renaming (_→ᶜ_ to _→ᴹ_; _→ᶜ*_ to _→ᴹ*_)
 
-  --open import Inception.IncV.Simulation 𝒜 ℛ
   open import Inception.IncV.GCTranslation 𝒜 ℛ
 
 \end{code}
@@ -424,21 +423,21 @@ module TopLevel {ℛ : Ty} {k₀ : ⟦ ℛ ⟧ → R} where
     envs-agree ⋄ wkext-id = refl
     envs-agree (γ · 𝐖) {π = wk-cong π} wkext-id = cong₂ _,_ (envs-agree γ wkext-id) (vals-agree γ 𝐖)
     envs-agree (γ · 𝐖) {π = wk-wk π} (wkext-wk p) = envs-agree γ p
-    envs-agree (γ ·﹝ M ╎ p₁ ╎ K ﹞) wkext-id = cong₂ _,_ (envs-agree γ wkext-id) (funext (λ x → cong₂ (λ y z → ⟦ M ⟧ᶜ (y , x) z) (envs-agree γ wkext-id) (cstacks-agree K p₁ γ)))
+    envs-agree (γ ·﹝ M ╎ p ╎ K ﹞) wkext-id = cong₂ _,_ (envs-agree γ wkext-id) (funext (λ x → cong₂ (λ y z → ⟦ M ⟧ᶜ (y , x) z) (envs-agree γ wkext-id) (cstacks-agree K p γ)))
     envs-agree (γ ·﹝ M ╎ p₁ ╎ K ﹞) (wkext-wk p) = envs-agree γ p
 
-    cstacks-rec-agree : (K : GCM.CStack Δ X) → {π : Wk Γ Δ} → (p : WkExt π) → (γ : GCM.MEnv Γ) → ⟦ K ⟧ᶜˢᴳ (⟦ p ⟧ʷˣ ⟦ γ ⟧ᴱᴳ) ≡ ⟦ gcmcstack-to-mcstack γ p K ⟧ᶜˢ
+    cstacks-rec-agree : (K : GCM.CStack Δ X) → {π : Γ ⊇ Δ} → (p : WkExt π) → (γ : GCM.MEnv Γ) → ⟦ K ⟧ᶜˢᴳ (⟦ p ⟧ʷˣ ⟦ γ ⟧ᴱᴳ) ≡ ⟦ gcmcstack-to-mcstack γ p K ⟧ᶜˢ
     cstacks-rec-agree ◻ p γ = refl
-    cstacks-rec-agree (<_；_>∷_ M {π = π₁} p₁ K₁) {π = π} p γ =
-       (< const (⟦ p ⟧ʷˣ ⟦ γ ⟧ᴱᴳ) , idf > ； τ ； (λ m k → m (λ a → ⟦ M ⟧ᶜ a k)) ； ⟦ K₁ ⟧ᶜˢᴳ (⟦ p₁ ⟧ʷˣ (⟦ p ⟧ʷˣ ⟦ γ ⟧ᴱᴳ)))
-      ≡⟨ cong (λ x → (< const x , idf > ； τ ； (λ m k → m (λ a → ⟦ M ⟧ᶜ a k)) ； ⟦ K₁ ⟧ᶜˢᴳ (⟦ p₁ ⟧ʷˣ (⟦ p ⟧ʷˣ ⟦ γ ⟧ᴱᴳ)))) (envs-agree γ p) ⟩
-       (< const ⟦ gcmenv-to-menv γ p ⟧ᴱ , idf > ； τ ； (λ m k → m (λ a → ⟦ M ⟧ᶜ a k)) ； ⟦ K₁ ⟧ᶜˢᴳ (⟦ p₁ ⟧ʷˣ (⟦ p ⟧ʷˣ ⟦ γ ⟧ᴱᴳ)))
-      ≡⟨ cong (λ x → < const ⟦ gcmenv-to-menv γ p ⟧ᴱ , idf > ； τ ； (λ m k → m (λ a → ⟦ M ⟧ᶜ a k)) ； ⟦ K₁ ⟧ᶜˢᴳ (x ⟦ γ ⟧ᴱᴳ)) (wk-trans-sem π π₁) ⟩
-       < const ⟦ gcmenv-to-menv γ p ⟧ᴱ , idf > ； τ ； (λ m k → m (λ a → ⟦ M ⟧ᶜ a k)) ； ⟦ K₁ ⟧ᶜˢᴳ (⟦ wkext-trans p p₁ ⟧ʷˣ ⟦ γ ⟧ᴱᴳ)
-      ≡⟨ cong (λ x → < const ⟦ gcmenv-to-menv γ p ⟧ᴱ , idf > ； τ ； (λ m k → m (λ a → ⟦ M ⟧ᶜ a k)) ； x) (cstacks-rec-agree K₁ (wkext-trans p p₁) γ)  ⟩
-       (< const ⟦ gcmenv-to-menv γ p ⟧ᴱ , idf > ； τ ； (λ m k → m (λ a → ⟦ M ⟧ᶜ a k)) ； ⟦ gcmcstack-to-mcstack γ (wkext-trans p p₁) K₁ ⟧ᶜˢ) ∎
+    cstacks-rec-agree (<_；_>∷_ M {π = π₁} p₁ K) {π = π} p γ =
+       (< const (⟦ p ⟧ʷˣ ⟦ γ ⟧ᴱᴳ) , idf > ； τ ； (λ m k → m (λ a → ⟦ M ⟧ᶜ a k)) ； ⟦ K ⟧ᶜˢᴳ (⟦ p₁ ⟧ʷˣ (⟦ p ⟧ʷˣ ⟦ γ ⟧ᴱᴳ)))
+      ≡⟨ cong (λ x → (< const x , idf > ； τ ； (λ m k → m (λ a → ⟦ M ⟧ᶜ a k)) ； ⟦ K ⟧ᶜˢᴳ (⟦ p₁ ⟧ʷˣ (⟦ p ⟧ʷˣ ⟦ γ ⟧ᴱᴳ)))) (envs-agree γ p) ⟩
+       (< const ⟦ gcmenv-to-menv γ p ⟧ᴱ , idf > ； τ ； (λ m k → m (λ a → ⟦ M ⟧ᶜ a k)) ； ⟦ K ⟧ᶜˢᴳ (⟦ p₁ ⟧ʷˣ (⟦ p ⟧ʷˣ ⟦ γ ⟧ᴱᴳ)))
+      ≡⟨ cong (λ x → < const ⟦ gcmenv-to-menv γ p ⟧ᴱ , idf > ； τ ； (λ m k → m (λ a → ⟦ M ⟧ᶜ a k)) ； ⟦ K ⟧ᶜˢᴳ (x ⟦ γ ⟧ᴱᴳ)) (wk-trans-sem π π₁) ⟩
+       < const ⟦ gcmenv-to-menv γ p ⟧ᴱ , idf > ； τ ； (λ m k → m (λ a → ⟦ M ⟧ᶜ a k)) ； ⟦ K ⟧ᶜˢᴳ (⟦ wkext-trans p p₁ ⟧ʷˣ ⟦ γ ⟧ᴱᴳ)
+      ≡⟨ cong (λ x → < const ⟦ gcmenv-to-menv γ p ⟧ᴱ , idf > ； τ ； (λ m k → m (λ a → ⟦ M ⟧ᶜ a k)) ； x) (cstacks-rec-agree K (wkext-trans p p₁) γ)  ⟩
+       (< const ⟦ gcmenv-to-menv γ p ⟧ᴱ , idf > ； τ ； (λ m k → m (λ a → ⟦ M ⟧ᶜ a k)) ； ⟦ gcmcstack-to-mcstack γ (wkext-trans p p₁) K ⟧ᶜˢ) ∎
 
-    cstacks-agree : (K : GCM.CStack Δ X) → {π : Wk Γ Δ} → (p : WkExt π) → (γ : GCM.MEnv Γ) → ⟦ K ⟧ᴷᴳ (⟦ p ⟧ʷˣ ⟦ γ ⟧ᴱᴳ) ≡ ⟦ gcmcstack-to-mcstack γ p K ⟧ᴷ
+    cstacks-agree : (K : GCM.CStack Δ X) → {π : Γ ⊇ Δ} → (p : WkExt π) → (γ : GCM.MEnv Γ) → ⟦ K ⟧ᴷᴳ (⟦ p ⟧ʷˣ ⟦ γ ⟧ᴱᴳ) ≡ ⟦ gcmcstack-to-mcstack γ p K ⟧ᴷ
     cstacks-agree K p γ = funext (λ t → cong (λ x → x (η t) k₀) (cstacks-rec-agree K p γ))
 
   final-states-agree : {Γ : Ctx} → (γ : GCM.MEnv Γ) → (𝐖 : OMVal Γ ℛ) → {π : Γ ⊇ ε} → (p : WkExt π) → ⟦ GCM.⟨ γ ； 𝐖 ╎ p ╎ ◻ ⟩ ⟧ᶜꟴᴳ ≡ ⟦ gcmcstate-to-mcstate GCM.⟨ γ ； 𝐖 ╎ p ╎ ◻ ⟩ ⟧ᶜꟴ
