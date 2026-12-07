@@ -77,7 +77,56 @@ omval-dat (γ · x) (wkext-wk p) D = refl
 omval-dat (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) wkext-id D = refl
 omval-dat (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) (wkext-wk p) D = refl
 
-omval-op : (γ : GCM.MEnv Γ) → {π : Γ ⊇ Δ} → (p : WkExt π) → (o : 𝒪) → (a : Vec 𝒟 ∣ o ∣) → (omval-to-mval (ψ-gc (eval-gc γ p (op o a))) (result (eval-gc γ p (op o a)))) ≡ (datᵛ (Alg.apply 𝒜 o a))
+
+lookup-arg-next-eq : (γ : GCM.MEnv Γ) → (i : Γ ∋ `𝓅) → (M.lookup-arg (gcmenv-to-menv γ {π = wk-id} wkext-id) i) ≡ (M.lookup-arg (gcmenv-to-menv (γ · var i) {π = wk-id} wkext-id) here)
+lookup-arg-next-eq (γ · 𝐖) here = lookup-here-eq (gcmenv-to-menv γ wkext-id) (gcmenv-to-menv γ wkext-id · omval-to-mval γ 𝐖) (omval-to-mval γ 𝐖)
+lookup-arg-next-eq (γ · 𝐖) (there i) =
+  let
+    IH : M.lookup-arg (gcmenv-to-menv γ wkext-id) i ≡ M.lookup-arg (gcmenv-to-menv γ wkext-id · omval-to-mval γ (var i))
+     here
+    IH = lookup-arg-next-eq γ i
+    goal : M.lookup-arg (gcmenv-to-menv γ wkext-id) i ≡ M.lookup-arg (gcmenv-to-menv γ WkExt.wkext-id · omval-to-mval γ 𝐖 · omval-to-mval γ (var i)) here
+    goal = trans IH (lookup-here-eq (gcmenv-to-menv γ wkext-id) (gcmenv-to-menv γ wkext-id · omval-to-mval γ 𝐖) (omval-to-mval γ (var i)))
+  in
+  goal
+lookup-arg-next-eq (γ ·﹝ M ╎ p ╎ K ﹞) (there i) =
+  let
+    IH = lookup-arg-next-eq γ i
+    goal : M.lookup-arg (gcmenv-to-menv γ WkExt.wkext-id) i ≡ M.lookup-arg (gcmenv-to-menv γ WkExt.wkext-id · jumpᵛ M (gcmenv-to-menv γ WkExt.wkext-id) (gcmcstack-to-mcstack γ p K) · omval-to-mval γ (var i)) here
+    goal = trans IH (lookup-here-eq (gcmenv-to-menv γ WkExt.wkext-id) (gcmenv-to-menv γ WkExt.wkext-id · jumpᵛ M (gcmenv-to-menv γ WkExt.wkext-id) (gcmcstack-to-mcstack γ p K)) (omval-to-mval γ (var i)))
+  in
+  goal
+
+
+lookup-arg-comm : (γ : GCM.MEnv Γ) → (i : Γ ∋ `𝓅) → GCM.lookup-arg γ i ≡ M.lookup-arg (gcmenv-to-menv γ wkext-id) i
+lookup-arg-comm ⋄ ()
+lookup-arg-comm (γ · 𝐖) (there i) = lookup-arg-comm γ i
+lookup-arg-comm (γ · var i) here =
+  let
+    IH : GCM.lookup-arg γ i ≡ M.lookup-arg (gcmenv-to-menv γ wkext-id) i
+    IH = lookup-arg-comm γ i
+    goal : GCM.lookup-arg γ i ≡ M.lookup-arg (gcmenv-to-menv γ WkExt.wkext-id · omval-to-mval γ (var i)) here
+    goal = trans IH (lookup-arg-next-eq γ i)
+  in
+  goal
+lookup-arg-comm (γ · dat D) here = refl
+lookup-arg-comm (γ ·﹝ M ╎ p ╎ K ﹞) (there i) = lookup-arg-comm γ i
+
+
+eval-args-comm : (γ : GCM.MEnv Γ) → {n : ℕ} → (a : Vec (Γ ⊢ᵛ `𝓅) n) → (GCM.eval-args a γ) ≡ (M.eval-args a (gcmenv-to-menv γ WkExt.wkext-id))
+eval-args-comm ⋄ [] = refl
+eval-args-comm ⋄ (Syntax.dat D ∷ a) = cong (D ∷_) (eval-args-comm ⋄ a)
+eval-args-comm ⋄ (Syntax.op o args ∷ a) = cong₂ _∷_ (cong (apply o) (eval-args-comm ⋄ args)) (eval-args-comm ⋄ a)
+eval-args-comm (γ · 𝐖) [] = eval-args-comm γ []
+eval-args-comm (γ · 𝐖) (Syntax.var i ∷ a) = cong₂ _∷_ (lookup-arg-comm (γ · 𝐖) i) (eval-args-comm (γ · 𝐖) a)
+eval-args-comm (γ · 𝐖) (Syntax.dat D ∷ a) = cong (D ∷_) (eval-args-comm (γ · 𝐖) a)
+eval-args-comm (γ · 𝐖) (Syntax.op o args ∷ a) = cong₂ _∷_ (cong (apply o) (eval-args-comm (γ · 𝐖) args)) (eval-args-comm (γ · 𝐖) a)
+eval-args-comm (γ ·﹝ M ╎ p ╎ K ﹞) [] = eval-args-comm γ []
+eval-args-comm (γ ·﹝ M ╎ p ╎ K ﹞) (Syntax.var i ∷ a) = cong₂ _∷_ (lookup-arg-comm (γ ·﹝ M ╎ p ╎ K ﹞) i) (eval-args-comm (γ ·﹝ M ╎ p ╎ K ﹞) a)
+eval-args-comm (γ ·﹝ M ╎ p ╎ K ﹞) (Syntax.dat D ∷ a) = cong (D ∷_) (eval-args-comm (γ ·﹝ M ╎ p ╎ K ﹞) a)
+eval-args-comm (γ ·﹝ M ╎ p ╎ K ﹞) (Syntax.op o args ∷ a) = cong₂ _∷_ (cong (apply o) (eval-args-comm (γ ·﹝ M ╎ p ╎ K ﹞) args)) (eval-args-comm (γ ·﹝ M ╎ p ╎ K ﹞) a)
+
+omval-op : (γ : GCM.MEnv Γ) → {π : Γ ⊇ Δ} → (p : WkExt π) → (o : 𝒪) → (a : Vec (Γ ⊢ᵛ `𝓅) ∣ o ∣) → (omval-to-mval (ψ-gc (eval-gc γ p (op o a))) (result (eval-gc γ p (op o a)))) ≡ (datᵛ (Alg.apply 𝒜 o (GCM.eval-args a γ)))
 omval-op ⋄ wkext-id o a = refl
 omval-op (γ · x) wkext-id o a = refl
 omval-op (γ · x) (wkext-wk p) o a = refl
@@ -227,7 +276,7 @@ eval-gc-wk {Γ = Γ} {Δ = Δ} γ (pair V W) p =
   wk-pairᵛ goal₁ goal₂
 eval-gc-wk γ unit p rewrite omval-unit (ψ-gc (eval-gc γ p unit)) (result (eval-gc γ p unit)) = wk-unitᵛ
 eval-gc-wk γ (dat D) p rewrite omval-dat γ p D = wk-datᵛ
-eval-gc-wk γ (op o a) p rewrite omval-op γ p o a = wk-datᵛ
+eval-gc-wk γ (op o a) p rewrite omval-op γ p o a | eval-args-comm γ a = wk-datᵛ
 
 gcexteq : {γ : GCM.MEnv Γ} {ψ : GCM.MEnv Ψ} → {π₁ : Γ ⊇ Ψ} → MEnvExt π₁ γ ψ → {π : Γ ⊇ Δ} → (p : WkExt π) → {π₂ : Ψ ⊇ Δ} → (p₂ : WkExt π₂)
           → gcmenv-to-menv γ p ≡ gcmenv-to-menv ψ p₂
@@ -461,7 +510,7 @@ omval-eval-eq (Syntax.var i) γ =
   in
   goal
 omval-eval-eq (Syntax.dat D) γ = refl
-omval-eval-eq (Syntax.op o args) γ = refl
+omval-eval-eq (Syntax.op o args) γ rewrite eval-args-comm γ args = refl
 
 
 lookup-label-wk : (i : Γ ∋ `ℓ) → (W : Γ ⊢ᵛ `𝓅) → (γ : GCM.MEnv Γ) → MProps.WkCState (jump-to-state (M.lookup i (gcmenv-to-menv γ WkExt.wkext-id)) (M.eval W (gcmenv-to-menv γ WkExt.wkext-id))) (gcmcstate-to-mcstate (lookup-label i (GCM.eval γ W) γ))
@@ -522,7 +571,7 @@ eval-wk γ (lam M) = wk-mval-id
 eval-wk γ (pair V W) = wk-pairᵛ (eval-wk γ V) (eval-wk γ W)
 eval-wk γ unit = wk-mval-id
 eval-wk γ (dat D) = wk-mval-id
-eval-wk γ (op o args) = wk-mval-id
+eval-wk γ (op o args) rewrite eval-args-comm γ args = wk-mval-id
 
 
 proj₁-wk-mval-wk : (𝐖 : GCM.OMVal Γ (X `× Y)) → (γ : GCM.MEnv Γ) →  WkMVal (omval-to-mval γ (GCM.proj₁-omval γ 𝐖)) (M.proj₁-val (omval-to-mval γ 𝐖))

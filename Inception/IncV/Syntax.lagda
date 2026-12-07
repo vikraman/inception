@@ -70,7 +70,7 @@ data Val where
           -----------
           → Γ ⊢ᵛ `𝓅
 
-  op :    (o : 𝒪) → (args : Vec 𝒟 ∣ o ∣)
+  op :    (o : 𝒪) → (args : Vec (Γ ⊢ᵛ `𝓅) ∣ o ∣)
           -----------
           → Γ ⊢ᵛ `𝓅
 
@@ -113,13 +113,17 @@ data Comp where
 \begin{code}
 
 mutual
+  wk-args : Γ ⊇ Δ → {n : ℕ} → (args : Vec (Δ ⊢ᵛ `𝓅) n) → Vec (Γ ⊢ᵛ `𝓅) n
+  wk-args π {n = zero} [] = []
+  wk-args π {n = suc n} (W ∷ args) = wk-val π W ∷ wk-args π args
+
   wk-val : Γ ⊇ Δ → Δ ⊢ᵛ X → Γ ⊢ᵛ X
   wk-val π (var i)    = var (wk-mem π i)
   wk-val π (lam M)    = lam (wk-comp (wk-cong π) M)
   wk-val π (pair V W) = pair (wk-val π V) (wk-val π W)
   wk-val π unit       = unit
   wk-val π (dat N)    = dat N
-  wk-val π (op o a)    = op o a
+  wk-val π (op o a)    = op o (wk-args π a)
 
   wk-comp : Γ ⊇ Δ → Δ ⊢ᶜ X → Γ ⊢ᶜ X
   wk-comp π (return W) = return (wk-val π W)
@@ -133,13 +137,17 @@ wk : Γ ⊢ᵛ X → (Γ ∙ Y) ⊢ᵛ X
 wk = wk-val (wk-wk wk-id)
 
 mutual
+  wk-args-id-β : {n : ℕ} → (args : Vec (Δ ⊢ᵛ `𝓅) n) → wk-args wk-id args ≡ args
+  wk-args-id-β [] = refl
+  wk-args-id-β (W ∷ args) = cong₂ _∷_ (wk-val-id-β W) (wk-args-id-β args)
+
   wk-val-id-β : (V : Γ ⊢ᵛ X) → wk-val wk-id V ≡ V
   wk-val-id-β (var i)    = refl
   wk-val-id-β (lam M)    = cong lam (wk-comp-id-β M)
   wk-val-id-β (pair V W) = cong₂ pair (wk-val-id-β V) (wk-val-id-β W)
   wk-val-id-β unit       = refl
   wk-val-id-β (dat D)    = refl
-  wk-val-id-β (op o a)   = refl
+  wk-val-id-β (op o a)   = cong (op o) (wk-args-id-β a)
 
   wk-comp-id-β : (M : Γ ⊢ᶜ X) → wk-comp wk-id M ≡ M
   wk-comp-id-β (return V) = cong return (wk-val-id-β V)
@@ -152,13 +160,17 @@ mutual
 {-# REWRITE wk-val-id-β wk-comp-id-β #-}
 
 mutual
+  wk-args-wk-η : {n : ℕ} → (args : Vec (Γ ⊢ᵛ `𝓅) n) → (π : Ψ ⊇ Δ) → (ρ : Δ ⊇ Γ) → wk-args π (wk-args ρ args) ≡ wk-args (wk-trans π ρ) args
+  wk-args-wk-η [] π ρ = refl
+  wk-args-wk-η (W ∷ args) π ρ = cong₂ _∷_ (wk-val-wk-η W π ρ) (wk-args-wk-η args π ρ)
+
   wk-val-wk-η : (V : Γ ⊢ᵛ X) → (π : Ψ ⊇ Δ) → (δ : Δ ⊇ Γ) → wk-val π (wk-val δ V) ≡ wk-val (wk-trans π δ) V
   wk-val-wk-η (var i) π δ    = refl
   wk-val-wk-η (lam M) π δ    = cong lam (wk-comp-wk-η M (wk-cong π) (wk-cong δ))
   wk-val-wk-η (pair V W) π δ = cong₂ pair (wk-val-wk-η V π δ) (wk-val-wk-η W π δ)
   wk-val-wk-η unit π δ       = refl
   wk-val-wk-η (dat D) π δ    = refl
-  wk-val-wk-η (op o a) π δ   = refl
+  wk-val-wk-η (op o a) π δ   = cong (op o) (wk-args-wk-η a π δ)
 
   wk-comp-wk-η : (M : Γ ⊢ᶜ X) → (π : Ψ ⊇ Δ) → (δ : Δ ⊇ Γ) → wk-comp π (wk-comp δ M) ≡ wk-comp (wk-trans π δ) M
   wk-comp-wk-η (return V) π δ = cong return (wk-val-wk-η V π δ)

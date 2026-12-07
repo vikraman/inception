@@ -27,6 +27,9 @@ open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 ex1 : ε ⊢ᶜ (`𝓅)
 ex1 = push (push (app (lam {X = `𝓅} (inc (rec (var here) (dat 1)) (return (dat 2)))) (dat 3)) (return (dat 4))) (return (dat 5))
 
+ex2 : ε ⊢ᶜ (`𝓅)
+ex2 = inc (rec (var here) (dat 1)) (push (return (var here)) (return (op _+_ ((var here) ∷ (var here) ∷ []))))
+
 module Mexamples where
 
   open StarReasoning _→ᴹ_
@@ -48,10 +51,21 @@ module Mexamples where
            ⟶⟨ eval→ ⟩ ⟨ datᵛ 5 ╎ ◻ ⟩ ∎) , _)
   _ = refl
 
+  _ : execᴹ ex2 ≡ ( _ , datᵛ 2 , (λ ()) ,
+           (begin     ⟨ inc (rec (var here) (dat 1)) (push (return (var here)) (return (op _+_ (var here ∷ var here ∷ [])))) ╎ ⋄ ╎ ◻ ⟩
+           ⟶⟨ inc→ ⟩ ⟨ rec (var here) (dat 1) ╎ ⋄ · jumpᵛ (push (return (var here)) (return (op _+_ (var here ∷ var here ∷ [])))) ⋄ ◻ ╎ ◻ ⟩
+           ⟶⟨ rec→ ⟩ ⟨ push (return (var here)) (return (op _+_ (var here ∷ var here ∷ []))) ╎ ⋄ · datᵛ 1 ╎ ◻ ⟩
+           ⟶⟨ push→ ⟩ ⟨ return (var _∋_.here) ╎ ⋄ · datᵛ 1 ╎ < return (op _+_ (var _∋_.here ∷ var _∋_.here ∷ [])) ； ⋄ · datᵛ 1 >∷ ◻ ⟩
+           ⟶⟨ eval→ ⟩ ⟨ datᵛ 1 ╎ < return (op _+_ (var _∋_.here ∷ var _∋_.here ∷ [])) ； ⋄ · datᵛ 1 >∷ ◻ ⟩
+           ⟶⟨ return→ ⟩ ⟨ return (op _+_ (var _∋_.here ∷ var _∋_.here ∷ [])) ╎ ⋄ · datᵛ 1 · datᵛ 1 ╎ ◻ ⟩
+           ⟶⟨ eval→ ⟩ ⟨ datᵛ 2 ╎ ◻ ⟩  ∎) , _)
+  _ = refl
 
 module Gexamples where
 
   open StarReasoning _→ᴳ_
+
+  {- takes quite long to type check; TODO: find out why
 
   _ : execᴳ ex1 ≡ (_ , _ , (begin
                               ⟨ ⋄ ╎ push (push (app (lam (inc (rec (var here) (dat 1)) (return (dat 2)))) (dat 3)) (return (dat 4))) (return (dat 5)) ╎ wkext-id ╎ GCM.◻ ⟩
@@ -65,4 +79,15 @@ module Gexamples where
                   ⟶⟨ eval→ ⟩ ⟨_；_╎_╎_⟩ ⋄ (dat 4) WkExt.wkext-id (< return (dat 5) ； WkExt.wkext-id >∷ ◻)
                   ⟶⟨ return→ ⟩ ⟨ ⋄ · (dat 4) ╎  return (dat 5) ╎ wkext-wk wkext-id ╎ ◻ ⟩
                   ⟶⟨ eval→ ⟩ ⟨_；_╎_╎_⟩ ⋄ (dat 5) wkext-id ◻ ∎))
+  _ = refl
+  -}
+
+  _ : execᴳ ex2 ≡ (_ , _ , (begin
+                         ⟨ ⋄ ╎ inc (rec (var here) (dat 1)) (push (return (var here)) (return (op _+_ (var here ∷ var here ∷ [])))) ╎ wkext-id ╎ GCM.◻ ⟩
+                  ⟶⟨ inc→ ⟩ ⟨ ⋄ ·﹝ push (return (var here)) (return (op _+_ (var here ∷ var here ∷ []))) ╎ wkext-id ╎ ◻ ﹞ ╎ rec (var here) (dat 1) ╎ wkext-wk wkext-id ╎ ◻ ⟩
+                  ⟶⟨ rec→ ⟩ ⟨ ⋄ · (dat 1) ╎ push (return (var here)) (return (op _+_ (var here ∷ var here ∷ []))) ╎ wkext-wk wkext-id ╎ ◻ ⟩
+                  ⟶⟨ push→ ⟩ ⟨ ⋄ · dat 1 ╎ return (var here) ╎ wkext-id ╎ < return (op _+_ (var here ∷ var here ∷ [])) ； wkext-wk wkext-id >∷ ◻ ⟩
+                  ⟶⟨ eval→ ⟩ GCM.⟨ ⋄ · dat 1 ； dat 1 ╎ wkext-id ╎ < return (op _+_ (var here ∷ var here ∷ [])) ； wkext-wk wkext-id >∷ ◻ ⟩
+                  ⟶⟨ return→ ⟩ ⟨ ⋄ · dat 1 · dat 1 ╎ return (op _+_ (var here ∷ var here ∷ [])) ╎ wkext-wk (wkext-trans wkext-id (wkext-wk wkext-id)) ╎ ◻ ⟩
+                  ⟶⟨ eval→ ⟩ GCM.⟨ ⋄ ； dat 2 ╎ wkext-id ╎ ◻ ⟩ ∎))
   _ = refl

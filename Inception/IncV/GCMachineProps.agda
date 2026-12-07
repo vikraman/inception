@@ -164,13 +164,10 @@ lookup-gc-l-next (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) M r K here = wk-wk wk-id
 lookup-gc-l-next (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) M r K (there i) = wk-wk wk-id
 
 
-
 ctx-lookup-eq : (γ : GCM.MEnv Γ) → (i : Γ ∋ (X `⇒ Y)) → Γ ≡ (EvalGC.Ψ-gc (lookup-gc γ WkExt.wkext-id i))
 ctx-lookup-eq (γ · x) here = refl
 ctx-lookup-eq (γ · x) (there i) = refl
 ctx-lookup-eq (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) (there i) = refl
-
-
 
 
 lam-to-comp-id : (γ : GCM.MEnv Γ) → (i : Γ ∋ (X `⇒ Y)) → wk-comp (wk-cong wk-id) (lam-to-comp γ (GCM.lookup i γ)) ≡ lam-to-comp γ (GCM.lookup i γ)
