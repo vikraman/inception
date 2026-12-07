@@ -16,6 +16,7 @@ open import Data.Empty using (⊥)
 open import Data.Nat
 open import Data.Product using (proj₁; proj₂; _,_; _×_; Σ-syntax)
 open import Data.Unit using (⊤; tt)
+open import Data.Vec using (Vec; _∷_; [])
 
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; subst)
 
@@ -116,13 +117,23 @@ data CState : Set where
 %</CStates>
 \begin{code}
 
+lookup-arg : (γ : MEnv Γ) → (i : Γ ∋ `𝓅) → 𝒟
+lookup-arg (γ · 𝐖) (there i) = lookup-arg γ i
+lookup-arg (γ · datᵛ D) here = D
+
+eval-args : {n : ℕ} → (args : Vec (Γ ⊢ᵛ `𝓅) n) → (γ : MEnv Γ) → Vec 𝒟 n
+eval-args [] _ = []
+eval-args (var i ∷ args) γ = lookup-arg γ i ∷ eval-args args γ
+eval-args (dat D ∷ args) γ = D ∷ eval-args args γ
+eval-args (op o args₁ ∷ args) γ = apply o (eval-args args₁ γ) ∷ eval-args args γ
+
 eval : Γ ⊢ᵛ X → MEnv Γ → MVal X
 eval (var i) γ = lookup i γ
 eval (lam M) γ = cloᵛ M γ
 eval (pair V W) γ = pairᵛ (eval V γ) (eval W γ)
 eval unit γ = unitᵛ
 eval (dat N) γ = datᵛ N
-eval (op o a) γ = datᵛ (apply o a)
+eval (op o a) γ = datᵛ (apply o (eval-args a γ))
 
 jump-to-state : MVal `ℓ → MVal `𝓅 → CState
 jump-to-state (jumpᵛ M γ K) 𝐖 = ⟨ M ╎ γ · 𝐖 ╎ K ⟩
@@ -192,6 +203,15 @@ determinismꟲ inc→ inc→ = refl
 determinismꟲ rec→ rec→ = refl
 determinismꟲ pmᶜ→ pmᶜ→ = refl
 determinismꟲ app→ app→ = refl
+
+determinismꟲ′ : {σ σ₁ σ₂ : CState} → (s₁ : σ →ᶜ σ₁) → (s₂ : σ →ᶜ σ₂) → (σ₁ ≡ σ₂)
+determinismꟲ′ eval→ eval→ = refl
+determinismꟲ′ return→ return→ = refl
+determinismꟲ′ push→ push→ = refl
+determinismꟲ′ inc→ inc→ = refl
+determinismꟲ′ rec→ rec→ = refl
+determinismꟲ′ pmᶜ→ pmᶜ→ = refl
+determinismꟲ′ app→ app→ = refl
 
 open Reduction _→ᶜ_ public
   renaming (_~>*_ to _→ᶜ*_)
