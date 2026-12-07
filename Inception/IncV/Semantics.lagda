@@ -13,6 +13,7 @@ open import Inception.Rewriting
 open import Data.Product using (proj₁; proj₂; _,_; <_,_>; curry; _×_; Σ-syntax; uncurry)
 open import Data.Sum using (_⊎_; inj₁; inj₂)
 open import Data.Unit using (⊤; tt)
+open import Data.Vec using (Vec; _∷_; [])
 
 open import Function.Base using (const; _∘_; id)
 
@@ -71,6 +72,12 @@ recK (k , p) _ = k p
 incK : {X : Set} → (R ^ 𝒟 → K X) × (𝒟 → K X) → K X
 incK (f , g) k = f (λ p → g p k) k
 
+arg-sem : ⟦ Γ ⟧ˣ → {n : ℕ} → Vec (Γ ⊢ᵛ `𝓅) n → Vec 𝒟 n
+arg-sem e [] = []
+arg-sem e (var i ∷ a) = ⟦ i ⟧ᵐ e ∷ (arg-sem e a)
+arg-sem e (dat D ∷ a) = D ∷ (arg-sem e a)
+arg-sem e (op o args ∷ a) = Alg.apply 𝒜 o (arg-sem e args) ∷ (arg-sem e a)
+
 mutual
 
   ⟦_⟧ᵛ : Γ ⊢ᵛ X → ⟦ Γ ⟧ˣ → ⟦ X ⟧
@@ -79,7 +86,7 @@ mutual
   ⟦ pair V W ⟧ᵛ = < ⟦ V ⟧ᵛ , ⟦ W ⟧ᵛ >
   ⟦ unit ⟧ᵛ = const tt
   ⟦ dat D ⟧ᵛ = const D
-  ⟦ op o a ⟧ᵛ = const (apply o a)
+  ⟦ op o a ⟧ᵛ e = (apply o (arg-sem e a))
 
   ⟦_⟧ᶜ : Γ ⊢ᶜ X → ⟦ Γ ⟧ˣ → K ⟦ X ⟧
   ⟦ return W ⟧ᶜ = ⟦ W ⟧ᵛ ； η
@@ -113,6 +120,10 @@ app-lam-sem-eq : (γ : ⟦ Γ ⟧ˣ) → (k : (⟦ Y ⟧ → R)) → (M : (Γ �
 app-lam-sem-eq γ k M V = refl
 
 mutual
+  evalArgs : {n : ℕ} → Vec (Γ ⊢ᵛ `𝓅) n → ⟦ Γ ⟧ˣ → Vec 𝒟 n
+  evalArgs [] e = []
+  evalArgs (W ∷ a) e = evalVal W e ∷ evalArgs a e
+
   evalVal : Γ ⊢ᵛ X → ⟦ Γ ⟧ˣ → ⟦ X ⟧
   evalVal (var i) γ =
     ⟦ i ⟧ᵐ γ
@@ -123,7 +134,7 @@ mutual
   evalVal unit γ = tt
 
   evalVal (dat V) γ = V
-  evalVal (op o a) γ = apply o a
+  evalVal (op o a) γ = apply o (evalArgs a γ)
 
   evalComp :  Γ ⊢ᶜ X → ⟦ Γ ⟧ˣ × (⟦ X ⟧ → R) → R
   evalComp (return W) (γ , k) =
@@ -149,13 +160,20 @@ mutual
 
 -- coherences
 mutual
+
+  wk-args-coh : (e : ⟦ Γ ⟧ˣ) → (π : Γ ⊇ Δ) → {n : ℕ} → (a : Vec (Δ ⊢ᵛ `𝓅) n) → arg-sem e (wk-args π a) ≡ arg-sem (⟦ π ⟧ʷ e) a
+  wk-args-coh e π [] = refl
+  wk-args-coh e π (var i ∷ args) = cong₂ _∷_ (cong-app (wk-mem-coh π i) e) (wk-args-coh e π args)
+  wk-args-coh e π (dat D ∷ args) = cong (D ∷_) (wk-args-coh e π args)
+  wk-args-coh e π (op o args₁ ∷ args) = cong₂ _∷_ (cong (Alg.apply 𝒜 o) (wk-args-coh e π args₁)) (wk-args-coh e π args)
+
   wk-val-coh : (π : Γ ⊇ Δ) (W : Δ ⊢ᵛ X) → ⟦ wk-val π W ⟧ᵛ ≡ (⟦ π ⟧ʷ ； ⟦ W ⟧ᵛ)
   wk-val-coh π (var i) rewrite wk-mem-coh π i = refl
   wk-val-coh π (lam M) rewrite wk-comp-coh (wk-cong π) M = refl
   wk-val-coh π (pair V W) rewrite wk-val-coh π V | wk-val-coh π W = refl
   wk-val-coh π unit = refl
   wk-val-coh π (dat D) = refl
-  wk-val-coh π (op o a) = refl
+  wk-val-coh π (op o a) = funext (λ e → cong (Alg.apply 𝒜 o) (wk-args-coh e π a))
 
   wk-comp-coh : (π : Γ ⊇ Δ) (M : Δ ⊢ᶜ X) → ⟦ wk-comp π M ⟧ᶜ ≡ (⟦ π ⟧ʷ ； ⟦ M ⟧ᶜ)
   wk-comp-coh π (return W) rewrite wk-val-coh π W = refl
@@ -243,13 +261,27 @@ module TopLevel {ℛ : Ty} {k₀ : ⟦ ℛ ⟧ → R} where
   lookup-eq here (γ · 𝐖) = refl
   lookup-eq (there i) (γ · 𝐖) = lookup-eq i γ
 
+  lookup-arg-correct : (γ : M.MEnv Γ) → (i : Γ ∋ `𝓅) → ⟦ i ⟧ᵐ ⟦ γ ⟧ᴱ ≡ M.lookup-arg γ  i
+  lookup-arg-correct ⋄ ()
+  lookup-arg-correct (γ · _) (there i) = lookup-arg-correct γ i
+  lookup-arg-correct (γ · datᵛ D) here = refl
+
+  eval-args-correct : (γ : M.MEnv Γ) → {n : ℕ} → (a : Vec (Γ ⊢ᵛ `𝓅) n) → arg-sem ⟦ γ ⟧ᴱ a ≡ M.eval-args a γ
+  eval-args-correct ⋄ [] = refl
+  eval-args-correct ⋄ (dat D ∷ a) = cong (D ∷_) (eval-args-correct ⋄ a)
+  eval-args-correct ⋄ (op o args ∷ a) = cong₂ _∷_ (cong (apply o) (eval-args-correct ⋄ args)) (eval-args-correct ⋄ a)
+  eval-args-correct (γ · 𝐖) [] = eval-args-correct γ []
+  eval-args-correct (γ · 𝐖) (var i ∷ a) = cong₂ _∷_ (lookup-arg-correct (γ · 𝐖) i) (eval-args-correct (γ · 𝐖) a)
+  eval-args-correct (γ · 𝐖) (dat D ∷ a) = cong (D ∷_) (eval-args-correct (γ · 𝐖) a)
+  eval-args-correct (γ · 𝐖) (op o args ∷ a) = cong₂ _∷_ (cong (apply o) (eval-args-correct (γ · 𝐖) args)) (eval-args-correct (γ · 𝐖) a)
+
   eval-correct : (W : Γ ⊢ᵛ X) → (γ : M.MEnv Γ) → ⟦ W ⟧ᵛ ⟦ γ ⟧ᴱ ≡ ⟦ M.eval W γ ⟧ⱽ
   eval-correct (var i) γ = lookup-eq i γ
   eval-correct (lam M) γ = refl
   eval-correct (pair V W) γ = cong₂ _,_ (eval-correct V γ) (eval-correct W γ)
   eval-correct unit γ = refl
   eval-correct (dat D) γ = refl
-  eval-correct (op o a) γ = refl
+  eval-correct (op o a) γ = cong (apply o) (eval-args-correct γ a)
 
   push-eq : (K : M.CStack X) → (KX : K[ R ] ⟦ X ⟧) → ⟦ K ⟧ᶜˢ (λ k → KX k) k₀ ≡ KX (λ y → ⟦ K ⟧ᶜˢ (λ k → k y) k₀)
   push-eq ◻ KX = refl
