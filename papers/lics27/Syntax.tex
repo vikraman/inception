@@ -37,8 +37,8 @@ The syntax is parametrised by a set \gls{Data}, a signature (i.e.\ a set of oper
       {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \gls{DatOp} (\gls{data}) : \gls{ParamType}}
 
     \inferrule
-      {\gls{op} : \gls{Ops} \\ ({\gls{data}}_1 , \dots , {\gls{data}}_{\ARITY{\gls{op}}}) \in {\gls{Data}}^{\ARITY{\gls{op}}}}
-      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \gls{OpOp} (\gls{op}, ({\gls{data}}_1 , \dots , {\gls{data}}_{\ARITY{\gls{op}}})) : \gls{ParamType}}
+      {\gls{op} : \gls{Ops} \\ (\glsi{Ctx} \mathbin{\glsi{PureJudge}} {\glsi{Pure}}_1 : \gls{ParamType} ,\, \dots ,\,  \glsi{Ctx} \mathbin{\glsi{PureJudge}} {\glsi{Pure}}_{\ARITY{\gls{op}}} : \gls{ParamType})}
+      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \gls{OpOp} (\gls{op}, ({\glsi{Pure}}_1 ,\, \dots ,\, {\glsi{Pure}}_{\ARITY{\gls{op}}})) : \gls{ParamType}}
 
   \end{mathpar}
   \caption{Typing rules for pure terms}
