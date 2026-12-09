@@ -74,6 +74,14 @@ arxiv.tar.gz:
 lics27-inc.zip: $(SOURCES)
 	zip lics27-inc.zip $(TYPESPP_SOURCES)
 
+# check body page count using the body-end label
+PAGELIMIT = 22
+check-pages: lics27-inc.pdf
+	@n=$$(sed -n 's/^\\newlabel{body-end}{{[^}]*}{\([^}]*\)}.*/\1/p' lics27-inc.aux | sed 's/.*://'); \
+	test -n "$$n" || { echo "error: no body-end label" >&2; exit 1; }; \
+	echo "lics27-inc: body $$n/$(PAGELIMIT) pages (+refs)"; \
+	if [ "$$n" -gt "$(PAGELIMIT)" ]; then echo "warning: over the page limit" >&2; fi
+
 clean:
 	latexmk -c
 
@@ -121,4 +129,4 @@ endif
 agda-clean:
 	rm -rf $(AGDA_LATEX_DIR)
 
-.PHONY: clean distclean cache-clean cont continuous agda agda-latex agda-snippets agda-clean all
+.PHONY: check-pages clean distclean cache-clean cont continuous agda agda-latex agda-snippets agda-clean all
