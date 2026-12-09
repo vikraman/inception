@@ -32,6 +32,7 @@ Finally, $\gls{PmOp}(\glsi{Pure} , \glsii{Var}.\glsi{Var}.\glsi{Comp})$ is the p
 
 \begin{subfigure}{0.97\linewidth}
   \begin{align*}
+    \text{Contexts:} && \glsi{Ctx}, \glsii{Ctx}, \glsiii{Ctx} &:=\; \gls{EmptyCtx} \mid \glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsi{Var} : \glsi{Type}\\
     \text{Types:} && \glsi{Type}, \glsii{Type}, \glsiii{Type} &:=\; \gls{UnitType} \mid \gls{ArrowType} \mid \gls{ProdType} \mid \gls{LabelType} \mid \gls{ParamType}\\
     \text{Pure terms:} && \glsi{Pure}, \glsii{Pure} &:=\; \glsi{Var} \mid \gls{UnitTerm} \mid \gls{LamOp} \glsi{Var}.\glsi{Comp} \mid \gls{PairOp} (\glsi{Pure} , \glsii{Pure}) \mid \gls{DatOp}(\gls{data}) \mid \gls{OpOp}(\gls{op}, ({\glsi{Pure}}_1 ,\, \dots ,\, {\glsi{Pure}}_n))
     \\
