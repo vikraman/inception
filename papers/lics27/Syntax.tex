@@ -113,6 +113,7 @@ We now introduce our running example that we will keep coming back to in the fol
 \begin{example}
   Consider the inception calculus from \Cref{fig:terms}, instantiated with the tuple $(\mathbb{N}, \{\gls{dataPlus}\} , \ARITY{\_} = \{\gls{dataPlus} \mapsto 2\}, \OPSEM{\_} = \{n \mathop{\glsi{dataPlus}} m \mapsto n + m\})$ so that our data is given by the set of natural numbers on which we can perform the operation of addition.
   To improve readibility we use notation like $\glsi{Var} \mathop{\glsi{dataPlus}} 1$ instead of $\gls{OpOp}(\glsi{dataPlus}, (\glsi{Var}, \gls{DatOp}(1)))$.
+  Furthermore, we will omit the subscripts of \gls{IncOp} and \gls{RecOp} when they can be inferred. 
   The following program type checks as $\gls{EmptyCtx} \mathbin{\glsi{CompJudge}} {\glsi{Comp}}_{\textsf{Ex1}} : \gls{ParamType}$.
   %push(return(lam(return x1 + 1)), y1.(inc(z.push(rec(z,2),y2.return(5)), x2.app(y1,x2))))
   \[
