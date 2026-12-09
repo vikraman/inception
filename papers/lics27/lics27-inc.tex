@@ -64,6 +64,8 @@
 \usepackage{xypic}
 \usepackage{xcolor}
 
+\usepackage{agda}
+
 %Editor-only macros:: begin (do not touch as author)%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \EventEditors{John Q. Open and Joan R. Access}
 \EventNoEds{2}
@@ -98,12 +100,15 @@
 \clearpage
 \section{Inception calculus}
 
-\subsection{Syntax}
+\input{Inception}
+
+\subsection{Syntax}%
 \label{subsection:InceptionCalculusSyntax}
 
 \input{Syntax}
 
-\subsection{Semantics}
+\subsection{Semantics}%
+\label{subsection:InceptionCalculusSemantics}
 
 \input{Semantics}
 
@@ -152,5 +157,8 @@ E.g.\ \verb+\glsi{Var}+ renders as \glsi{Var} and \verb+\glsii{Var}+ renders as 
 
 \glsaddall
 \printglossary[type=symbols, title={Glossary}, style={long-symbols}]
+
+\section{Agda}
+\input{agda}
 
 \end{document}
