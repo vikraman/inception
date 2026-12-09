@@ -1,3 +1,47 @@
+# AGDA SETTINGS
+
+# agda binary
+AGDA             := agda
+# directory containing agda main module
+ROOT             := ../..
+# name of agda main module
+AGDA_MAIN_MODULE := Inception
+# directory for agda-generated latex files
+AGDA_LATEX_DIR   := agda-latex
+# helper script to extract latex code between tags and transform unicode
+AGDA_TAGS        := agda-tags.awk
+# arguments to agda binary for latex generation
+AGDA_ARGS        ?= --only-scope-checking
+# setting this to 1 regenerates agda latex code when lagda files change
+AGDA_GENERATE    ?= 0
+# all lagda files
+LAGDA            := $(patsubst $(ROOT)/%,%,\
+                    $(shell find $(ROOT)/$(AGDA_MAIN_MODULE) -name '*.lagda' \
+                       | LC_ALL=C sort))
+# intermediate agda-generated latex files (code snippets between tags will be
+# extracted from them)
+AGDA_LATEX_FILES := $(patsubst %.lagda,%.tex,$(addprefix $(AGDA_LATEX_DIR)/,$(LAGDA)))
+
+# HELPER FUNCTIONS
+
+# get tags from a file
+tags_of           = $(shell [ -f "$(1)" ] && sed -n 's/^%<\*\([^>]*\)>.*/\1/p' "$(1)")
+# (lagda source file : tag) pairs
+PAIRS            := $(foreach f,$(LAGDA),$(addprefix $(f):,$(call tags_of,$(ROOT)/$(f))))
+# first projection getting lagda source
+toksrc            = $(word 1,$(subst :, ,$(1)))
+# second projection getting tag
+toktag            = $(word 2,$(subst :, ,$(1)))
+# snippet file of format PATH/TO/MODULE-TAG.tex
+SNIPFILE          = $(AGDA_LATEX_DIR)/$(patsubst %.lagda,%-$(call toktag,$(1)).tex,$(call toksrc,$(1)))
+# intermediate latex file PATH/TO/MODULE.tex
+MIDFILE           = $(AGDA_LATEX_DIR)/$(patsubst %.lagda,%.tex,$(call toksrc,$(1)))
+
+# all snippet files
+SNIPS            := $(foreach p,$(PAIRS),$(call SNIPFILE,$(p)))
+
+################################################################################
+
 # all sources needed to build the paper
 SOURCES = $(wildcard *.tex *.cls *.sty *.bib)
 # sources for the arxiv version
@@ -13,7 +57,7 @@ LATEXMK = latexmk -recorder -use-make $(ENGINE)
 
 all: $(TARGETS)
 
-lics27-inc.pdf: $(SOURCES)
+lics27-inc.pdf: $(SOURCES) $(SNIPS)
 	$(LATEXMK) lics27-inc.tex
 
 arxiv-inc.pdf: $(SOURCES)
@@ -39,4 +83,42 @@ distclean: clean
 cache-clean:
 	rm -rf `biber --cache`
 
-.PHONY: clean distclean cache-clean cont continuous
+################################################################################
+
+ifeq ($(AGDA_GENERATE),1)
+
+define AGDA_RULE
+$(AGDA_LATEX_DIR)/$(1:.lagda=.tex): $(ROOT)/$(1)
+	@mkdir -p $$(@D)
+	$(AGDA) -i $(ROOT) --latex --latex-dir=$(AGDA_LATEX_DIR)/ $(AGDA_ARGS) $(ROOT)/$(1)
+endef
+$(foreach f,$(LAGDA),$(eval $(call AGDA_RULE,$(f))))
+
+define SNIP_RULE
+$(call SNIPFILE,$(1)): $(call MIDFILE,$(1)) $(AGDA_TAGS)
+	@mkdir -p $$(@D)
+	awk -v TAG=$(call toktag,$(1)) -f $(AGDA_TAGS) $$< > $$@
+endef
+$(foreach p,$(PAIRS),$(eval $(call SNIP_RULE,$(p))))
+
+agda: agda-snippets
+
+agda-snippets: $(SNIPS)
+	@rm -f $(AGDA_LATEX_FILES)
+	@rm -f $(AGDA_LATEX_DIR)/agda.sty
+
+agda-latex: $(AGDA_LATEX_FILES)
+
+.INTERMEDIATE: $(AGDA_LATEX_FILES)
+
+else
+
+agda agda-latex agda-snippets:
+	@$(MAKE) --no-print-directory AGDA_GENERATE=1 $@
+
+endif
+
+agda-clean:
+	rm -rf $(AGDA_LATEX_DIR)
+
+.PHONY: clean distclean cache-clean cont continuous agda agda-latex agda-snippets agda-clean all

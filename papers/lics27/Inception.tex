@@ -1,11 +1,8 @@
 The inception calculus introduced in this paper is an effectful metalanguage in the spirit of Moggi~\cite{moggiNotionsComputationMonads1991}.
-It is a generalisation of the metalanguage with operators \gls{SubOp} and \gls{VarOp} as described by Fiore and Staton \cite{fioreSubstitutionJumpsAlgebraic2014}, where \gls{SubOp} introduces a branching point in the execution of the program and \gls{VarOp} jumps from the default branch to the alternative one.
+It is a generalisation of the metalanguage with operators \gls{SubOp} and \gls{VarOp} as described by Fiore and Staton \cite{fioreSubstitutionJumpsAlgebraic2014}, where $\gls{SubOp}(\glsi{Var}.\glsi{Comp}, \glsii{Comp})$ introduces a branching point with label \glsi{Var} in the execution of the program and $\gls{VarOp}(\glsi{Var})$ jumps from the default branch \glsi{Comp} to the alternative branch \glsii{Comp}.
+This \gls{SubOp}/\gls{VarOp}-calculus is a realisation of the theory of substitution, which can be characterised by the four axioms of substitution algebras \cite{fioreAbstractSyntaxVariable1999}.
+These axioms can be generalised in a way that gives rise to a calculus with operators \gls{IncOp} and \gls{RecOp}, where $\gls{IncOp}(\glsi{Var}.\glsi{Comp}, \glsii{Var}.\glsii{Comp})$ introduces a branching point with label \glsi{Var} in the execution of the program and $\gls{RecOp}(\glsi{Var}, \glsii{Var})$ jumps from the default branch \glsi{Comp} to the alternative branch \glsii{Comp} passing data to it referenced by \glsii{Var}.
 
-\begin{itemize}
-  \item metalanguage in the spirit of Moggi
-  \item puts an effectful layer on top of a pure functional language
-  \item based on sub/var-calculus
-  \item generalisation of substitution
-  \item jumps with data-passing
-  \item informal example
-\end{itemize}
+In \Cref{subsection:InceptionCalculusSyntax} we will formally define the syntax and typing rules of the metalanguage with operators \gls{IncOp} and \gls{RecOp}, which we will call the \emph{inception calculus}.
+The syntax is designed with a certain categorical semantics and a resulting computational behaviour in mind.
+We provide some intuition to that computational behaviour at the end of \Cref{subsection:InceptionCalculusSyntax} and then proceed with the categorical semantics in \Cref{subsection:InceptionCalculusSemantics}.

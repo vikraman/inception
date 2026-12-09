@@ -1,11 +1,20 @@
+% fine grained: pure/effectful
+% synonyms:
+% - effectful term / computation
+% naming conventions:
+% - M/N for computations
+% - V/W for effectful terms
+% pure STLC-based calculus with products and some data
+% correspondence to formalisation (see appendix)
+
 The syntax is parametrised by a set \gls{Data}, a signature (i.e.\ a set of operators \gls{Ops} and an arity function $\glsii{arity} : \gls{Ops} \to \mathbb{N}$) and for each $\gls{op} \in \gls{Ops}$, an interpretation $\OPSEM{\gls{op}} : {\gls{Data}}^{\ARITY{\gls{op}}} \to \gls{Data}$.
 
 \begin{figure}[!ht]
 
-\begin{subfigure}{0.95\linewidth}
+\begin{subfigure}{0.97\linewidth}
   \begin{align*}
     \text{Types:} && \glsi{Type}, \glsii{Type}, \glsiii{Type} &:=\; \gls{UnitType} \mid \gls{ArrowType} \mid \gls{ProdType} \mid \gls{LabelType} \mid \gls{ParamType}\\
-    \text{Pure terms:} && \glsi{Pure}, \glsii{Pure} &:=\; \glsi{Var} \mid \gls{UnitTerm} \mid \gls{LamOp} \glsi{Var}.\glsi{Comp} \mid \gls{PairOp} (\glsi{Pure} , \glsii{Pure})
+    \text{Pure terms:} && \glsi{Pure}, \glsii{Pure} &:=\; \glsi{Var} \mid \gls{UnitTerm} \mid \gls{LamOp} \glsi{Var}.\glsi{Comp} \mid \gls{PairOp} (\glsi{Pure} , \glsii{Pure}) \mid \gls{DatOp}(\gls{data}) \mid \gls{OpOp}(\gls{op}, ({\glsi{Pure}}_1 ,\, \dots ,\, {\glsi{Pure}}_n))
     \\
     \text{Effectful terms:} && \glsi{Comp}, \glsii{Comp} &:=\; \gls{ReturnOp} (\glsi{Pure}) \mid \gls{PushOp} ({\glsi{Comp}} , \glsi{Var}.{\glsii{Comp}}) \mid \gls{AppOp} (\glsi{Pure} , \glsii{Pure}) \mid \\
          &&& \quad\quad \gls{RecOp} (\glsi{Pure}, \glsii{Pure}) \mid \gls{IncOp} (\glsi{Var}.\glsi{Comp}, \glsii{Var}.\glsii{Comp}) \mid \gls{PmOp} ( \glsi{Pure} , \glsii{Var}.\glsi{Var}.\glsi{Comp} )
