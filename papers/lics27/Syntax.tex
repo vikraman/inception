@@ -17,7 +17,8 @@ Type variables will be denoted by \glsi{Type}, \glsii{Type} and \glsiii{Type}.
 For the presentation of the inception calculus in this paper we chose base types \gls{UnitType}, \gls{LabelType}, \gls{ParamType} (denoting the unit type, the type of labels and the type of parameters passed by \gls{RecOp} to the alternative branch of \gls{IncOp}, respectively).
 Furthermore, we have products (\gls{ProdType}) and function types (\gls{ArrowType}).
 
-The syntax is parametrised by a set \gls{Data} of data, a signature (i.e.\ a set of operators \gls{Ops} and an arity function $\glsii{arity} : \gls{Ops} \to \mathbb{N}$) and for each $\gls{op} \in \gls{Ops}$, an interpretation $\OPSEM{\gls{op}} : {\gls{Data}}^{\ARITY{\gls{op}}} \to \gls{Data}$.
+The syntax is parametrised by a tuple $(\gls{Data}, \gls{Ops}, \glsii{arity}, \glsiii{opsem})$, where \gls{Data} is a set of data, \gls{Ops} a set of operators, $\glsii{arity} : \gls{Ops} \to \mathbb{N}$) an arity function and $\glsiii{opsem}$ assigns to each $\gls{op} \in \gls{Ops}$, an interpretation $\OPSEM{\gls{op}} : {\gls{Data}}^{\ARITY{\gls{op}}} \to \gls{Data}$.
+In the abstract setting, elements of \gls{Data} are denoted by the letter \gls{data}.
 Values are variables (\gls{Var}), the point (\gls{UnitTerm}), an abstraction over a computation (\gls{LamOp} \glsi{Var}.\glsi{Comp}), pairs of values (\gls{PairOp}(\glsi{Pure},\glsii{Pure})), data (\gls{DatOp}(\gls{data})) or an operation applied to a tuple of data matching the arity of the operator $((\gls{op}, ({\glsi{Pure}}_1 ,\, \dots ,\, {\glsi{Pure}}_{\ARITY{\gls{op}}})))$. 
 As usual, lambda abstractions are regarded as values and thus pause computations, turning them into \emph{thunks} that can be passed around (e.g.\ as arguments to other functions).
 Computations are constructed by the operators \gls{AppOp}, \gls{IncOp}, \gls{RecOp}, \gls{ReturnOp}, \gls{PushOp} and \gls{PmOp}.
@@ -68,7 +69,7 @@ Finally, $\gls{PmOp}(\glsi{Pure} , \glsii{Var}.\glsi{Var}.\glsi{Comp})$ is the p
       {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \gls{OpOp} (\gls{op}, ({\glsi{Pure}}_1 ,\, \dots ,\, {\glsi{Pure}}_{\ARITY{\gls{op}}})) : \gls{ParamType}}
 
   \end{mathpar}
-  \caption{Typing rules for pure terms}
+  \caption{Typing rules for pure terms / values}
   \label{fig:terms-b}
 \end{subfigure}
 
@@ -98,10 +99,43 @@ Finally, $\gls{PmOp}(\glsi{Pure} , \glsii{Var}.\glsi{Var}.\glsi{Comp})$ is the p
       {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} : \glsi{Type} \mathop{\glsi{ProdType}} \glsii{Type} \\ \glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsi{Var} : \glsi{Type} \mathbin{\glsi{CtxCons}} \glsii{Var} : \glsii{Type} \mathbin{\glsi{CompJudge}} \glsi{Comp} : \glsiii{Type}}
       {\glsi{Ctx} \mathbin{\glsi{CompJudge}} \gls{PmOp}(\glsi{Pure}, \glsii{Var}.\glsi{Var}.\glsi{Comp}) : \glsiii{Type}}
   \end{mathpar}
-  \caption{Typing rules for effectful terms}
+  \caption{Typing rules for effectful terms / computations}
   \label{fig:terms-c}
 \end{subfigure}
 
-\caption{Terms}
+\caption{Terms of the inception calculus}
 \label{fig:terms}
 \end{figure}
+
+We now introduce our running example that we will keep coming back to in the following sections.
+
+\begin{example}
+  Consider the inception calculus from \Cref{fig:terms}, instantiated with the tuple $(\mathbb{N}, \{\gls{dataPlus}\} , \ARITY{\_} = \{\gls{dataPlus} \mapsto 2\}, \OPSEM{\_} = \{n \mathop{\glsi{dataPlus}} m \mapsto n + m\})$ so that our data is given by the set of natural numbers on which we can perform the operation of addition.
+  To improve readibility we use notation like $\glsi{Var} \mathop{\glsi{dataPlus}} 1$ instead of $\gls{OpOp}(\glsi{dataPlus}, (\glsi{Var}, \gls{DatOp}(1)))$.
+  The following program type checks as $\gls{EmptyCtx} \mathbin{\glsi{CompJudge}} {\glsi{Comp}}_{\textsf{Ex1}} : \gls{ParamType}$.
+  %push(return(lam(return x1 + 1)), y1.(inc(z.push(rec(z,2),y2.return(5)), x2.app(y1,x2))))
+  \[
+    {\glsi{Comp}}_{\textsf{Ex1}} \!:=\!
+        \gls{PushOp}(
+            \gls{ReturnOp}(
+                \gls{LamOp}{\glsi{Var}}_1.\gls{ReturnOp}({\glsi{Var}}_1 {\glsi{dataPlus}} 1)
+            ),
+            {\glsii{Var}}_1.\gls{IncOp}(
+                \glsiii{Var}.\gls{PushOp}(
+                    \gls{RecOp}(\glsiii{Var},2) ,
+                    {\glsii{Var}}_2.\gls{ReturnOp}(5)
+                ),
+                {\glsi{Var}}_2.\gls{AppOp}({\glsii{Var}}_1,{\glsi{Var}}_2)
+            )
+        )
+  \]
+  To equip the reader with some intuition for the following sections, we briefly outline the intended computational behaviour of ${\glsi{Comp}}_{\textsf{Ex1}}$.
+  The program is a sequence of two computations: $\gls{ReturnOp}(\gls{LamOp}{\glsi{Var}}_1.\gls{ReturnOp}({\glsi{Var}}_1 \mathop{\glsi{dataPlus}} 1))$ and $\gls{IncOp}( \glsiii{Var}.\gls{PushOp}( \gls{RecOp}(\glsiii{Var},2) , {\glsii{Var}}_2.\gls{ReturnOp}(5)), {\glsi{Var}}_2.\gls{AppOp}({\glsii{Var}}_1,{\glsi{Var}}_2))$.
+  The first computation immediately returns a function that adds $1$ to its argument.
+  This function is assigned to the variable ${\glsii{Var}}_1$, which is bound in the second computation.
+  The second computation is split into two branches:
+  Another sequence of computations $\gls{PushOp}( \gls{RecOp}(\glsiii{Var},2) , {\glsii{Var}}_2.\gls{ReturnOp}(5))$ and an application $\gls{AppOp}({\glsii{Var}}_1,{\glsi{Var}}_2)$.
+  The first branch is the default one and is a sequence of the computations $\gls{RecOp}(\glsiii{Var},2)$ and $\gls{ReturnOp}(5)$.
+  The first of these computations, $\gls{RecOp}(\glsiii{Var},2)$, aborts computation on the default branch by jumping back to the branching point labelled by $\glsiii{Var}$ and passes the value $2$ in the variable ${\glsi{Var}}_2$ to the alternative branch.
+  On the alternative branch $\gls{AppOp}({\glsii{Var}}_1,{\glsi{Var}}_2)$ applies the function $\gls{LamOp}{\glsi{Var}}_1.{\gls{ReturnOp}(\glsi{Var}}_1 \mathop{\glsi{dataPlus}} 1)$ to the passed data $2$ and eventually returns $3$.
+\end{example}
