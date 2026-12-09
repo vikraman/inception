@@ -7,7 +7,25 @@
 % pure STLC-based calculus with products and some data
 % correspondence to formalisation (see appendix)
 
-The syntax is parametrised by a set \gls{Data}, a signature (i.e.\ a set of operators \gls{Ops} and an arity function $\glsii{arity} : \gls{Ops} \to \mathbb{N}$) and for each $\gls{op} \in \gls{Ops}$, an interpretation $\OPSEM{\gls{op}} : {\gls{Data}}^{\ARITY{\gls{op}}} \to \gls{Data}$.
+When setting up the syntax and typing rules of the inception calculus, we do so keeping the intended categorical semantics and a CBV evaluation order in mind.
+We therefore set up the typing rules in a fine-grained manner distinguishing between pure and effectful terms (synonymously referred to as \emph{values} and \emph{computations}, respectively) at the type level \cite{levyCallByPushValue2001}.
+This setup corresponds to the different treatment of values and computations in the categorical semantics and enforces the intended CBV evaluation order. 
+
+\Cref{fig:terms} shows the grammar and the typing rules for pure and effectful terms of the inception calculus.
+We follow the convention of using the letters \glsi{Pure} and \glsii{Pure} for values and \glsi{Comp} and \glsii{Comp} for computations.
+Type variables will be denoted by \glsi{Type}, \glsii{Type} and \glsiii{Type}.
+For the presentation of the inception calculus in this paper we chose base types \gls{UnitType}, \gls{LabelType}, \gls{ParamType} (denoting the unit type, the type of labels and the type of parameters passed by \gls{RecOp} to the alternative branch of \gls{IncOp}, respectively).
+Furthermore, we have products (\gls{ProdType}) and function types (\gls{ArrowType}).
+
+The syntax is parametrised by a set \gls{Data} of data, a signature (i.e.\ a set of operators \gls{Ops} and an arity function $\glsii{arity} : \gls{Ops} \to \mathbb{N}$) and for each $\gls{op} \in \gls{Ops}$, an interpretation $\OPSEM{\gls{op}} : {\gls{Data}}^{\ARITY{\gls{op}}} \to \gls{Data}$.
+Values are variables (\gls{Var}), the point (\gls{UnitTerm}), an abstraction over a computation (\gls{LamOp} \glsi{Var}.\glsi{Comp}), pairs of values (\gls{PairOp}(\glsi{Pure},\glsii{Pure})), data (\gls{DatOp}(\gls{data})) or an operation applied to a tuple of data matching the arity of the operator $((\gls{op}, ({\glsi{Pure}}_1 ,\, \dots ,\, {\glsi{Pure}}_{\ARITY{\gls{op}}})))$. 
+As usual, lambda abstractions are regarded as values and thus pause computations, turning them into \emph{thunks} that can be passed around (e.g.\ as arguments to other functions).
+Computations are constructed by the operators \gls{AppOp}, \gls{IncOp}, \gls{RecOp}, \gls{ReturnOp}, \gls{PushOp} and \gls{PmOp}.
+The \gls{AppOp} operator is the usual lambda application, resuming a thunk with an argument.
+\gls{IncOp} and \gls{RecOp} are the new \emph{incept} and \emph{recall} operators for branching and jumping with an argument, respectively.
+\gls{ReturnOp} coerces a value into a computation and $\gls{PushOp}(\glsi{Comp},\glsi{Var}.\glsii{Comp})$ sequences computations and might be more familiar under the notation ${\textsf{let}\; \glsi{Var}:=\glsii{Pure}\; \textsf{in}\; \glsii{Comp}}$, where $\glsi{Comp}$ evaluates to $\gls{ReturnOp}(\glsii{Pure})$.
+Finally, $\gls{PmOp}(\glsi{Pure} , \glsii{Var}.\glsi{Var}.\glsi{Comp})$ is the pattern-match operator for eliminating products, which using the $\textsf{let}$-binding notation would be written as ${\textsf{let}\; (\glsi{Var},\glsii{Var}):=\glsi{Pure}\; \textsf{in}\; \glsii{Comp}}$.
+
 
 \begin{figure}[!ht]
 
