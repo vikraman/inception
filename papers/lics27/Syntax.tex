@@ -65,7 +65,7 @@ Finally, $\gls{PmOp}(\glsi{Pure} , \glsii{Var}.\glsi{Var}.\glsi{Comp})$ is the p
       {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \gls{DatOp} (\gls{data}) : \gls{ParamType}}
 
     \inferrule
-      {\gls{op} : \gls{Ops} \\ (\glsi{Ctx} \mathbin{\glsi{PureJudge}} {\glsi{Pure}}_1 : \gls{ParamType} ,\, \dots ,\,  \glsi{Ctx} \mathbin{\glsi{PureJudge}} {\glsi{Pure}}_{\ARITY{\gls{op}}} : \gls{ParamType})}
+      {\gls{op} \in \gls{Ops} \\ (\glsi{Ctx} \mathbin{\glsi{PureJudge}} {\glsi{Pure}}_1 : \gls{ParamType} ,\, \dots ,\,  \glsi{Ctx} \mathbin{\glsi{PureJudge}} {\glsi{Pure}}_{\ARITY{\gls{op}}} : \gls{ParamType})}
       {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \gls{OpOp} (\gls{op}, ({\glsi{Pure}}_1 ,\, \dots ,\, {\glsi{Pure}}_{\ARITY{\gls{op}}})) : \gls{ParamType}}
 
   \end{mathpar}
