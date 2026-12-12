@@ -17,10 +17,8 @@
 \glsxtrnewsymbol[description={Operator}]{op}{\ensuremath{o}}
 
 \glsxtrnewsymbol[description={Arity of an operator $o$},user1={\ensuremath{|}},user2={\ensuremath{|\_|}}]{arity}{\ensuremath{|o|}}
-\newcommand{\ARITY}[1]{\glsi{arity}#1\glsi{arity}}
 
 \glsxtrnewsymbol[description={Interpretation of an operator $o$},user1={\ensuremath{\llbracket}},user2={\rrbracket},user3={\ensuremath{\llbracket\_\rrbracket}}]{opsem}{\ensuremath{\llbracket o \rrbracket}}
-\newcommand{\OPSEM}[1]{\glsi{opsem}#1\glsii{opsem}}
 
 \glsxtrnewsymbol[description={Set of operators}]{Ops}{\ensuremath{\mathscr{O}}}
 
@@ -34,17 +32,17 @@
 
 \glsxtrnewsymbol[description={Variable},user1={\ensuremath{x}},user2={\ensuremath{y}},user3={\ensuremath{z}}]{Var}{\ensuremath{x, y, z}}
 
-\glsxtrnewsymbol[description={Unit term}]{UnitTerm}{\ensuremath{\ast}}
+\glsxtrnewsymbol[description={Unit term}]{UnitTerm}{\ensuremath{()}}
 
 \glsxtrnewsymbol[description={Lambda abstraction operator}]{LamOp}{\ensuremath{\lambda}}
 
-\glsxtrnewsymbol[description={Pair operator}]{PairOp}{\textsf{pair}}
+\glsxtrnewsymbol[description={Pair},user1={\ensuremath{(}},user2={\ensuremath{)}}]{PairOp}{\ensuremath{(V, W)}}
 
-\glsxtrnewsymbol[description={Push operator}]{PushOp}{\textsf{push}}
+\glsxtrnewsymbol[description={Sequencing},user1={\ensuremath{\mathsf{to}}}]{PushOp}{\ensuremath{M \;\mathsf{to}\; x.\,N}}
 
-\glsxtrnewsymbol[description={Return operator}]{ReturnOp}{\textsf{return}}
+\glsxtrnewsymbol[description={Return},user1={\ensuremath{\mathsf{return}}}]{ReturnOp}{\ensuremath{\mathsf{return}\; V}}
 
-\glsxtrnewsymbol[description={Application operator}]{AppOp}{\textsf{app}}
+\glsxtrnewsymbol[description={Application}]{AppOp}{\ensuremath{V\,W}}
 
 \glsxtrnewsymbol[description={Jump operator}]{VarOp}{\textsf{var}}
 
@@ -54,11 +52,11 @@
 
 \glsxtrnewsymbol[description={Inception operator}]{IncOp}{\textsf{inc}}
 
-\glsxtrnewsymbol[description={Pattern match operator}]{PmOp}{\textsf{pm}}
+\glsxtrnewsymbol[description={Pattern match},user1={\ensuremath{\mathsf{pm}}},user2={\ensuremath{\mathsf{as}}}]{PmOp}{\ensuremath{\mathsf{pm}\; V \;\mathsf{as}\; (x, y).\,M}}
 
-\glsxtrnewsymbol[description={Constructor for data}]{DatOp}{\textsf{dat}}
+\glsxtrnewsymbol[description={Data}]{DatOp}{\ensuremath{D}}
 
-\glsxtrnewsymbol[description={Constructor for operation on data}]{OpOp}{\textsf{op}}
+\glsxtrnewsymbol[description={Operation on data}]{OpOp}{\ensuremath{o(V_1, \dots, V_n)}}
 
 \glsxtrnewsymbol[description={Type},user1={\ensuremath{X}},user2={\ensuremath{Y}},user3={\ensuremath{Z}}]{Type}{\ensuremath{X, Y, Z}}
 
@@ -90,8 +88,8 @@
 % Custom glossary style
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\newlength{\myglosssymbolwidth}\setlength{\myglosssymbolwidth}{0.15\textwidth}
-\newlength{\myglossdescwidth}\setlength{\myglossdescwidth}{0.55\textwidth}
+\newlength{\myglosssymbolwidth}\setlength{\myglosssymbolwidth}{0.2\textwidth}
+\newlength{\myglossdescwidth}\setlength{\myglossdescwidth}{0.5\textwidth}
 \newlength{\myglosskeywidth}\setlength{\myglosskeywidth}{0.2\textwidth}
 
 \newglossarystyle{long-symbols}{%

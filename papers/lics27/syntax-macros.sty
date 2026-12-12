@@ -1,0 +1,25 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{syntax-macros}
+
+% signature
+\newcommand{\opArity}[1]{\glsi{arity}#1\glsi{arity}}
+\newcommand{\opSem}[1]{\glsi{opsem}#1\glsii{opsem}}
+
+% term formers
+\newcommand{\tmUnit}{\gls{UnitTerm}}
+\newcommand{\tmLam}[2]{\gls{LamOp} #1.\,#2}
+\newcommand{\tmReturn}[1]{\glsi{ReturnOp}\,#1}
+\newcommand{\tmTo}[3]{#1 \;\glsi{PushOp}\; #2.\,#3}
+\newcommand{\tmApp}[2]{\glsadd{AppOp}#1\,#2}
+\newcommand{\tmPair}[2]{\glsi{PairOp}#1, #2\glsii{PairOp}}
+\newcommand{\tmPm}[4]{\glsi{PmOp}\, #1 \;\glsii{PmOp}\; (#2, #3).\,#4}
+\newcommand{\tmDat}[1]{\glsadd{DatOp}#1}
+\newcommand{\tmOp}[2]{\glsadd{OpOp}#1(#2)}
+\NewDocumentCommand{\tmInc}{o m m m m}{{\gls{IncOp}}\IfValueT{#1}{_{#1}}(#2.\,#3, #4.\,#5)}
+\NewDocumentCommand{\tmRec}{o m m}{{\gls{RecOp}}\IfValueT{#1}{_{#1}}(#2, #3)}
+
+% substitution calculus
+\newcommand{\tmSub}[3]{\gls{SubOp}(#1.\,#2, #3)}
+\newcommand{\tmVar}[1]{\gls{VarOp}(#1)}
+
+\endinput
