@@ -22,4 +22,12 @@
 \newcommand{\tmSub}[3]{\gls{SubOp}(#1.\,#2, #3)}
 \newcommand{\tmVar}[1]{\gls{VarOp}(#1)}
 
+% lamlambar
+\newcommand{\tyCo}[1]{\glsadd{CoType}\widetilde{#1}}
+\newcommand{\tmInl}[1]{\gls{InlOp}\,#1}
+\newcommand{\tmInr}[1]{\gls{InrOp}\,#1}
+\newcommand{\tmCase}[5]{\glsi{CaseOp}\, #1 \;\glsii{CaseOp}\; (\gls{InlOp}\, #2.\,#3, \gls{InrOp}\, #4.\,#5)}
+\newcommand{\tmColam}[2]{\gls{ColamOp} #1.\,#2}
+\newcommand{\tmCoapp}[2]{#1 \mathbin{\glsi{CoappOp}} #2}
+
 \endinput

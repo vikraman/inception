@@ -1,0 +1,82 @@
+\begin{figure}[!ht]
+
+\begin{subfigure}{0.97\linewidth}
+  \begin{align*}
+    \text{Contexts:} && \glsi{Ctx}, \glsii{Ctx}, \glsiii{Ctx} &:=\; \gls{EmptyCtx} \mid \glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsi{Var} : \glsi{Type}\\
+    \text{Types:} && \glsi{Type}, \glsii{Type}, \glsiii{Type} &:=\; \gls{UnitType} \mid \gls{ArrowType} \mid \gls{ProdType} \mid \gls{SumType} \mid \tyCo{\glsi{Type}}\\
+    \text{Pure terms:} && \glsi{Pure}, \glsii{Pure} &:=\; \glsi{Var} \mid \tmUnit \mid \tmLam{\glsi{Var}}{\glsi{Comp}} \mid \tmPair{\glsi{Pure}}{\glsii{Pure}} \mid \tmInl{\glsi{Pure}} \mid \tmInr{\glsi{Pure}}
+    \\
+    \text{Effectful terms:} && \glsi{Comp}, \glsii{Comp} &:=\; \tmReturn{\glsi{Pure}} \mid \tmTo{\glsi{Comp}}{\glsi{Var}}{\glsii{Comp}} \mid \tmApp{\glsi{Pure}}{\glsii{Pure}} \mid \tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}} \mid \\
+         &&& \quad\quad \tmCase{\glsi{Pure}}{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\glsii{Comp}} \mid \tmColam{\glsi{Var}}{\glsi{Comp}} \mid \tmCoapp{\glsi{Comp}}{\glsi{Pure}}
+  \end{align*}
+  \caption{Grammar for contexts, types and terms}
+  \label{fig:lamlambar-a}
+\end{subfigure}
+
+\begin{subfigure}{0.95\linewidth}
+  \begin{mathpar}
+    \inferrule
+      {\glsi{Var} : \glsi{Type} \mathbin{\glsi{Member}} \glsi{Ctx}}
+      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Var} : \glsi{Type}}
+
+    \inferrule
+      {\glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsi{Var} : \glsi{Type} \mathbin{\glsi{CompJudge}} \glsi{Comp} : \glsii{Type}}
+      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \tmLam{\glsi{Var}}{\glsi{Comp}} : \glsi{Type} \mathbin{\glsi{ArrowType}} \glsii{Type}}
+
+    \inferrule
+      { }
+      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \tmUnit : \gls{UnitType}}
+
+    \inferrule
+      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} : \glsi{Type} \\ \glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsii{Pure} : \glsii{Type}}
+      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \tmPair{\glsi{Pure}}{\glsii{Pure}} : \glsi{Type} \mathbin{\glsi{ProdType}} \glsii{Type}}
+
+    \inferrule
+      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} : \glsi{Type}}
+      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \tmInl{\glsi{Pure}} : \glsi{Type} \mathbin{\glsi{SumType}} \glsii{Type}}
+
+    \inferrule
+      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} : \glsii{Type}}
+      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \tmInr{\glsi{Pure}} : \glsi{Type} \mathbin{\glsi{SumType}} \glsii{Type}}
+  \end{mathpar}
+  \caption{Typing rules for pure terms / values}
+  \label{fig:lamlambar-b}
+\end{subfigure}
+
+\begin{subfigure}{0.95\linewidth}
+  \begin{mathpar}
+    \inferrule
+      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} : \glsi{Type}}
+      {\glsi{Ctx} \mathbin{\glsi{CompJudge}} \tmReturn{\glsi{Pure}} : \glsi{Type}}
+
+    \inferrule
+      {\glsi{Ctx} \mathbin{\glsi{CompJudge}} \glsi{Comp} : \glsi{Type} \\ \glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsi{Var} : \glsi{Type} \mathbin{\glsi{CompJudge}} \glsii{Comp} : \glsii{Type}}
+      {\glsi{Ctx} \mathbin{\glsi{CompJudge}} \tmTo{\glsi{Comp}}{\glsi{Var}}{\glsii{Comp}} : \glsii{Type}}
+
+    \inferrule
+      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} : \glsi{Type} \mathbin{\glsi{ArrowType}} \glsii{Type} \\ \glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsii{Pure} : \glsi{Type}}
+      {\glsi{Ctx} \mathbin{\glsi{CompJudge}} \tmApp{\glsi{Pure}}{\glsii{Pure}} : \glsii{Type}}
+
+    \inferrule
+      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} : \glsi{Type} \mathop{\glsi{ProdType}} \glsii{Type} \\ \glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsi{Var} : \glsi{Type} \mathbin{\glsi{CtxCons}} \glsii{Var} : \glsii{Type} \mathbin{\glsi{CompJudge}} \glsi{Comp} : \glsiii{Type}}
+      {\glsi{Ctx} \mathbin{\glsi{CompJudge}} \tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}} : \glsiii{Type}}
+
+    \inferrule
+      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} : \glsi{Type} \mathbin{\glsi{SumType}} \glsii{Type} \\ \glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsi{Var} : \glsi{Type} \mathbin{\glsi{CompJudge}} \glsi{Comp} : \glsiii{Type} \\ \glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsii{Var} : \glsii{Type} \mathbin{\glsi{CompJudge}} \glsii{Comp} : \glsiii{Type}}
+      {\glsi{Ctx} \mathbin{\glsi{CompJudge}} \tmCase{\glsi{Pure}}{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\glsii{Comp}} : \glsiii{Type}}
+
+    \inferrule
+      {\glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsi{Var} : \tyCo{\glsi{Type}} \mathbin{\glsi{CompJudge}} \glsi{Comp} : \glsii{Type}}
+      {\glsi{Ctx} \mathbin{\glsi{CompJudge}} \tmColam{\glsi{Var}}{\glsi{Comp}} : \glsi{Type} \mathbin{\glsi{SumType}} \glsii{Type}}
+
+    \inferrule
+      {\glsi{Ctx} \mathbin{\glsi{CompJudge}} \glsi{Comp} : \glsi{Type} \mathbin{\glsi{SumType}} \glsii{Type} \\ \glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} : \tyCo{\glsi{Type}}}
+      {\glsi{Ctx} \mathbin{\glsi{CompJudge}} \tmCoapp{\glsi{Comp}}{\glsi{Pure}} : \glsii{Type}}
+  \end{mathpar}
+  \caption{Typing rules for effectful terms / computations}
+  \label{fig:lamlambar-c}
+\end{subfigure}
+
+\caption{Terms of the fine-grained $\lambda\widetilde{\lambda}$-calculus}
+\label{fig:lamlambar}
+\end{figure}
