@@ -429,7 +429,7 @@ clo-to-comp-wk-menv (lam M) (wk-menv-cong x ϖ) = wk-menv-cong x ϖ
 clo-to-comp-wk-menv (lam M) (wk-menv-wk 𝐖 ϖ) = wk-menv-wk 𝐖 ϖ
 
 wk-cstate-eval-case : {𝐕₁ 𝐕₂ : MVal (X `+ Y)} → WkMVal 𝐕₁ 𝐕₂
-                      → (M : (Δ ∙ X) ⊢ᶜ Z) → (N : Comp (Δ ∙ Y) Z)
+                      → (M : (Δ ∙ X) ⊢ᶜ Z) → (N : (Δ ∙ Y) ⊢ᶜ Z)
                       → {γ : MEnv Γ} {δ : MEnv Δ} {π : Γ ⊇ Δ} → WkMEnv π γ δ
                       → {K₁ K₂ : CStack Z} → (WkCStack K₁ K₂)
                       → WkCState (eval-case₀ 𝐕₁ (wk-comp (wk-cong π) M) (wk-comp (wk-cong π) N) γ K₁) (eval-case₀ 𝐕₂ M N δ K₂)
