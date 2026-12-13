@@ -4,7 +4,8 @@
 
 \glsxtrnewsymbol[description={Category of contexts (\textsf{FinSet})}]{CatOfCtx}{\ensuremath{\mathbb{F}}}
 
-\glsxtrnewsymbol[description={Continuation Monad $R^{R^{-}}$ on ${\textsf{Set}}^{\glspt{CatOfCtx}}$ with $R \in {\textsf{Set}}^{\glspt{CatOfCtx}}$}]{ContMonad}{\ensuremath{K_R}}
+\glsxtrnewsymbol[description={Continuation Monad $R^{R^{-}}$ on ${\textsf{Set}}^{\glspt{CatOfCtx}}$ with $R \in {\textsf{Set}}^{\glspt{CatOfCtx}}$},user1={\ensuremath{K}}]{ContMonad}{\ensuremath{K_R}}
+\newcommand{\CONTM}[1]{{\glsi{ContMonad}}_{#1}}
 
 \glsxtrnewsymbol[description={Variable presheaf $Y(1) \in {\textsf{Set}}^{\glspt{CatOfCtx}}$}]{VarPresheaf}{\ensuremath{L}}
 
@@ -90,6 +91,50 @@
 
 \glsxtrnewsymbol[description={Co-application},user1={\ensuremath{@}}]{CoappOp}{\ensuremath{M \mathbin{@} V}}
 
+%% TODO
+
+\glsxtrnewsymbol[description={TODO}]{assoc}{\ensuremath{\alpha}}
+\glsxtrnewsymbol[description={TODO}]{recMorph}{\ensuremath{\nu}}
+\glsxtrnewsymbol[description={TODO}]{incMorph}{\ensuremath{\sigma}}
+\glsxtrnewsymbol[description={TODO}]{curry}{\textsf{cur}}
+\glsxtrnewsymbol[description={TODO}]{str}{\textsf{str}}
+\glsxtrnewsymbol[description={TODO}]{id}{\textsf{id}}
+\glsxtrnewsymbol[description={TODO}]{compose}{\ensuremath{\circ}}
+\glsxtrnewsymbol[description={TODO}]{monadUnit}{\ensuremath{\eta}}
+\glsxtrnewsymbol[description={TODO}]{sharp}{\ensuremath{\sharp}}
+\glsxtrnewsymbol[description={TODO}]{ev}{\textsf{ev}}
+\glsxtrnewsymbol[description={TODO}]{Set}{\textsf{Set}}
+\glsxtrnewsymbol[description={TODO}]{Env}{\ensuremath{\rho}}
+\glsxtrnewsymbol[description={TODO}]{terminal}{\ensuremath{\top}}
+\glsxtrnewsymbol[description={TODO}]{varPresheaf}{\ensuremath{V}}
+\glsxtrnewsymbol[description={TODO}]{contMorph}{\ensuremath{k}}
+\glsxtrnewsymbol[description={TODO},user1={\ensuremath{\cdot}}]{MEnvCons}{\ensuremath{\cdot}}
+\glsxtrnewsymbol[description={Machine environment},user1={\ensuremath{\gamma}},user2={\ensuremath{\delta}},user3={\ensuremath{\psi}}]{MEnv}{\ensuremath{\gamma, \delta, \psi}}
+\glsxtrnewsymbol[description={TODO},user1={\ensuremath{{\textsf{eval}}_1}},user2={\ensuremath{{\textsf{eval}}_2}}]{evalFunc}{\textsf{eval}}
+\glsxtrnewsymbol[description={TODO}]{evalFuncJump}{\ensuremath{{\textsf{eval}}_{\textsf{jump}}}}
+\glsxtrnewsymbol[description={TODO}]{evalFuncClo}{\ensuremath{{\textsf{eval}}_{\textsf{clo}}}}
+\glsxtrnewsymbol[description={TODO}]{jumpMVal}{\underline{\textsf{jump}}}
+\glsxtrnewsymbol[description={TODO}]{cloMVal}{\underline{\textsf{clo}}}
+\glsxtrnewsymbol[description={TODO}, user1={\ensuremath{K}}]{Stack}{\ensuremath{K}}
+\glsxtrnewsymbol[description={TODO}, user1={\ensuremath{\pi_1}}, user2={\ensuremath{\pi_2}}]{proj}{\ensuremath{\pi_i}}
+\newcommand\STATE[3]{\ensuremath{\langle #1\,|\,#2\,|\,#3 \rangle}}
+\newcommand\STATEV[2]{\ensuremath{\langle #1\,|\,#2 \rangle}}
+\newcommand\STACK[3]{\ensuremath{[ #1, #2 ] :: #3}}
+
+\glsxtrnewsymbol[description={TODO}, user1={{\textsf{MEnv}}_{\mathscr{R}}}]{MEnvType}{\ensuremath{{\textsf{MEnv}}_{\mathscr{R}}\;\Gamma}}
+\glsxtrnewsymbol[description={TODO}, user1={{\textsf{Stack}}_{\mathscr{R}}}]{StackType}{\ensuremath{{\textsf{Stack}}_{\mathscr{R}}\;\Gamma}}
+\glsxtrnewsymbol[description={TODO}, user1={\ensuremath{{\vdash^m}_{\mathscr{R}}}}]{MValJudge}{\ensuremath{{\vdash^m}_{\mathscr{R}} V : X}}
+\glsxtrnewsymbol[description={Machine value},user1={\ensuremath{\mathbf{V}}},user2={\ensuremath{\mathbf{W}}}]{MVal}{\ensuremath{\mathbf{V}, \mathbf{W}}}
+
+\glsxtrnewsymbol[description={TODO}]{eval-trans}{\ensuremath{\xrightarrow{\textsf{eval}}}}
+\glsxtrnewsymbol[description={TODO}]{return-trans}{\ensuremath{\xrightarrow{\textsf{return}}}}
+\glsxtrnewsymbol[description={TODO}]{push-trans}{\ensuremath{\xrightarrow{\textsf{push}}}}
+\glsxtrnewsymbol[description={TODO}]{inc-trans}{\ensuremath{\xrightarrow{\textsf{inc}}}}
+\glsxtrnewsymbol[description={TODO}]{rec-trans}{\ensuremath{\xrightarrow{\textsf{rec}}}}
+\glsxtrnewsymbol[description={TODO}]{pm-trans}{\ensuremath{\xrightarrow{\textsf{pm}}}}
+\glsxtrnewsymbol[description={TODO}]{app-trans}{\ensuremath{\xrightarrow{\textsf{app}}}}
+\glsxtrnewsymbol[description={TODO}]{trans}{\ensuremath{\rightarrow}}
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Macros
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -97,6 +142,11 @@
 \newcommand\glsi[1]{\glshyperlink[\glsentryuseri{#1}]{#1}\glsadd{#1}\xspace}
 \newcommand\glsii[1]{\glshyperlink[\glsentryuserii{#1}]{#1}\glsadd{#1}\xspace}
 \newcommand\glsiii[1]{\glshyperlink[\glsentryuseriii{#1}]{#1}\glsadd{#1}\xspace}
+
+\newcommand\SHARP[1]{{#1}^{\gls{sharp}}}
+
+\newcommand\LSEM{\llbracket}
+\newcommand\RSEM{\rrbracket}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Custom glossary style

@@ -81,6 +81,10 @@
 \ArticleNo{23}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+% TODO: remove this
+\usepackage[textsize=footnotesize,textwidth=20mm]{todonotes}
+\newcommand{\td}[1]{\todo[color=green!40,linecolor=green!40!black]{#1}}
+
 \begin{document}
 
 \maketitle
@@ -121,13 +125,18 @@
 
 \subsection{CPS translation}
 
+\input{CPStranslation}
+
 \section{Abstract machine}
-\dots
-\begin{itemize}
-  \item extraction of the abstract machine from CPS-translation
-  \item properties and improvements (garbage collection)
-\end{itemize}
-\dots
+
+\input{AbstractMachine}
+
+%\dots
+%\begin{itemize}
+%  \item extraction of the abstract machine from CPS-translation
+%  \item properties and improvements (garbage collection)
+%\end{itemize}
+%\dots
 
 \section{Optimisations}
 
