@@ -1,0 +1,34 @@
+The CPS translation of effectful inception terms is given in \Cref{fig:cps}.
+
+
+\begin{figure}[!ht]
+\begin{subfigure}{0.97\linewidth}
+  \begin{align*}
+    {\LSEM \glsi{Ctx} \mathbin{\glsi{CompJudge}} \gls{ReturnOp} (\glsi{Pure}) \mathbin{\glsi{CompJudge}} \glsi{Type} \RSEM} &= \gls{monadUnit} \mathbin{\gls{compose}} {\LSEM \glsi{Pure} \RSEM} \\
+    {\LSEM \glsi{Ctx} \mathbin{\glsi{CompJudge}} \gls{PmOp}(\glsi{Pure} , {\glsi{Comp}}) \mathbin{\glsi{CompJudge}} \glsi{Type} \RSEM} &= {\LSEM {\glsi{Comp}} \RSEM} \mathbin{\gls{compose}} \gls{assoc} \mathbin{\gls{compose}} \langle \gls{id} , \LSEM \glsi{Pure} \RSEM \rangle\\
+    {\LSEM \glsi{Ctx} \mathbin{\glsi{CompJudge}} \gls{PushOp} ({\glsi{Comp}}, {\glsii{Comp}}) \mathbin{\glsi{CompJudge}} \glsi{Type}\RSEM} &= \SHARP{\LSEM {\glsii{Comp}} \RSEM} \mathbin{\gls{compose}} \gls{str} \mathbin{\gls{compose}} \langle \gls{id} , {\LSEM {\glsi{Comp}} \RSEM} \rangle\\
+    {\LSEM \glsi{Ctx} \mathbin{\glsi{CompJudge}} \gls{AppOp}({\glsi{Pure}} , {\glsii{Pure}}) \mathbin{\glsi{CompJudge}} \glsi{Type} \RSEM} &= \gls{ev} \mathbin{\gls{compose}} \langle {\LSEM {\glsi{Pure}} \RSEM} , {\LSEM {\glsii{Pure}} \RSEM} \rangle\\
+    {\LSEM \glsi{Ctx} \mathbin{\glsi{CompJudge}} {\gls{RecOp}}_{\glsi{Type}}(\glsi{Pure}, \glsii{Pure}) \mathbin{\glsi{CompJudge}} \glsi{Type} \RSEM} &= {\gls{recMorph}}_{\glsi{Type}} \mathbin{\gls{compose}} \langle{\LSEM \glsi{Pure} \RSEM},{\LSEM \glsii{Pure} \RSEM}\rangle && \text{where ${\gls{recMorph}}_{\glsi{Type}} = \lambda (v,p).\,\lambda k.\,v\,p$}\\
+    {\LSEM \glsi{Ctx} \mathbin{\glsi{CompJudge}} {\gls{IncOp}}_{\glsi{Type}}({\glsi{Comp}} , {\glsii{Comp}}) \mathbin{\glsi{CompJudge}} \glsi{Type} \RSEM} &= \gls{incMorph}_{\glsi{Type}} \mathbin{\gls{compose}} \langle \gls{curry} {\LSEM {\glsi{Comp}} \RSEM} , \gls{curry} {\LSEM {\glsii{Comp}} \RSEM} \rangle && \text{where ${\gls{incMorph}}_{\glsi{Type}} =$} \\ % \lambda (m_1,m_2).\,\lambda k.\,m_1\,(m_2\,k)\,k$}
+    &&& \quad\quad\quad \lambda (m,n).\,\lambda k.\,m\,(\lambda p.\,n\,p\,k)\,k
+  \end{align*}
+  \caption{Computations $\glsi{Ctx} \mathbin{\glsi{CompJudge}} \glsi{Comp} : \glsi{Type}$ as morphisms ${\LSEM \glsi{Ctx} \RSEM} \xrightarrow{{\LSEM \glsi{Comp} \RSEM}} \CONTM{\gls{varPresheaf}}\LSEM \glsi{Type} \RSEM$ in ${\gls{Set}}^{\gls{CatOfCtx}}$}
+  \label{fig:cps-a}
+\end{subfigure}
+
+\begin{subfigure}{0.97\linewidth}
+  \begin{align*}
+    {\LSEM \glsi{Ctx} \mathbin{\glsi{CompJudge}} \gls{ReturnOp} (\glsi{Pure}) \mathbin{\glsi{CompJudge}} \glsi{Type} \RSEM} \;\rho \;k &= k\, ({\LSEM \glsi{Pure} \RSEM}\, \rho) \\
+    {\LSEM \glsi{Ctx} \mathbin{\glsi{CompJudge}} \gls{PmOp}(\glsi{Pure} , {\glsi{Comp}}) \mathbin{\glsi{CompJudge}} \glsi{Type} \RSEM} \;\rho \;k &= {\LSEM {\glsi{Comp}} \RSEM}\, (\rho,\, \pi_1 \LSEM \glsi{Pure} \RSEM,\, \pi_2 \LSEM \glsi{Pure} \RSEM)\, k\\
+    {\LSEM \glsi{Ctx} \mathbin{\glsi{CompJudge}} \gls{PushOp} ({\glsi{Comp}}, {\glsii{Comp}}) \mathbin{\glsi{CompJudge}} \glsi{Type}\RSEM} \;\rho \;k &= {\LSEM {\glsi{Comp}} \RSEM}\, \rho\, (\lambda v. (\SHARP{\LSEM {\glsii{Comp}} \RSEM} \mathbin{\gls{compose}} \gls{str})\, (\rho,\, \eta\,v)\, k)\\
+    {\LSEM \glsi{Ctx} \mathbin{\glsi{CompJudge}} \gls{AppOp}({\glsi{Pure}} , {\glsii{Pure}}) \mathbin{\glsi{CompJudge}} \glsi{Type} \RSEM} \;\rho \;k &= ({\LSEM {\glsi{Pure}} \RSEM}\,\rho)\, ({\LSEM {\glsii{Pure}} \RSEM}\, \rho)\, k\\
+    {\LSEM \glsi{Ctx} \mathbin{\glsi{CompJudge}} {\gls{RecOp}}_{\glsi{Type}}(\glsi{Pure}, \glsii{Pure}) \mathbin{\glsi{CompJudge}} \glsi{Type} \RSEM} \;\rho \;k &= ({\LSEM \glsi{Pure} \RSEM}\, \rho)\, ({\LSEM \glsii{Pure} \RSEM}\, \rho) \\
+    {\LSEM \glsi{Ctx} \mathbin{\glsi{CompJudge}} {\gls{IncOp}}_{\glsi{Type}}({\glsi{Comp}} , {\glsii{Comp}}) \mathbin{\glsi{CompJudge}} \glsi{Type} \RSEM} \;\rho \;k &= {\LSEM {\glsi{Comp}} \RSEM}\, (\rho,\, \lambda p.\,({\LSEM {\glsii{Comp}} \RSEM}\, (\rho,\, p)\, k))\, k
+  \end{align*}
+  \caption{Interpretations from \Cref{fig:cps-a} applied to arguments $\rho$ and $k$}
+  \label{fig:cps-b}
+\end{subfigure}
+
+\caption{CPS translation}
+\label{fig:cps}
+\end{figure}
