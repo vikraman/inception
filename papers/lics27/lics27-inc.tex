@@ -1,4 +1,4 @@
-\documentclass[a4paper,UKenglish,cleveref,thm-restate]{lipics-v2021}
+\documentclass[a4paper,UKenglish,cleveref]{lipics-v2021}
 
 \bibliographystyle{plainurl}% the mandatory bibstyle
 
@@ -55,6 +55,7 @@
 \usepackage{longtable}
 \usepackage[automake,xindy={language=english},symbols,abbreviations,sort=def]{glossaries-extra}
 \input{glossary.tex}
+\usepackage{syntax-macros}
 \makeglossaries
 \overfullrule=5pt
 
@@ -79,6 +80,10 @@
 \SeriesVolume{42}
 \ArticleNo{23}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% TODO: remove this
+\usepackage[textsize=footnotesize,textwidth=20mm]{todonotes}
+\newcommand{\td}[1]{\todo[color=green!40,linecolor=green!40!black]{#1}}
 
 \begin{document}
 
@@ -120,13 +125,18 @@
 
 \subsection{CPS translation}
 
+\input{CPStranslation}
+
 \section{Abstract machine}
-\dots
-\begin{itemize}
-  \item extraction of the abstract machine from CPS-translation
-  \item properties and improvements (garbage collection)
-\end{itemize}
-\dots
+
+%\input{AbstractMachine}
+
+%\dots
+%\begin{itemize}
+%  \item extraction of the abstract machine from CPS-translation
+%  \item properties and improvements (garbage collection)
+%\end{itemize}
+%\dots
 
 \section{Optimisations}
 
@@ -140,9 +150,12 @@
 \end{itemize}
 \dots
 
+\input{LamLamBar}
+
 \section{Conclusion}
 
 % end marker for page counting
+\clearpage
 \label{body-end}
 
 \bibliography{references}
