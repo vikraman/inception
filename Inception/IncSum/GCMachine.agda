@@ -962,14 +962,14 @@ eval-sum (γ ·﹝ M ╎ p ╎ K ﹞) (var (there i)) =
   proj₁ IH , Wk.wk-wk (proj₁ (proj₂ IH)) , WkExt.wkext-wk (proj₁ (proj₂ (proj₂ IH))) , proj₁ (proj₂ (proj₂ (proj₂ IH))) , proj₂ (proj₂ (proj₂ (proj₂ IH)))
 
 eval-case : MEnv Γ → Γ ⊢ᵛ (X `+ Y) → (Γ ∙ X) ⊢ᶜ Z → (Γ ∙ Y) ⊢ᶜ Z → {π : Γ ⊇ Δ} → (p : WkExt π) → CStack Δ Z → CState
-eval-case γ V M N K =
+eval-case γ V M N p K =
   let
     e = eval-sum γ (eval γ V)
     π = proj₁ (proj₂ e)
     W = wk-omval π (proj₁ (proj₂ (proj₂ (proj₂ e))))
     wt = wk-omval-term π (proj₂ (proj₂ (proj₂ (proj₂ e))))
   in
-  eval-case₀ γ W wt M N K
+  eval-case₀ γ W wt M N p K
 
 data _→ᶜ_ : CState → CState → Set where
 
