@@ -462,6 +462,40 @@ Proposition~\ref{Proposition:IncAlgEqSysIsStrong}.
 \mfnote{
   \ldots give the semantic interpretation of the inception calculus in a
   presentable cartesian closed category \ldots
+
+\[
+\sem{ \glsi{Ctx} \mathbin{\glsi{CompJudge}} {\gls{RecOp}}_{\glsi{Type}} 
+      (\glsi{Pure}, \glsii{Pure}) \colon \glsi{Type} }
+=
+\mathrm{rec}_{T\sem{X}}
+\comp
+\big\langle\,
+\sem{ \glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} \colon \gls{LabelType} }
+\,,\,
+\sem{ \glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsii{Pure} \colon \gls{ParamType} } 
+\,\big\rangle
+\colon \sem\Gamma \to T\sem{X}
+\]
+
+\[
+\sem{ \glsi{Ctx} \mathbin{\glsi{CompJudge}} {\gls{IncOp}}_{\glsi{Type}} 
+      (\glsi{Var}.\glsi{Comp} , \glsii{Var}.\glsii{Comp}) \colon \glsi{Type} }
+=
+\mathrm{inc}_{T\sem X}
+\comp
+\big\langle\,
+\lambda
+  \sem{ \glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsi{Var} \colon \gls{LabelType}
+        \mathbin{\glsi{CompJudge}} \glsi{Comp} \colon \glsi{Type} }
+\,,\,
+\lambda
+  \sem{ \glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsii{Var} \colon \gls{ParamType} 
+        \mathbin{\glsi{CompJudge}} \glsii{Comp} \colon \glsi{Type} }
+\,\big\rangle
+\colon \sem\Gamma\to T\sem X
+\]
+
+\ldots the equational laws are validated \ldots
 }
 
 \subsubsection{Standard model}

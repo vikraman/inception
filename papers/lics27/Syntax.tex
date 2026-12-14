@@ -48,7 +48,8 @@ Finally, $\tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}}$ is the patte
 
 \begin{subfigure}{0.97\linewidth}
   \begin{align*}
-    \text{Contexts:} && \glsi{Ctx}, \glsii{Ctx}, \glsiii{Ctx} &:=\; \gls{EmptyCtx} \mid \glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsi{Var} : \glsi{Type}\\
+    \text{Contexts:} && \glsi{Ctx}, \glsii{Ctx}, \glsiii{Ctx} &:=\;
+    \gls{EmptyCtx} \mid \glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsi{Var} \colon \glsi{Type}\\
     \text{Types:} && \glsi{Type}, \glsii{Type}, \glsiii{Type} &:=\; \gls{UnitType} \mid \gls{ArrowType} \mid \gls{ProdType} 
     \\
     \text{Pure terms:} && \glsi{Pure}, \glsii{Pure} &:=\; \glsi{Var} \mid \gls{UnitTerm} \mid \gls{LamOp} \glsi{Var}.\glsi{Comp} \mid \gls{PairOp} (\glsi{Pure} , \glsii{Pure}) 
