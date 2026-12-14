@@ -17,17 +17,6 @@
   space.
 }
 
-When setting up the syntax and typing rules of the inception calculus, we do so keeping the intended categorical semantics and a CBV evaluation order in mind.
-We therefore set up the typing rules in a fine-grained manner distinguishing between pure and effectful terms (synonymously referred to as \emph{values} and \emph{computations}, respectively) at the type level \cite{levyCallByPushValue2001}.
-This setup corresponds to the different treatment of values and computations in the categorical semantics and enforces the intended CBV evaluation order. 
-
-\mfnote{
-  NB: We may want to have this subsubsection together with its semantics
-  (currently given at the beginning of the following section) as a background
-  section after the introduction, or even as an appendix if we are in need of
-  space.
-}
-
 When setting up the syntax and typing rules of the inception calculus, we do
 so keeping the intended categorical semantics and a CBV evaluation order in
 mind.  We therefore set up the typing rules in a fine-grained manner
@@ -36,6 +25,11 @@ distinguishing between pure and effectful terms (synonymously referred to as
 \cite{levyCallByPushValue2001}.
 This setup corresponds to the different treatment of values and computations
 in the categorical semantics and enforces the intended CBV evaluation order. 
+
+\mfnote{
+  Need to separate the effectful calculus stuff from the inception calculus
+  stuff below and move the latter to the next subsubsection.
+}
 
 \Cref{fig:terms} shows the grammar and the typing rules for pure and effectful
 terms of the inception calculus.  We follow the convention of using the
