@@ -1,9 +1,15 @@
-name: ci
+name: agda
 
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "papers/**"
+      - ".github/workflows/papers.yml"
   pull_request:
+    paths-ignore:
+      - "papers/**"
+      - ".github/workflows/papers.yml"
   workflow_dispatch:
 
 concurrency:

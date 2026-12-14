@@ -53,7 +53,10 @@ TARGETS = lics27-inc.pdf arxiv-inc.pdf
 # latexmk setup
 DEPS_DIR = .deps
 ENGINE = -pdf
-LATEXMK = latexmk -recorder -use-make $(ENGINE)
+LATEXMKFLAGS ?=
+LATEXMK = latexmk -recorder -use-make $(ENGINE) $(LATEXMKFLAGS)
+# output dir for ci drafts
+DISTDIR ?= dist
 
 all: $(TARGETS)
 
@@ -80,10 +83,19 @@ check-pages: lics27-inc.pdf
 	@n=$$(sed -n 's/^\\newlabel{body-end}{{[^}]*}{\([^}]*\)}.*/\1/p' lics27-inc.aux | sed 's/.*://'); \
 	test -n "$$n" || { echo "error: no body-end label" >&2; exit 1; }; \
 	echo "lics27-inc: body $$n/$(PAGELIMIT) pages (+refs)"; \
-	if [ "$$n" -gt "$(PAGELIMIT)" ]; then echo "warning: over the page limit" >&2; fi
+	if [ -n "$$GITHUB_STEP_SUMMARY" ]; then echo "lics27-inc: body $$n/$(PAGELIMIT) pages (+refs)" >> "$$GITHUB_STEP_SUMMARY"; fi; \
+	if [ "$$n" -gt "$(PAGELIMIT)" ]; then \
+	  msg="lics27-inc: body is $$n pages, over the limit of $(PAGELIMIT)"; \
+	  if [ -n "$$GITHUB_ACTIONS" ]; then echo "::warning::$$msg"; else echo "warning: $$msg" >&2; fi; \
+	fi
+
+dist: all check-pages
+	rm -rf $(DISTDIR) && mkdir -p $(DISTDIR)
+	cp $(TARGETS) $(DISTDIR)/
 
 clean:
 	latexmk -c
+	rm -rf $(DISTDIR)
 
 distclean: clean
 	latexmk -C
@@ -129,4 +141,4 @@ endif
 agda-clean:
 	rm -rf $(AGDA_LATEX_DIR)
 
-.PHONY: check-pages clean distclean cache-clean cont continuous agda agda-latex agda-snippets agda-clean all
+.PHONY: dist check-pages clean distclean cache-clean cont continuous agda agda-latex agda-snippets agda-clean all
