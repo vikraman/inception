@@ -196,12 +196,12 @@ Finally, $\tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}}$ is the patte
 
     \inferrule
       {\glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsi{Var} \colon \gls{LabelType}
-        \mathbin{\glsi{CompJudge}} \glsi{Comp} \colon \glsiii{Type} \\
-        \glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsii{Var} \colon \glsii{Type}
-        \mathbin{\glsi{CompJudge}} \glsii{Comp} \colon \glsiii{Type}}
+        \mathbin{\glsi{CompJudge}} \glsi{Comp} \colon \glsi{Type} \\
+        \glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsii{Var} \colon \gls{ParamType}
+        \mathbin{\glsi{CompJudge}} \glsii{Comp} \colon \glsi{Type}}
       {\glsi{Ctx} \mathbin{\glsi{CompJudge}}
         \tmInc[\glsi{Type}]{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\glsii{Comp}}
-        \colon \glsiii{Type}}
+        \colon \glsi{Type}}
 
   \end{mathpar}
   \caption{Typing rules for effectful terms (computations)}
