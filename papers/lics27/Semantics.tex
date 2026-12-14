@@ -1,15 +1,122 @@
-The standard denotational semantics of the fine-grained calculus~\cite{Levy}
-relies on categorical structure provided by a cartesian closed category 
-$(\lscat S,1,\times,\Rightarrow)$ equipped with a strong monad
+The standard denotational semantics of the (fine-grained) effectful
+calculus~\cite{Levy} relies on categorical structure provided by a cartesian
+closed category $(\lscat S,1,\times,\Rightarrow)$ equipped with a strong monad
 $(T,\eta,\mu,\mathrm{st})$~\cite{Moggi}.  While the cartesian closed structure
 gives interpretation to type structure, the strong monad encapsulates and
 provides interpretation for effectful computations.  
 
-{\color{red}
+\mfnote{ \ldots to be cleaned up \ldots 
+
   Value judgements are interpreted in the category $\lscat S$ and
   computation judgements in the Kleisli category $\lscat S_T$
-  \ldots give the interpretation of the core calculus from
-  Section~\ref{subsection:InceptionCalculusSyntax} \ldots
+  \ldots give the interpretation of the effectful calculus from
+  Section~\ref{subsection:EffectfulCalculus} \ldots
+
+Core types:
+\[ 
+  \sem{\gls{UnitType}} = 1
+  %
+  \enspace,\quad
+  %
+  \sem{\gls{ArrowType}} = (T\sem{Y})^{\sem{ X }}
+  %
+  \enspace,\quad
+  %
+  \sem{\gls{ProdType}} = \sem{ X } \times \sem{ Y }
+\]
+
+Contexts:
+\[\textstyle
+  \sem{ x_1\colon X_1,\ldots,x_n\colon X_n } = \prod_{i=1}^n\, \sem{X_i} 
+\]
+
+Core terms:
+\[\textstyle
+  \sem{ x_1\colon X_1,\ldots,x_n\colon X_n \vdash^v x_i \colon X_i } = \pi_i 
+  \colon \prod_{k=1}^n \sem{ X_k }\to \sem{X_i}
+\]
+
+\[
+  \sem{ \Gamma, \lambda x.M \colon X\Rightarrow Y }
+  = 
+  \lambda 
+  \sem{ \Gamma, x\colon X \vdash^c M \colon Y }
+  \colon \sem{\Gamma} \to (T\sem{Y})^{\sem{X}}
+\]
+
+\[
+  \sem{ \Gamma \vdash^v \gls{UnitTerm} \colon \gls{UnitType} }
+  = 
+  \ !
+  \colon \sem{ \Gamma } \to 1
+\]
+
+\[
+  \sem{ \Gamma\vdash^v \gls{PairOp}(V,W) \colon \gls{ProdType} }
+  =
+  \big\langle
+  \sem{ \Gamma\vdash^v V \colon X}
+  \,,\,
+  \sem{ \Gamma\vdash^v W \colon Y}
+  \big\rangle
+  \colon \sem{\Gamma} \to \sem{X} \times \sem{Y}
+\]
+
+\[
+  \sem{ \Gamma \vdash^c \gls{ReturnOp}(V) \colon X }
+  = 
+  \eta \comp \sem{ \Gamma \vdash^v V \colon X }
+  \colon \sem{ \Gamma } \to T\sem{X}
+\]
+
+\[
+  \sem{ \Gamma \vdash^c \gls{PushOp}(M,x.N) : Y }
+  =
+  \sem{ \Gamma,x:X  \vdash^c N\colon Y }^\dagger
+  \comp
+  \str
+  \comp
+  \big\langle 
+    \id_{\sem{\Gamma}} \,,\, \sem{ \Gamma \vdash^c M\colon X} 
+  \big\rangle
+  \colon \sem{\Gamma} \to T\sem{Y}
+\]
+
+\[
+  \sem{ \glsi{Ctx} \mathbin{\glsi{CompJudge}} 
+        \gls{AppOp}(\glsi{Pure}, \glsii{Pure}) : \glsii{Type} }
+  =
+  \ev
+  \comp
+  \big\langle\,
+    \sem{ \glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} \colon \glsi{Type}
+          \mathbin{\glsi{ArrowType}} \glsii{Type} }
+        \,,\,
+    \sem{ \glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsii{Pure} \colon \glsi{Type} }
+  \big\rangle
+  \colon \sem{\Gamma} \to T\sem{Y}
+\]
+
+\[
+    \sem{ \glsi{Ctx} \mathbin{\glsi{CompJudge}} 
+          \gls{PmOp}(\glsi{Pure}, \glsii{Var}.\glsi{Var}.\glsi{Comp}) 
+          \colon \glsiii{Type} }
+    =
+    \sem{ \glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsi{Var} 
+           \colon \glsi{Type} \mathbin{\glsi{CtxCons}} \glsii{Var} 
+           \colon \glsii{Type} \mathbin{\glsi{CompJudge}} \glsi{Comp} 
+           \colon \glsiii{Type}}
+    \comp
+    \big\langle\,
+    \id_{\sem\Gamma}
+    \,,\,
+    \sem{ \glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} 
+          \colon \glsi{Type} \mathop{\glsi{ProdType}} \glsii{Type} } 
+    \,\big\rangle
+    \colon \sem{\Gamma} \to T\sem{Z}
+\]
+
+
 }
 
 The theory of algebraic effects~\cite{PlotkinPower} further advocates the
@@ -352,7 +459,7 @@ Corollary~\ref{Corollary:StrongEquationalSystemMonad} and
 Proposition~\ref{Proposition:IncAlgEqSysIsStrong}.
 \end{proof}
 
-{\color{red}
+\mfnote{
   \ldots give the semantic interpretation of the inception calculus in a
   presentable cartesian closed category \ldots
 }
