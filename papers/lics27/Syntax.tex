@@ -21,8 +21,26 @@ When setting up the syntax and typing rules of the inception calculus, we do so 
 We therefore set up the typing rules in a fine-grained manner distinguishing between pure and effectful terms (synonymously referred to as \emph{values} and \emph{computations}, respectively) at the type level \cite{levyCallByPushValue2001}.
 This setup corresponds to the different treatment of values and computations in the categorical semantics and enforces the intended CBV evaluation order. 
 
-\Cref{fig:terms} shows the grammar and the typing rules for pure and effectful terms of the inception calculus.
-We follow the convention of using the letters \glsi{Pure} and \glsii{Pure} for values and \glsi{Comp} and \glsii{Comp} for computations.
+\mfnote{
+  NB: We may want to have this subsubsection together with its semantics
+  (currently given at the beginning of the following section) as a background
+  section after the introduction, or even as an appendix if we are in need of
+  space.
+}
+
+When setting up the syntax and typing rules of the inception calculus, we do
+so keeping the intended categorical semantics and a CBV evaluation order in
+mind.  We therefore set up the typing rules in a fine-grained manner
+distinguishing between pure and effectful terms (synonymously referred to as
+\emph{values} and \emph{computations}, respectively) at the type level
+\cite{levyCallByPushValue2001}.
+This setup corresponds to the different treatment of values and computations
+in the categorical semantics and enforces the intended CBV evaluation order. 
+
+\Cref{fig:terms} shows the grammar and the typing rules for pure and effectful
+terms of the inception calculus.  We follow the convention of using the
+letters \glsi{Pure} and \glsii{Pure} for values and \glsi{Comp} and
+\glsii{Comp} for computations.
 Type variables will be denoted by \glsi{Type}, \glsii{Type} and \glsiii{Type}.
 For the presentation of the inception calculus in this paper we chose base types \gls{UnitType}, \gls{LabelType}, \gls{ParamType} (denoting the unit type, the type of labels and the type of parameters passed by \gls{RecOp} to the alternative branch of \gls{IncOp}, respectively).
 Furthermore, we have products (\gls{ProdType}) and function types (\gls{ArrowType}).
@@ -71,7 +89,7 @@ Finally, $\tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}}$ is the patte
       {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \tmPair{\glsi{Pure}}{\glsii{Pure}} : \glsi{Type} \mathbin{\glsi{ProdType}} \glsii{Type}}
 
   \end{mathpar}
-  \caption{Typing rules for pure terms / values}
+  \caption{Typing rules for pure terms (values)}
   \label{fig:terms-b}
 \end{subfigure}
 
@@ -93,7 +111,7 @@ Finally, $\tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}}$ is the patte
       {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} : \glsi{Type} \mathop{\glsi{ProdType}} \glsii{Type} \\ \glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsi{Var} : \glsi{Type} \mathbin{\glsi{CtxCons}} \glsii{Var} : \glsii{Type} \mathbin{\glsi{CompJudge}} \glsi{Comp} : \glsiii{Type}}
       {\glsi{Ctx} \mathbin{\glsi{CompJudge}} \tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}} : \glsiii{Type}}
   \end{mathpar}
-  \caption{Typing rules for effectful terms / computations}
+  \caption{Typing rules for effectful terms (computations)}
   \label{fig:terms-c}
 \end{subfigure}
 
@@ -124,7 +142,8 @@ each $\gls{op} \in \gls{Ops}$).
     \\
     \text{Effectful terms:} && \glsi{Comp}, \glsii{Comp} &:=\; 
     \ldots \mid
-         \gls{RecOp}_X (\glsi{Pure}, \glsii{Pure}) \mid \gls{IncOp} (\glsi{Var}.\glsi{Comp}, \glsii{Var}.\glsii{Comp}) 
+         \gls{RecOp}_X (\glsi{Pure}, \glsii{Pure}) \mid
+         \gls{IncOp}_{\glsi{Type}} (\glsi{Var}.\glsi{Comp}, \glsii{Var}.\glsii{Comp}) 
   \end{align*}
   \caption{Grammar for types and terms}
   \label{fig:terms-a}
@@ -142,7 +161,7 @@ each $\gls{op} \in \gls{Ops}$).
       {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \tmOp{\gls{op}}{{\glsi{Pure}}_1 ,\, \dots ,\, {\glsi{Pure}}_{\opArity{\gls{op}}}} : \gls{ParamType}}
 
   \end{mathpar}
-  \caption{Typing rules for pure terms}
+  \caption{Typing rules for pure terms (values)}
   \label{fig:terms-b}
 \end{subfigure}
 
@@ -158,7 +177,7 @@ each $\gls{op} \in \gls{Ops}$).
       {\glsi{Ctx} \mathbin{\glsi{CompJudge}} \tmInc[\glsi{Type}]{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\glsii{Comp}} : \glsiii{Type}}
 
   \end{mathpar}
-  \caption{Typing rules for effectful terms}
+  \caption{Typing rules for effectful terms (computations)}
   \label{fig:terms-c}
 \end{subfigure}
 
