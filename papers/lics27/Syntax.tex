@@ -79,7 +79,7 @@ Finally, $\tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}}$ is the patte
       {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \tmPair{\glsi{Pure}}{\glsii{Pure}} : \glsi{Type} \mathbin{\glsi{ProdType}} \glsii{Type}}
 
   \end{mathpar}
-  \caption{Typing rules for pure terms / values}
+  \caption{Typing rules for pure terms (values)}
   \label{fig:terms-b}
 \end{subfigure}
 
@@ -101,7 +101,7 @@ Finally, $\tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}}$ is the patte
       {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} : \glsi{Type} \mathop{\glsi{ProdType}} \glsii{Type} \\ \glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsi{Var} : \glsi{Type} \mathbin{\glsi{CtxCons}} \glsii{Var} : \glsii{Type} \mathbin{\glsi{CompJudge}} \glsi{Comp} : \glsiii{Type}}
       {\glsi{Ctx} \mathbin{\glsi{CompJudge}} \tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}} : \glsiii{Type}}
   \end{mathpar}
-  \caption{Typing rules for effectful terms / computations}
+  \caption{Typing rules for effectful terms (computations)}
   \label{fig:terms-c}
 \end{subfigure}
 
@@ -132,7 +132,8 @@ each $\gls{op} \in \gls{Ops}$).
     \\
     \text{Effectful terms:} && \glsi{Comp}, \glsii{Comp} &:=\; 
     \ldots \mid
-         \gls{RecOp}_X (\glsi{Pure}, \glsii{Pure}) \mid \gls{IncOp} (\glsi{Var}.\glsi{Comp}, \glsii{Var}.\glsii{Comp}) 
+         \gls{RecOp}_X (\glsi{Pure}, \glsii{Pure}) \mid
+         \gls{IncOp}_{\glsi{Type}} (\glsi{Var}.\glsi{Comp}, \glsii{Var}.\glsii{Comp}) 
   \end{align*}
   \caption{Grammar for types and terms}
   \label{fig:terms-a}
@@ -150,7 +151,7 @@ each $\gls{op} \in \gls{Ops}$).
       {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \gls{OpOp} (\gls{op}, ({\glsi{Pure}}_1 ,\, \dots ,\, {\glsi{Pure}}_{\ARITY{\gls{op}}})) : \gls{ParamType}}
 
   \end{mathpar}
-  \caption{Typing rules for pure terms}
+  \caption{Typing rules for pure terms (values)}
   \label{fig:terms-b}
 \end{subfigure}
 
@@ -162,11 +163,13 @@ each $\gls{op} \in \gls{Ops}$).
       {\glsi{Ctx} \mathbin{\glsi{CompJudge}} {\gls{RecOp}}_{\glsi{Type}} (\glsi{Pure}, \glsii{Pure}) : \glsi{Type}}
 
     \inferrule
-      {\glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsi{Var} : \gls{LabelType} \mathbin{\glsi{CompJudge}} \glsi{Comp} : \glsiii{Type} \\ \glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsii{Var} : \glsii{Type} \mathbin{\glsi{CompJudge}} \glsii{Comp} : \glsiii{Type}}
-      {\glsi{Ctx} \mathbin{\glsi{CompJudge}} {\gls{IncOp}}_{\glsi{Type}} (\glsi{Var}.\glsi{Comp} , \glsii{Var}.\glsii{Comp}) : \glsiii{Type}}
+      {\glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsi{Var} : \gls{LabelType}
+        \mathbin{\glsi{CompJudge}} \glsi{Comp} : \glsi{Type} \\ \glsi{Ctx}
+        \mathbin{\glsi{CtxCons}} \glsii{Var} : \gls{ParamType} \mathbin{\glsi{CompJudge}} \glsii{Comp} : \glsi{Type}}
+      {\glsi{Ctx} \mathbin{\glsi{CompJudge}} {\gls{IncOp}}_{\glsi{Type}} (\glsi{Var}.\glsi{Comp} , \glsii{Var}.\glsii{Comp}) : \glsi{Type}}
 
   \end{mathpar}
-  \caption{Typing rules for effectful terms}
+  \caption{Typing rules for effectful terms (computations)}
   \label{fig:terms-c}
 \end{subfigure}
 
