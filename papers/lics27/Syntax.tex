@@ -17,6 +17,17 @@
   space.
 }
 
+When setting up the syntax and typing rules of the inception calculus, we do so keeping the intended categorical semantics and a CBV evaluation order in mind.
+We therefore set up the typing rules in a fine-grained manner distinguishing between pure and effectful terms (synonymously referred to as \emph{values} and \emph{computations}, respectively) at the type level \cite{levyCallByPushValue2001}.
+This setup corresponds to the different treatment of values and computations in the categorical semantics and enforces the intended CBV evaluation order. 
+
+\mfnote{
+  NB: We may want to have this subsubsection together with its semantics
+  (currently given at the beginning of the following section) as a background
+  section after the introduction, or even as an appendix if we are in need of
+  space.
+}
+
 When setting up the syntax and typing rules of the inception calculus, we do
 so keeping the intended categorical semantics and a CBV evaluation order in
 mind.  We therefore set up the typing rules in a fine-grained manner
@@ -49,12 +60,11 @@ Finally, $\tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}}$ is the patte
 \begin{subfigure}{0.97\linewidth}
   \begin{align*}
     \text{Contexts:} && \glsi{Ctx}, \glsii{Ctx}, \glsiii{Ctx} &:=\; \gls{EmptyCtx} \mid \glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsi{Var} : \glsi{Type}\\
-    \text{Types:} && \glsi{Type}, \glsii{Type}, \glsiii{Type} &:=\; \gls{UnitType} \mid \gls{ArrowType} \mid \gls{ProdType} 
+    \text{Types:} && \glsi{Type}, \glsii{Type}, \glsiii{Type} &:=\; \gls{UnitType} \mid \gls{ArrowType} \mid \gls{ProdType} \mid \gls{LabelType} \mid \gls{ParamType}\\
+    \text{Pure terms:} && \glsi{Pure}, \glsii{Pure} &:=\; \glsi{Var} \mid \tmUnit \mid \tmLam{\glsi{Var}}{\glsi{Comp}} \mid \tmPair{\glsi{Pure}}{\glsii{Pure}} \mid \tmDat{\gls{data}} \mid \tmOp{\gls{op}}{{\glsi{Pure}}_1 ,\, \dots ,\, {\glsi{Pure}}_n}
     \\
-    \text{Pure terms:} && \glsi{Pure}, \glsii{Pure} &:=\; \glsi{Var} \mid \gls{UnitTerm} \mid \gls{LamOp} \glsi{Var}.\glsi{Comp} \mid \gls{PairOp} (\glsi{Pure} , \glsii{Pure}) 
-    \\
-    \text{Effectful terms:} && \glsi{Comp}, \glsii{Comp} &:=\; \gls{ReturnOp} (\glsi{Pure}) \mid \gls{PushOp} ({\glsi{Comp}} , \glsi{Var}.{\glsii{Comp}}) \mid \gls{AppOp} (\glsi{Pure} , \glsii{Pure}) \mid 
-         \gls{PmOp} ( \glsi{Pure} , \glsii{Var}.\glsi{Var}.\glsi{Comp} )
+    \text{Effectful terms:} && \glsi{Comp}, \glsii{Comp} &:=\; \tmReturn{\glsi{Pure}} \mid \tmTo{\glsi{Comp}}{\glsi{Var}}{\glsii{Comp}} \mid \tmApp{\glsi{Pure}}{\glsii{Pure}} \mid \\
+         &&& \quad\quad \tmRec{\glsi{Pure}}{\glsii{Pure}} \mid \tmInc{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\glsii{Comp}} \mid \tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}}
   \end{align*}
   \caption{Grammar for contexts, types and terms}
   \label{fig:terms-a}
@@ -109,17 +119,12 @@ Finally, $\tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}}$ is the patte
 \label{fig:terms}
 \end{figure}
 
+\clearpage
 \subsubsection{Inception calculus}
 
 \mfnote{
   \ldots introduce as an extension of the effectful calculus \ldots
 }
-
-The calculus is parametrised by a signature (\ie~a set of operators \gls{Ops}
-and an arity function $\glsii{arity} \colon \gls{Ops} \to \mathbb{N}$)
-together with an algebra for it (\ie~a set \gls{Data} and an interpretation
-$\OPSEM{\gls{op}} \colon {\gls{Data}}^{\ARITY{\gls{op}}} \to \gls{Data}$ for
-each $\gls{op} \in \gls{Ops}$).
 
 \begin{figure}[!ht]
 
@@ -144,11 +149,11 @@ each $\gls{op} \in \gls{Ops}$).
 
     \inferrule
       {\gls{data} \in \gls{Data}}
-      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \gls{DatOp} (\gls{data}) : \gls{ParamType}}
+      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \tmDat{\gls{data}} : \gls{ParamType}}
 
     \inferrule
-      {\gls{op} : \gls{Ops} \\ (\glsi{Ctx} \mathbin{\glsi{PureJudge}} {\glsi{Pure}}_1 : \gls{ParamType} ,\, \dots ,\,  \glsi{Ctx} \mathbin{\glsi{PureJudge}} {\glsi{Pure}}_{\ARITY{\gls{op}}} : \gls{ParamType})}
-      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \gls{OpOp} (\gls{op}, ({\glsi{Pure}}_1 ,\, \dots ,\, {\glsi{Pure}}_{\ARITY{\gls{op}}})) : \gls{ParamType}}
+      {\gls{op} \in \gls{Ops} \\ (\glsi{Ctx} \mathbin{\glsi{PureJudge}} {\glsi{Pure}}_1 : \gls{ParamType} ,\, \dots ,\,  \glsi{Ctx} \mathbin{\glsi{PureJudge}} {\glsi{Pure}}_{\opArity{\gls{op}}} : \gls{ParamType})}
+      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \tmOp{\gls{op}}{{\glsi{Pure}}_1 ,\, \dots ,\, {\glsi{Pure}}_{\opArity{\gls{op}}}} : \gls{ParamType}}
 
   \end{mathpar}
   \caption{Typing rules for pure terms (values)}
@@ -160,13 +165,11 @@ each $\gls{op} \in \gls{Ops}$).
 
     \inferrule
       {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} : \gls{LabelType} \\ \glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsii{Pure} : \gls{ParamType}}
-      {\glsi{Ctx} \mathbin{\glsi{CompJudge}} {\gls{RecOp}}_{\glsi{Type}} (\glsi{Pure}, \glsii{Pure}) : \glsi{Type}}
+      {\glsi{Ctx} \mathbin{\glsi{CompJudge}} \tmRec[\glsi{Type}]{\glsi{Pure}}{\glsii{Pure}} : \glsi{Type}}
 
     \inferrule
-      {\glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsi{Var} : \gls{LabelType}
-        \mathbin{\glsi{CompJudge}} \glsi{Comp} : \glsi{Type} \\ \glsi{Ctx}
-        \mathbin{\glsi{CtxCons}} \glsii{Var} : \gls{ParamType} \mathbin{\glsi{CompJudge}} \glsii{Comp} : \glsi{Type}}
-      {\glsi{Ctx} \mathbin{\glsi{CompJudge}} {\gls{IncOp}}_{\glsi{Type}} (\glsi{Var}.\glsi{Comp} , \glsii{Var}.\glsii{Comp}) : \glsi{Type}}
+      {\glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsi{Var} : \gls{LabelType} \mathbin{\glsi{CompJudge}} \glsi{Comp} : \glsiii{Type} \\ \glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsii{Var} : \glsii{Type} \mathbin{\glsi{CompJudge}} \glsii{Comp} : \glsiii{Type}}
+      {\glsi{Ctx} \mathbin{\glsi{CompJudge}} \tmInc[\glsi{Type}]{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\glsii{Comp}} : \glsiii{Type}}
 
   \end{mathpar}
   \caption{Typing rules for effectful terms (computations)}
@@ -204,4 +207,3 @@ We now introduce our running example that we will keep coming back to in the fol
   The first of these computations, $\tmRec{\glsiii{Var}}{2}$, aborts computation on the default branch by jumping back to the branching point labelled by $\glsiii{Var}$ and passes the value $2$ in the variable ${\glsi{Var}}_2$ to the alternative branch.
   On the alternative branch $\tmApp{{\glsii{Var}}_1}{{\glsi{Var}}_2}$ applies the function $\tmLam{{\glsi{Var}}_1}{\tmReturn{({\glsi{Var}}_1 \mathop{\glsi{dataPlus}} 1)}}$ to the passed data $2$ and eventually returns $3$.
 \end{example}
-
