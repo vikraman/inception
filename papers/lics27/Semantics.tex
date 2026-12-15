@@ -188,24 +188,32 @@ are presentable.
 
 \paragraph{Strong functors}
 
-{\color{red}
-  \ldots strengths \ldots
-}
+\begin{definition}
+A cartesian strength for an endofunctor $F$ on a cartesian category $\lscat S$
+is a natural transformation $F(-)\times(=)\to F(-\times=)$ lifting $F$ to an
+endomorphism on the cartesian monoidal action 
+$(-)\times(=)\colon\lscat S\times\lscat S\to \lscat S$.
+\end{definition}
+
+\begin{proposition}
+For an endofunctor $F$ on a cartesian closed category $\lscat S$, a cartesian
+strength is equivalently given by a natural transformation 
+$F\big((=)^{(-)}\big)\to \big(F(=)\big)^{(-)}$ lifting $F$ to an endomorphism
+on the exponential monoidal action 
+$(=)^{(-)}\colon \lscat S^\op\times\lscat S \to\lscat S$.
+\end{proposition}
+\begin{proof}[Proof (indication).]
+The natural transformations are mates of each other.  In elementary terms,
+$F(A^X)\to (FA)^X$ is the exponential transpose of the composite
+$F(A^X)\times X \to F(A^X\times X)\xrightarrow{F\ev} FA$.
+\end{proof}
 
 \begin{definition}
-Let $F$ be an endofunctor on a cartesian closed category $\lscat S$ with
-cartesian strength $\str$.  
+Let $F$ be an endofunctor on a cartesian closed category $\lscat S$ with a
+cartesian strength.
 %
-The $Y$-power $F$-algebra structure on an
-$F$-algebra $(A,\alpha)$ is the map $\powalg\alpha Y \colon F(A^Y)\to A^Y$
-obtained as the exponential transpose of the composite
-$F(A^Y)\times Y 
-    \xrightarrow{\str_{A^Y,Y}} 
-  F(A^Y\times Y) 
-    \xrightarrow{F(\ev)} 
-  FA
-    \xrightarrow{\alpha} 
-  A$.
+The $X$-power $F$-algebra structure on an $F$-algebra $(A,\alpha)$ is the
+composite map $\powalg\alpha X = F(A^X)\to (FA)^X \xrightarrow{\alpha^X} A^X$.
 \end{definition}
 
 \begin{proposition}
@@ -214,15 +222,15 @@ The exponential functor
 $(=)^{(-)}\colon \lscat S^\op \times \lscat S \to \lscat S$ lifts to an
 exponential monoidal action 
 $\lscat S^\op \times \alg F S \to \alg F S 
- \colon Y,(A,\alpha) \mapsto (A^Y,\powalg \alpha Y)$.
+ \colon X,(A,\alpha) \mapsto (A^X,\powalg \alpha X)$.
 \end{proposition}
 \begin{proof}[Proof (indication).]
 The monoidal structure 
 $(A,\alpha)\iso(A^1,\powalg\alpha 1)$
 and
-$\big((A^Y)^Z,\powalg{(\powalg\alpha{Y})}{Z}\big) 
+$\big((A^X)^Y,\powalg{(\powalg\alpha{X})}{Y}\big) 
  \iso
- \big( A^{Y\times Z},\powalg\alpha{Y\times Z}\big)$ 
+ \big( A^{X\times Y},\powalg\alpha{X\times Y}\big)$ 
 is the canonical one.
 \end{proof}
 
@@ -230,34 +238,28 @@ is the canonical one.
 Let $F$ and $G$ be strong endofunctors on a cartesian closed category 
 $\lscat S$.  A functor 
 $\alg F S\to\alg G S \colon (A,\alpha) \mapsto (A,\widetilde\alpha)$ over
-$\lscat S$ is said to be strong whenever it commutes with the respective
-exponential monoidal actions; that is, 
+$\lscat S$ is powerful whenever it commutes with the respective exponential
+monoidal actions; that is, 
 $\widetilde{\powalg\alpha Y} = \powalg{\widetilde\alpha}Y 
  \colon G(A^Y)\to A^Y$ 
-for all $A$, $Y$, and $\alpha\colon FA\to A$ in $\lscat S$.
+for all $\alpha\colon FA\to A$ and $Y$ in $\lscat S$.
 \end{definition}
 
-\begin{remark}
+\begin{remark}\label{CheckRemark}
 For strong endofunctors $F, G$ on a cartesian closed category $\lscat S$,
-checking that a functor $\alg{F}{S}\to\alg{G}{S} \colon (A,\alpha) \mapsto
-(A,\widetilde\alpha)$ over $\lscat S$ is strong amounts to checking that, for
-all $\alpha\colon FA \to A$ and $Y$ in $\lscat S$, the following diagram
-commutes:
-\[\xymatrix{
-G(A^Y)\times Y \ar[rr]^-{\widetilde{\alpha^{(Y)}}\times\id_Y} 
-\ar[d]_-{\str_{A^Y,Y}}
-&& A^Y\times Y 
-\ar[d]^-\ev
-\\
-G(A^Y\times Y) \ar[r]_-{G\ev}
-& GA \ar[r]_-{\widetilde\alpha} & A
-}\]
+checking that a functor 
+$\alg{F}{S}\to\alg{G}{S} \colon (A,\alpha) \mapsto (A,\widetilde\alpha)$ over
+$\lscat S$ is powerful amounts to checking that
+$\widetilde{\alpha^{(Y)}}
+ =
+ G(A^Y) \to (GA)^Y \xrightarrow{\widetilde\alpha} A^Y$
+for all $\alpha\colon FA \to A$ and $Y$ in $\lscat S$. 
 \end{remark}
 
 \begin{definition}[Strong equational system]
-An strong equational system $E=(F,G;L,R)$ on a cartesian closed category 
+A strong equational system $E=(F,G;L,R)$ on a cartesian closed category 
 $\lscat S$ consists of two strong endofunctors $F, G$ on $\lscat S$ and a
-parallel pair of strong functors $L, R \colon \alg{F}{S}\to\alg{G}{S}$ over 
+parallel pair of powerful functors $L, R \colon \alg{F}{S}\to\alg{G}{S}$ over
 $\lscat S$.
 \end{definition}
 
@@ -288,13 +290,13 @@ $\lscat S$.  If the forgetful functor $U_E\colon \alg E S \to \lscat S$ has a
 left adjoint, then the induced monad on $\lscat S$ is strong.
 \end{corollary}
 \begin{proof}[Proof (indication).]
-Let $(T,\tau)\colon \lscat S\to \alg E S: X \mapsto (TX,\tau_X)$ be left
-adjoint to $U_E$; so that, $(TX,\tau_X)$ is the free $E$-algebra on $X$.
-Then, the component $T(X)\times Y\to T(X\times Y)$ of the cartesian strength
-for the induced monad $T$ is the transpose of the unique homomorphic extension
-of the map $X\to\big(T(X\times Y)\big)^Y$ with respect to the $Y$-power
-$E$-algebra structure on the free $E$-algebra 
-$(T(X\times Y),\tau_{X\times Y})$ on $X\times Y$.
+Let $\lscat S\to \alg E S: X \mapsto (TX,\tau_X)$ be left adjoint to $U_E$; so
+that, $(TX,\tau_X)$ is the free $E$-algebra on $X$.  Then, the component
+$T(X)\times Y\to T(X\times Y)$ of the cartesian strength for the induced monad
+$T$ is the transpose of the unique homomorphic extension of the map
+$X\to\big(T(X\times Y)\big)^Y$ with respect to the $Y$-power $E$-algebra
+structure on the free $E$-algebra $(T(X\times Y),\tau_{X\times Y})$ on
+$X\times Y$.
 \end{proof}
 
 \subsubsection{Inception algebras}
@@ -304,9 +306,9 @@ $(T(X\times Y),\tau_{X\times Y})$ on $X\times Y$.
 In a cartesian closed category, we write $\pi_1\colon A_1\times A_2\to A_1$
 and $\pi_2\colon A_1\times A_2 \to A_2$ for the product projections, and
 $\ev\colon A^B\times B\to A$ for the evaluation map.  Further, for a map 
-$f \colon A_1\times A_2\to B$, we let $\lambda_1(f) \colon A_2\to B^{A_1}$ and
-$\lambda_2(f) \colon A_1\to B^{A_2}$ be the exponential transposes
-respectively abstracting on the first and second arguments.
+$f \colon A'\times A\to B$, we let $\lambda'(f) \colon A\to B^{A'}$ and
+$\lambda(f) \colon A'\to B^{A}$ be the exponential transposes respectively
+abstracting on the first and second arguments.
 \end{notation}
 
 \begin{definition}[Inception algebra~\cite{FioreIHP}]
@@ -327,7 +329,7 @@ p\colon P , h\colon A^P
 \vdash
 \mathrm{inc}
  \big(\,
-   \lambda\,{\ell\colon\!L}.\ \mathrm{rec}(\ell,p) 
+   \lambda\,{i\colon\!L}.\ \mathrm{rec}(i,p) 
    \,,\, 
    h 
  \,\big)
@@ -336,7 +338,7 @@ p\colon P , h\colon A^P
  \colon A
 & \qquad 
 \begin{array}{c}\xymatrix{
-  P\times A^P \ar[d]_-{\lambda_1(\mathrm{rec})\times\mathrm{id}} 
+  P\times A^P \ar[d]_-{\lambda'(\mathrm{rec})\times\mathrm{id}} 
   \ar[dr]^-{\mathrm{ev}} \\
   A^L \times A^P \ar[r]_-{\mathrm{inc}} & A
 }\end{array}
@@ -347,13 +349,13 @@ p\colon P , h\colon A^P
 $\begin{array}{ll}
 \mathrm{(extensionality)}
 \\ \qquad
-f\colon A^L, \ell\colon L \vdash 
-\mathrm{inc}\big(\, f \,,\, \lambda\,{p\colon\!P}.\ \mathrm{rec}(\ell,p) \,\big)
+f\colon A^L, i\colon L \vdash 
+\mathrm{inc}\big(\, f \,,\, \lambda\,{p\colon\!P}.\ \mathrm{rec}(i,p) \,\big)
 = 
-f(\ell) \colon A
+f(i) \colon A
 & \qquad
 \begin{array}{c}\xymatrix{
-  A^L\times L \ar[d]_-{\mathrm{id}\times\lambda_2(\mathrm{rec})} 
+  A^L\times L \ar[d]_-{\mathrm{id}\times\lambda(\mathrm{rec})} 
   \ar[dr]^-{\mathrm{ev}} \\
   A^L \times A^P \ar[r]_-{\mathrm{inc}} & A
 }\end{array}
@@ -366,10 +368,10 @@ $\begin{array}{ll}
 \\
 \qquad
 a\colon A, h\colon A^P 
-\vdash \mathrm{inc}(\, \lambda\,{\ell\colon\!L}.\ a \,,\, h \,) =  a \colon A
+\vdash \mathrm{inc}(\, \lambda\,{i\colon\!L}.\ a \,,\, h \,) =  a \colon A
 & \qquad\qquad\qquad
 \begin{array}{c}\xymatrix{
-  A\times A^P \ar[d]_-{\lambda_2(\pi_1)\times\mathrm{id}} \ar[dr]^-{\pi_1} \\
+  A\times A^P \ar[d]_-{\lambda(\pi_1)\times\mathrm{id}} \ar[dr]^-{\pi_1} \\
   A^L \times A^P \ar[r]_-{\mathrm{inc}} & A
 }\end{array}
 \end{array}$
@@ -385,22 +387,22 @@ f\colon (A^L\times A^P)^{\color{blue}L} , h\colon A^{\color{blue}P}
 \qquad\qquad \vdash \
 {\color{blue}\mathrm{inc}}
   \big( \,
-    \lambda\,{\ell\colon\!{\color{blue}L}}.\,\mathrm{inc} (f\,\ell) 
+    \lambda\,{i\colon\!{\color{blue}L}}.\,\mathrm{inc} (f\,i) 
     \, , \,
     h
   \, \big)
 \\[1mm]
 \qquad\qquad\qquad = \,
   \mathrm{inc}\big(\,
-    \lambda\,{k\colon\!L}.\,
+    \lambda\,{j\colon\!L}.\,
       {\color{blue}\mathrm{inc}}\big(\,
-        \lambda\,{\ell\colon\!{\color{blue}L}}.\,\pi_1(f\ell)k
+        \lambda\,{i\colon\!{\color{blue}L}}.\,\pi_1(f\,i)\,j
         \,,\,
         h
       \,\big)
     \,,\,
       \lambda\,{p\colon\!P}.\,
-        {\color{blue}\mathrm{inc}}\big(\, \pi_2(f\ell)p ,\, h \,\big)
+        {\color{blue}\mathrm{inc}}\big(\, \pi_2(f\,i)\,p ,\, h \,\big)
     \,\big)
   \colon A
 \end{array}$
@@ -461,8 +463,32 @@ equational system of $(L,P)$-inception algebras is strong.
 \end{proposition}
 \begin{proof}[Proof (indication).]
 As polynomial functors, the endofunctors $F$ and $G$ are canonically strong
-and one checks \mfnote{\ldots add details \ldots} that so are the functors $L$
-and $R$.  
+\hide{%%% BEGIN HIDE !!!
+\begin{align*}
+  F(X^Y) 
+  &= L \times\! P + (X^Y)^L \times (X^Y)^P
+  \\
+  &\to (L \times P)^Y + (X^L \times X^P)^Y
+  \\
+  &\to
+  (L \times P + X^L \times X^P)^Y
+  = (FX)^Y
+\end{align*}
+}%%% END HIDE !!!
+and one checks that the functors $L$ and $R$ are powerful noting that
+\begin{align*}
+\mathrm{rec}_{(A^X)} 
+&= \lambda(\mathrm{rec}_A\comp\pi_1) \colon L\times P \to A^X
+\\ 
+\mathrm{inc}_{(A^X)} 
+&= 
+ (A^X)^L \times (A^X)^P 
+   \xrightarrow\iso 
+ (A^L\times A^P)^X
+   \xrightarrow{(\mathrm{inc_A})^X} 
+ A^X
+\end{align*}
+and using Remark~\ref{CheckRemark}.
 \end{proof}
 
 \begin{corollary}
