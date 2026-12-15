@@ -11,10 +11,13 @@
 \label{Subsubsection:EffectfulCalculus}
 
 \mfnote{
-  NB: We may want to have this subsubsection together with its semantics
-  (currently given at the beginning of the following section) as a background
-  section after the introduction, or even as an appendix if we are in need of
-  space.
+  I'm now convinced that we should have this subsubsection together with its
+  semantics (currently given at the beginning of the following section) as a
+  subsection, say \emph{Effectful calculus}, of a \emph{Background} section
+  after the introduction.  It could also become an appendix if we are in need
+  of space.  I would also like to include a subsubsubsection 
+  \emph{Equational systems} in the \emph{Background} section to shorten the
+  \emph{Strong equational systems} subsubsection.
 }
 
 When setting up the syntax and typing rules of the inception calculus, we do
@@ -28,7 +31,8 @@ in the categorical semantics and enforces the intended CBV evaluation order.
 
 \mfnote{
   Need to separate the effectful calculus stuff from the inception calculus
-  stuff below and move the latter to the next subsubsection.
+  stuff below and move the latter to the next subsubsection.  Please let me
+  know once you've done this.
 }
 
 \Cref{fig:terms} shows the grammar and the typing rules for pure and effectful
@@ -206,7 +210,7 @@ Finally, $\tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}}$ is the patte
 \label{fig:terms}
 \end{figure}
 
-\mfnote{\ldots give intuition, equational laws, examples \ldots}
+\mfnote{\ldots add equational theory with intuitive explanation \ldots}
 
 We now introduce our running example that we will keep coming back to in the following sections.
 
@@ -233,4 +237,6 @@ We now introduce our running example that we will keep coming back to in the fol
   The first branch is the default one and is a sequence of the computations $\tmRec{\glsiii{Var}}{2}$ and $\tmReturn{5}$.
   The first of these computations, $\tmRec{\glsiii{Var}}{2}$, aborts computation on the default branch by jumping back to the branching point labelled by $\glsiii{Var}$ and passes the value $2$ in the variable ${\glsi{Var}}_2$ to the alternative branch.
   On the alternative branch $\tmApp{{\glsii{Var}}_1}{{\glsi{Var}}_2}$ applies the function $\tmLam{{\glsi{Var}}_1}{\tmReturn{({\glsi{Var}}_1 \mathop{\glsi{dataPlus}} 1)}}$ to the passed data $2$ and eventually returns $3$.
+
+\mfnote{\ldots also do this with the equational theory \ldots}
 \end{example}

@@ -237,6 +237,23 @@ $\widetilde{\powalg\alpha Y} = \powalg{\widetilde\alpha}Y
 for all $A$, $Y$, and $\alpha\colon FA\to A$ in $\lscat S$.
 \end{definition}
 
+\begin{remark}
+For strong endofunctors $F, G$ on a cartesian closed category $\lscat S$,
+checking that a functor $\alg{F}{S}\to\alg{G}{S} \colon (A,\alpha) \mapsto
+(A,\widetilde\alpha)$ over $\lscat S$ is strong amounts to checking that, for
+all $\alpha\colon FA \to A$ and $Y$ in $\lscat S$, the following diagram
+commutes:
+\[\xymatrix{
+G(A^Y)\times Y \ar[rr]^-{\widetilde{\alpha^{(Y)}}\times\id_Y} 
+\ar[d]_-{\str_{A^Y,Y}}
+&& A^Y\times Y 
+\ar[d]^-\ev
+\\
+G(A^Y\times Y) \ar[r]_-{G\ev}
+& GA \ar[r]_-{\widetilde\alpha} & A
+}\]
+\end{remark}
+
 \begin{definition}[Strong equational system]
 An strong equational system $E=(F,G;L,R)$ on a cartesian closed category 
 $\lscat S$ consists of two strong endofunctors $F, G$ on $\lscat S$ and a
@@ -444,7 +461,8 @@ equational system of $(L,P)$-inception algebras is strong.
 \end{proposition}
 \begin{proof}[Proof (indication).]
 As polynomial functors, the endofunctors $F$ and $G$ are canonically strong
-and one checks that so are the functors $L$ and $R$.
+and one checks \mfnote{\ldots add details \ldots} that so are the functors $L$
+and $R$.  
 \end{proof}
 
 \begin{corollary}
