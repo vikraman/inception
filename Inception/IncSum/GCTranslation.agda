@@ -13,8 +13,8 @@ open import Relation.Binary.PropositionalEquality using (_≡_; refl; subst; sub
 open import Inception.IncSum.GCMachine 𝒜 ℛ as GCM renaming (_→ᶜ_ to _→ᴳ_)
 open import Inception.IncSum.Machine 𝒜 ℛ as M renaming (_→ᶜ_ to _→ᴹ_)
 
-open import Inception.IncSum.MachineProps 𝒜 ℛ as MProps
 open import Inception.IncSum.GCMachineProps 𝒜 ℛ as GCMProps
+open import Inception.IncSum.MachineProps 𝒜 ℛ as MProps
 
 open import Data.Vec
 
