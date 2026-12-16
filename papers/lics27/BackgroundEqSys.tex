@@ -1,0 +1,51 @@
+Equational systems provide a flexible formalism for the abstract specification
+of a algebraic-like structure that supports free constructions 
+%, and hence monads, 
+under standard assumptions~\cite{FioreHur,FiorePittsSteenkamp}.  
+%
+This sections recalls the needed basic monadic theory of equational systems.
+
+\begin{definition}[Functor algebras]
+An $F$-algebra for an endofunctor $F$ on a category $\lscat S$ is a pair
+$(A,\alpha)$ with $A$ an object of $\lscat S$ and $\alpha$ a morphism $FA\to
+A$ in $\lscat S$.  An $F$-algebra homomorphism 
+$h\colon (A,\alpha) \to (B,\beta)$ is a morphism 
+$h\colon A\to B$ of $\lscat S$ such that $h \comp \alpha = \beta \comp Fh$.  
+%
+We write $\alg{F}{S}$ for the category of $F$-algebras and their
+homomorphisms, and $U_F \colon \alg{F}{S} \to \lscat S$ for the forgetful
+functor.
+%
+For endofunctors $F$ and $G$ on $\lscat S$, a functor 
+$H \colon \alg F S \to \alg G S$ is said to be over $\lscat S$ whenever 
+$U_F = U_G\circ H$.
+\end{definition}
+
+In outline, an equational system is a parallel pair of functors between
+categories of functor algebras over a base category.
+
+\begin{definition}[Equational system~\cite{FioreHur}]
+An equational system $E=(F,G;L,R)$ on a category $\lscat S$ consists of two
+endofunctors $F, G$ on $\lscat S$ and a parallel pair of functors 
+$L, R \colon \alg{F}{S}\to\alg{G}{S}$ over $\lscat S$.
+%
+The category of $E$-algebras $\alg{E}{S}$ is the equalizer of the parallel
+pair $L,R$; that is, the full subcategory of $\alg{F}{S}$ consisting of the
+$F$-algebras $(A,\alpha)$ such that $L(A,\alpha) = R(A,\alpha)$.
+\end{definition}
+
+\mfnote{
+  \ldots presentable categories and accessible functors \ldots
+}
+
+\begin{theorem}[{\protect\cite[Sections~5 and~6]{FioreHur}}]
+\label{Theorem:EquationalSystemMonadicity}
+Let $E = (F,G;L,R)$ be an equational system on a presentable category 
+$\lscat S$ with $F$ and $G$ accessible.  Then, the embedding 
+$\alg{E}{S} \embto \alg{F}{S}$ has a left adjoint, the forgetful functors 
+$\alg{F}{S} \to \lscat S$ and $\alg{E}{S} \to \lscat S$ are monadic, their
+induced monads are accessible and, consequently, $\alg{F}{S}$ and $\alg{E}{S}$
+are presentable.
+\end{theorem}
+
+
