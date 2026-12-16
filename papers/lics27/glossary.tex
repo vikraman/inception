@@ -94,6 +94,10 @@
 
 \glsxtrnewsymbol[type=theme-typing, description={Typing judgement for computations},user1={\ensuremath{\vdash^c}}]{CompJudge}{\ensuremath{\Gamma \vdash^c M : X}}
 
+\glsxtrnewsymbol[type=theme-typing, description={Type of a machine environment for context $\Gamma$}, user1={{\textsf{MEnv}}_{\mathscr{R}}}]{MEnvType}{\ensuremath{{\textsf{MEnv}}_{\mathscr{R}}\;\Gamma}}
+\glsxtrnewsymbol[type=theme-typing, description={Type of stack with a computation in $\Gamma$ on top}, user1={{\textsf{Stack}}_{\mathscr{R}}}]{StackType}{\ensuremath{{\textsf{Stack}}_{\mathscr{R}}\;\Gamma}}
+\glsxtrnewsymbol[type=theme-typing, description={Typing judgement for a machine value}, user1={\ensuremath{{\vdash^m}_{\mathscr{R}}}}]{MValJudge}{\ensuremath{{\vdash^m}_{\mathscr{R}} V : X}}
+
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Theme: Machine
@@ -113,9 +117,6 @@
 \newcommand\STATEV[2]{\ensuremath{\langle #1\,|\,#2 \rangle}}
 \newcommand\STACK[3]{\ensuremath{[ #1, #2 ] :: #3}}
 
-\glsxtrnewsymbol[type=theme-machine, description={TODO}, user1={{\textsf{MEnv}}_{\mathscr{R}}}]{MEnvType}{\ensuremath{{\textsf{MEnv}}_{\mathscr{R}}\;\Gamma}}
-\glsxtrnewsymbol[type=theme-machine, description={TODO}, user1={{\textsf{Stack}}_{\mathscr{R}}}]{StackType}{\ensuremath{{\textsf{Stack}}_{\mathscr{R}}\;\Gamma}}
-\glsxtrnewsymbol[type=theme-machine, description={TODO}, user1={\ensuremath{{\vdash^m}_{\mathscr{R}}}}]{MValJudge}{\ensuremath{{\vdash^m}_{\mathscr{R}} V : X}}
 \glsxtrnewsymbol[type=theme-machine, description={Machine value},user1={\ensuremath{\mathbf{V}}},user2={\ensuremath{\mathbf{W}}}]{MVal}{\ensuremath{\mathbf{V}, \mathbf{W}}}
 
 \glsxtrnewsymbol[type=theme-machine, description={TODO}]{eval-trans}{\ensuremath{\xrightarrow{\textsf{eval}}}}
