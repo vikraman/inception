@@ -1,5 +1,7 @@
 \documentclass[a4paper,UKenglish,cleveref]{lipics-v2021}
 
+\usepackage{morewrites}
+
 \bibliographystyle{plainurl}% the mandatory bibstyle
 
 \title{Inceptions: Jumps with data-passing} %TODO
@@ -183,7 +185,10 @@ Some glossary entries (e.g.\ variables) appear in variants; these can be accesse
 E.g.\ \verb+\glsi{Var}+ renders as \glsi{Var} and \verb+\glsii{Var}+ renders as \glsii{Var}.
 
 \glsaddall
-\printglossary[type=symbols, title={Glossary}, style={long-symbols}]
+\printglossary[type=theme-typing, title={Glossary: Typing}, style={long-symbols}]
+\printglossary[type=theme-syntax, title={Glossary: Syntax}, style={long-symbols}]
+\printglossary[type=theme-machine, title={Glossary: Machine}, style={long-symbols}]
+\printglossary[type=symbols, title={Glossary: Other symbols}, style={long-symbols}]
 
 \section{Agda}
 \input{agda}

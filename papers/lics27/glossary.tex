@@ -1,6 +1,133 @@
 \newcommand{\locallySmall}[1]{\ensuremath{\mathscr{#1}}}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Theme: Syntax
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newglossary[ilg]{theme-syntax}{syi}{syo}{Syntax}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Return},user1={\ensuremath{\mathsf{return}}}]{ReturnOp}{\ensuremath{\mathsf{return}\; V}}
+\glsxtrnewsymbol[type=theme-syntax, description={Unit term}]{UnitTerm}{\ensuremath{()}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Lambda abstraction operator},user1={\ensuremath{\lambda}}]{LamOp}{\ensuremath{\lambda}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Pair},user1={\ensuremath{(}},user2={\ensuremath{)}}]{PairOp}{\ensuremath{(V, W)}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Sequencing},user1={\ensuremath{\mathsf{to}}}]{PushOp}{\ensuremath{M \;\mathsf{to}\; x.\,N}}
+
+
+\glsxtrnewsymbol[type=theme-syntax, description={Application}]{AppOp}{\ensuremath{V\,W}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Jump operator}]{VarOp}{\textsf{var}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Recall operator}]{RecOp}{\textsf{rec}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Branch operator}]{SubOp}{\textsf{sub}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Inception operator}]{IncOp}{\textsf{inc}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Pattern match},user1={\ensuremath{\mathsf{pm}}},user2={\ensuremath{\mathsf{as}}}]{PmOp}{\ensuremath{\mathsf{pm}\; V \;\mathsf{as}\; (x, y).\,M}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Data}]{DatOp}{\ensuremath{D}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Operation on data}]{OpOp}{\ensuremath{o(V_1, \dots, V_n)}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Set of operators}]{Ops}{\ensuremath{\mathscr{O}}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Operator}]{op}{\ensuremath{o}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Arity of an operator $o$},user1={\ensuremath{|}},user2={\ensuremath{|\_|}}]{arity}{\ensuremath{|o|}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Interpretation of an operator $o$},user1={\ensuremath{\llbracket}},user2={\rrbracket},user3={\ensuremath{\llbracket\_\rrbracket}}]{opsem}{\ensuremath{\llbracket o \rrbracket}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Set of data}]{Data}{\ensuremath{\mathscr{D}}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Element of data}]{data}{\ensuremath{D}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Pure term},user1={\ensuremath{V}},user2={\ensuremath{W}}]{Pure}{\ensuremath{V, W}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Effectful term},user1={\ensuremath{M}},user2={\ensuremath{N}}]{Comp}{\ensuremath{M, N}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Variable},user1={\ensuremath{x}},user2={\ensuremath{y}},user3={\ensuremath{z}}]{Var}{\ensuremath{x, y, z}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Left injection}]{InlOp}{\ensuremath{\mathsf{inl}}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Right injection}]{InrOp}{\ensuremath{\mathsf{inr}}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Case expression},user1={\ensuremath{\mathsf{case}}},user2={\ensuremath{\mathsf{of}}}]{CaseOp}{\ensuremath{\mathsf{case}\; V \;\mathsf{of}\; (\dots)}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Co-abstraction operator}]{ColamOp}{\ensuremath{\widetilde{\lambda}}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Co-application},user1={\ensuremath{@}}]{CoappOp}{\ensuremath{M \mathbin{@} V}}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Theme: Typing
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newglossary[ilg]{theme-typing}{tpi}{tpo}{Typing}
+
+\glsxtrnewsymbol[type=theme-typing, description={Context},user1={\ensuremath{\Gamma}},user2={\ensuremath{\Delta}},user3={\ensuremath{\Psi}}]{Ctx}{\ensuremath{\Gamma, \Delta, \Psi}}
+
+\glsxtrnewsymbol[type=theme-typing, description={Appending a type to a context},user1={\ensuremath{,}}]{CtxCons}{\ensuremath{\Gamma , X}}
+\glsxtrnewsymbol[type=theme-typing, description={Empty context}]{EmptyCtx}{\ensuremath{\varnothing}}
+
+\glsxtrnewsymbol[type=theme-typing, description={Label type}]{LabelType}{\ensuremath{\ell}}
+
+\glsxtrnewsymbol[type=theme-typing, description={Type of parameter carrying data}]{ParamType}{\ensuremath{\wp}}
+
+\glsxtrnewsymbol[type=theme-typing, description={Function type},user1={\ensuremath{\Rightarrow}}]{ArrowType}{\ensuremath{X \Rightarrow Y}}
+
+\glsxtrnewsymbol[type=theme-typing, description={Unit type}]{UnitType}{\ensuremath{\mathbf{1}}}
+
+\glsxtrnewsymbol[type=theme-typing, description={Product type},user1={\ensuremath{\times}}]{ProdType}{\ensuremath{X \times Y}}
+
+\glsxtrnewsymbol[type=theme-typing, description={Sum type},user1={\ensuremath{+}}]{SumType}{\ensuremath{X + Y}}
+
+\glsxtrnewsymbol[type=theme-typing, description={Dual type}]{CoType}{\ensuremath{\widetilde{X}}}
+
+\glsxtrnewsymbol[type=theme-typing, description={Type},user1={\ensuremath{X}},user2={\ensuremath{Y}},user3={\ensuremath{Z}}]{Type}{\ensuremath{X, Y, Z}}
+
+\glsxtrnewsymbol[type=theme-typing, description={Membership judgement},user1={\ensuremath{\in}}]{Member}{\ensuremath{x : X \in \Gamma}}
+
+\glsxtrnewsymbol[type=theme-typing, description={Typing judgement for pure terms},user1={\ensuremath{\vdash^v}}]{PureJudge}{\ensuremath{\Gamma \vdash^v V : X}}
+
+\glsxtrnewsymbol[type=theme-typing, description={Typing judgement for computations},user1={\ensuremath{\vdash^c}}]{CompJudge}{\ensuremath{\Gamma \vdash^c M : X}}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Theme: Machine
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newglossary[ilg]{theme-machine}{mci}{mco}{Machine}
+
+\glsxtrnewsymbol[type=theme-machine, description={TODO},user1={\ensuremath{\cdot}}]{MEnvCons}{\ensuremath{\cdot}}
+\glsxtrnewsymbol[type=theme-machine, description={Machine environment},user1={\ensuremath{\gamma}},user2={\ensuremath{\delta}},user3={\ensuremath{\psi}}]{MEnv}{\ensuremath{\gamma, \delta, \psi}}
+\glsxtrnewsymbol[type=theme-machine, description={TODO},user1={\ensuremath{{\textsf{eval}}_1}},user2={\ensuremath{{\textsf{eval}}_2}}]{evalFunc}{\textsf{eval}}
+\glsxtrnewsymbol[type=theme-machine, description={TODO}]{evalFuncJump}{\ensuremath{{\textsf{eval}}_{\textsf{jump}}}}
+\glsxtrnewsymbol[type=theme-machine, description={TODO}]{evalFuncClo}{\ensuremath{{\textsf{eval}}_{\textsf{clo}}}}
+\glsxtrnewsymbol[type=theme-machine, description={TODO}]{jumpMVal}{\underline{\textsf{jump}}}
+\glsxtrnewsymbol[type=theme-machine, description={TODO}]{cloMVal}{\underline{\textsf{clo}}}
+\glsxtrnewsymbol[type=theme-machine, description={TODO}, user1={\ensuremath{K}}]{Stack}{\ensuremath{K}}
+\newcommand\STATE[3]{\ensuremath{\langle #1\,|\,#2\,|\,#3 \rangle}}
+\newcommand\STATEV[2]{\ensuremath{\langle #1\,|\,#2 \rangle}}
+\newcommand\STACK[3]{\ensuremath{[ #1, #2 ] :: #3}}
+
+\glsxtrnewsymbol[type=theme-machine, description={TODO}, user1={{\textsf{MEnv}}_{\mathscr{R}}}]{MEnvType}{\ensuremath{{\textsf{MEnv}}_{\mathscr{R}}\;\Gamma}}
+\glsxtrnewsymbol[type=theme-machine, description={TODO}, user1={{\textsf{Stack}}_{\mathscr{R}}}]{StackType}{\ensuremath{{\textsf{Stack}}_{\mathscr{R}}\;\Gamma}}
+\glsxtrnewsymbol[type=theme-machine, description={TODO}, user1={\ensuremath{{\vdash^m}_{\mathscr{R}}}}]{MValJudge}{\ensuremath{{\vdash^m}_{\mathscr{R}} V : X}}
+\glsxtrnewsymbol[type=theme-machine, description={Machine value},user1={\ensuremath{\mathbf{V}}},user2={\ensuremath{\mathbf{W}}}]{MVal}{\ensuremath{\mathbf{V}, \mathbf{W}}}
+
+\glsxtrnewsymbol[type=theme-machine, description={TODO}]{eval-trans}{\ensuremath{\xrightarrow{\textsf{eval}}}}
+\glsxtrnewsymbol[type=theme-machine, description={TODO}]{return-trans}{\ensuremath{\xrightarrow{\textsf{return}}}}
+\glsxtrnewsymbol[type=theme-machine, description={TODO}]{push-trans}{\ensuremath{\xrightarrow{\textsf{push}}}}
+\glsxtrnewsymbol[type=theme-machine, description={TODO}]{inc-trans}{\ensuremath{\xrightarrow{\textsf{inc}}}}
+\glsxtrnewsymbol[type=theme-machine, description={TODO}]{rec-trans}{\ensuremath{\xrightarrow{\textsf{rec}}}}
+\glsxtrnewsymbol[type=theme-machine, description={TODO}]{pm-trans}{\ensuremath{\xrightarrow{\textsf{pm}}}}
+\glsxtrnewsymbol[type=theme-machine, description={TODO}]{app-trans}{\ensuremath{\xrightarrow{\textsf{app}}}}
+\glsxtrnewsymbol[type=theme-machine, description={TODO}]{trans}{\ensuremath{\rightarrow}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Symbol definitions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -11,87 +138,7 @@
 
 \glsxtrnewsymbol[description={Variable presheaf $Y(1) \in {\textsf{Set}}^{\glspt{CatOfCtx}}$}]{VarPresheaf}{\ensuremath{L}}
 
-\glsxtrnewsymbol[description={Label type}]{LabelType}{\ensuremath{\ell}}
-
-\glsxtrnewsymbol[description={Element of data}]{data}{\ensuremath{D}}
-
-\glsxtrnewsymbol[description={Set of data}]{Data}{\ensuremath{\mathscr{D}}}
-
-\glsxtrnewsymbol[description={Operator}]{op}{\ensuremath{o}}
-
-\glsxtrnewsymbol[description={Arity of an operator $o$},user1={\ensuremath{|}},user2={\ensuremath{|\_|}}]{arity}{\ensuremath{|o|}}
-
-\glsxtrnewsymbol[description={Interpretation of an operator $o$},user1={\ensuremath{\llbracket}},user2={\rrbracket},user3={\ensuremath{\llbracket\_\rrbracket}}]{opsem}{\ensuremath{\llbracket o \rrbracket}}
-
-\glsxtrnewsymbol[description={Set of operators}]{Ops}{\ensuremath{\mathscr{O}}}
-
-\glsxtrnewsymbol[description={Type of parameter carrying data}]{ParamType}{\ensuremath{\wp}}
-
-\glsxtrnewsymbol[description={Context},user1={\ensuremath{\Gamma}},user2={\ensuremath{\Delta}},user3={\ensuremath{\Psi}}]{Ctx}{\ensuremath{\Gamma, \Delta, \Psi}}
-
-\glsxtrnewsymbol[description={Pure term},user1={\ensuremath{V}},user2={\ensuremath{W}}]{Pure}{\ensuremath{V, W}}
-
-\glsxtrnewsymbol[description={Effectful term},user1={\ensuremath{M}},user2={\ensuremath{N}}]{Comp}{\ensuremath{M, N}}
-
-\glsxtrnewsymbol[description={Variable},user1={\ensuremath{x}},user2={\ensuremath{y}},user3={\ensuremath{z}}]{Var}{\ensuremath{x, y, z}}
-
-\glsxtrnewsymbol[description={Unit term}]{UnitTerm}{\ensuremath{()}}
-
-\glsxtrnewsymbol[description={Lambda abstraction operator},user1={\ensuremath{\lambda}}]{LamOp}{\ensuremath{\lambda}}
-
-\glsxtrnewsymbol[description={Pair},user1={\ensuremath{(}},user2={\ensuremath{)}}]{PairOp}{\ensuremath{(V, W)}}
-
-\glsxtrnewsymbol[description={Sequencing},user1={\ensuremath{\mathsf{to}}}]{PushOp}{\ensuremath{M \;\mathsf{to}\; x.\,N}}
-
-\glsxtrnewsymbol[description={Return},user1={\ensuremath{\mathsf{return}}}]{ReturnOp}{\ensuremath{\mathsf{return}\; V}}
-
-\glsxtrnewsymbol[description={Application}]{AppOp}{\ensuremath{V\,W}}
-
-\glsxtrnewsymbol[description={Jump operator}]{VarOp}{\textsf{var}}
-
-\glsxtrnewsymbol[description={Recall operator}]{RecOp}{\textsf{rec}}
-
-\glsxtrnewsymbol[description={Branch operator}]{SubOp}{\textsf{sub}}
-
-\glsxtrnewsymbol[description={Inception operator}]{IncOp}{\textsf{inc}}
-
-\glsxtrnewsymbol[description={Pattern match},user1={\ensuremath{\mathsf{pm}}},user2={\ensuremath{\mathsf{as}}}]{PmOp}{\ensuremath{\mathsf{pm}\; V \;\mathsf{as}\; (x, y).\,M}}
-
-\glsxtrnewsymbol[description={Data}]{DatOp}{\ensuremath{D}}
-
-\glsxtrnewsymbol[description={Operation on data}]{OpOp}{\ensuremath{o(V_1, \dots, V_n)}}
-
-\glsxtrnewsymbol[description={Type},user1={\ensuremath{X}},user2={\ensuremath{Y}},user3={\ensuremath{Z}}]{Type}{\ensuremath{X, Y, Z}}
-
-\glsxtrnewsymbol[description={Membership judgement},user1={\ensuremath{\in}}]{Member}{\ensuremath{x : X \in \Gamma}}
-
-\glsxtrnewsymbol[description={Typing judgement for pure terms},user1={\ensuremath{\vdash^v}}]{PureJudge}{\ensuremath{\Gamma \vdash^v V : X}}
-
-\glsxtrnewsymbol[description={Typing judgement for computations},user1={\ensuremath{\vdash^c}}]{CompJudge}{\ensuremath{\Gamma \vdash^c M : X}}
-
-\glsxtrnewsymbol[description={Appending a type to a context},user1={\ensuremath{,}}]{CtxCons}{\ensuremath{\Gamma , X}}
-\glsxtrnewsymbol[description={Empty context}]{EmptyCtx}{\ensuremath{\varnothing}}
-
-\glsxtrnewsymbol[description={Function type},user1={\ensuremath{\Rightarrow}}]{ArrowType}{\ensuremath{X \Rightarrow Y}}
-
-\glsxtrnewsymbol[description={Unit type}]{UnitType}{\ensuremath{\mathbf{1}}}
-
-\glsxtrnewsymbol[description={Product type},user1={\ensuremath{\times}}]{ProdType}{\ensuremath{X \times Y}}
 \glsxtrnewsymbol[description={Addition operator},user1={\ensuremath{\oplus}}]{dataPlus}{\ensuremath{n_1 \oplus n_2}}
-
-\glsxtrnewsymbol[description={Sum type},user1={\ensuremath{+}}]{SumType}{\ensuremath{X + Y}}
-
-\glsxtrnewsymbol[description={Dual type}]{CoType}{\ensuremath{\widetilde{X}}}
-
-\glsxtrnewsymbol[description={Left injection}]{InlOp}{\ensuremath{\mathsf{inl}}}
-
-\glsxtrnewsymbol[description={Right injection}]{InrOp}{\ensuremath{\mathsf{inr}}}
-
-\glsxtrnewsymbol[description={Case expression},user1={\ensuremath{\mathsf{case}}},user2={\ensuremath{\mathsf{of}}}]{CaseOp}{\ensuremath{\mathsf{case}\; V \;\mathsf{of}\; (\dots)}}
-
-\glsxtrnewsymbol[description={Co-abstraction operator}]{ColamOp}{\ensuremath{\widetilde{\lambda}}}
-
-\glsxtrnewsymbol[description={Co-application},user1={\ensuremath{@}}]{CoappOp}{\ensuremath{M \mathbin{@} V}}
 
 %% TODO
 \glsxtrnewsymbol[description={TODO}, user1={\ensuremath{\locallySmall{S}}}]{semCat}{\ensuremath{\locallySmall{S}}}
@@ -119,32 +166,7 @@
 \glsxtrnewsymbol[description={TODO}]{terminal}{\ensuremath{\top}}
 \glsxtrnewsymbol[description={TODO}]{varPresheaf}{\ensuremath{V}}
 \glsxtrnewsymbol[description={TODO}]{contMorph}{\ensuremath{k}}
-\glsxtrnewsymbol[description={TODO},user1={\ensuremath{\cdot}}]{MEnvCons}{\ensuremath{\cdot}}
-\glsxtrnewsymbol[description={Machine environment},user1={\ensuremath{\gamma}},user2={\ensuremath{\delta}},user3={\ensuremath{\psi}}]{MEnv}{\ensuremath{\gamma, \delta, \psi}}
-\glsxtrnewsymbol[description={TODO},user1={\ensuremath{{\textsf{eval}}_1}},user2={\ensuremath{{\textsf{eval}}_2}}]{evalFunc}{\textsf{eval}}
-\glsxtrnewsymbol[description={TODO}]{evalFuncJump}{\ensuremath{{\textsf{eval}}_{\textsf{jump}}}}
-\glsxtrnewsymbol[description={TODO}]{evalFuncClo}{\ensuremath{{\textsf{eval}}_{\textsf{clo}}}}
-\glsxtrnewsymbol[description={TODO}]{jumpMVal}{\underline{\textsf{jump}}}
-\glsxtrnewsymbol[description={TODO}]{cloMVal}{\underline{\textsf{clo}}}
-\glsxtrnewsymbol[description={TODO}, user1={\ensuremath{K}}]{Stack}{\ensuremath{K}}
 \glsxtrnewsymbol[description={TODO}, user1={\ensuremath{\pi_1}}, user2={\ensuremath{\pi_2}}, user3={\ensuremath{\pi}}]{proj}{\ensuremath{\pi_i}}
-\newcommand\STATE[3]{\ensuremath{\langle #1\,|\,#2\,|\,#3 \rangle}}
-\newcommand\STATEV[2]{\ensuremath{\langle #1\,|\,#2 \rangle}}
-\newcommand\STACK[3]{\ensuremath{[ #1, #2 ] :: #3}}
-
-\glsxtrnewsymbol[description={TODO}, user1={{\textsf{MEnv}}_{\mathscr{R}}}]{MEnvType}{\ensuremath{{\textsf{MEnv}}_{\mathscr{R}}\;\Gamma}}
-\glsxtrnewsymbol[description={TODO}, user1={{\textsf{Stack}}_{\mathscr{R}}}]{StackType}{\ensuremath{{\textsf{Stack}}_{\mathscr{R}}\;\Gamma}}
-\glsxtrnewsymbol[description={TODO}, user1={\ensuremath{{\vdash^m}_{\mathscr{R}}}}]{MValJudge}{\ensuremath{{\vdash^m}_{\mathscr{R}} V : X}}
-\glsxtrnewsymbol[description={Machine value},user1={\ensuremath{\mathbf{V}}},user2={\ensuremath{\mathbf{W}}}]{MVal}{\ensuremath{\mathbf{V}, \mathbf{W}}}
-
-\glsxtrnewsymbol[description={TODO}]{eval-trans}{\ensuremath{\xrightarrow{\textsf{eval}}}}
-\glsxtrnewsymbol[description={TODO}]{return-trans}{\ensuremath{\xrightarrow{\textsf{return}}}}
-\glsxtrnewsymbol[description={TODO}]{push-trans}{\ensuremath{\xrightarrow{\textsf{push}}}}
-\glsxtrnewsymbol[description={TODO}]{inc-trans}{\ensuremath{\xrightarrow{\textsf{inc}}}}
-\glsxtrnewsymbol[description={TODO}]{rec-trans}{\ensuremath{\xrightarrow{\textsf{rec}}}}
-\glsxtrnewsymbol[description={TODO}]{pm-trans}{\ensuremath{\xrightarrow{\textsf{pm}}}}
-\glsxtrnewsymbol[description={TODO}]{app-trans}{\ensuremath{\xrightarrow{\textsf{app}}}}
-\glsxtrnewsymbol[description={TODO}]{trans}{\ensuremath{\rightarrow}}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Macros
