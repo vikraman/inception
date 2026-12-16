@@ -55,12 +55,12 @@ Finally, $\tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}}$ is the patte
   \begin{align*}
     \text{Contexts:} && \glsi{Ctx}, \glsii{Ctx}, \glsiii{Ctx} &:=\;
     \gls{EmptyCtx} \mid \glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsi{Var} \colon \glsi{Type}\\
-    \text{Types:} && \glsi{Type}, \glsii{Type}, \glsiii{Type} &:=\; \gls{UnitType} \mid \gls{ArrowType} \mid \gls{ProdType} 
+    \text{Types:} && \glsi{Type}, \glsii{Type}, \glsiii{Type} &:=\; \gls{UnitType} \mid \gls{ArrowType} \mid \gls{ProdType} \mid \gls{SumType}
     \\
-    \text{Pure terms:} && \glsi{Pure}, \glsii{Pure} &:=\; \glsi{Var} \mid \tmUnit \mid \tmLam{\glsi{Var}}{\glsi{Comp}} \mid \tmPair{\glsi{Pure}}{\glsii{Pure}} 
+    \text{Pure terms:} && \glsi{Pure}, \glsii{Pure} &:=\; \glsi{Var} \mid \tmUnit \mid \tmLam{\glsi{Var}}{\glsi{Comp}} \mid \tmPair{\glsi{Pure}}{\glsii{Pure}} \mid \tmInl{\glsi{Pure}} \mid \tmInr{\glsi{Pure}}
     \\
-    \text{Effectful terms:} && \glsi{Comp}, \glsii{Comp} &:=\; \tmReturn{\glsi{Pure}} \mid \tmTo{\glsi{Comp}}{\glsi{Var}}{\glsii{Comp}} \mid \tmApp{\glsi{Pure}}{\glsii{Pure}} \mid 
-         \tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}}
+    \text{Effectful terms:} && \glsi{Comp}, \glsii{Comp} &:=\; \tmReturn{\glsi{Pure}} \mid \tmTo{\glsi{Comp}}{\glsi{Var}}{\glsii{Comp}} \mid \tmApp{\glsi{Pure}}{\glsii{Pure}}\\
+        &&&\quad\quad \mid \tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}} \mid \tmCase{\glsi{Pure}}{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\glsii{Comp}}
   \end{align*}
   \caption{Grammar for contexts, types, and terms}
   \label{fig:terms-a}
@@ -87,6 +87,16 @@ Finally, $\tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}}$ is the patte
         \glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsii{Pure} \colon \glsii{Type}}
       {\glsi{Ctx} \mathbin{\glsi{PureJudge}}
         \tmPair{\glsi{Pure}}{\glsii{Pure}} \colon \glsi{Type} \mathbin{\glsi{ProdType}} \glsii{Type}}
+
+    \inferrule
+      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} \colon \glsi{Type}}
+      {\glsi{Ctx} \mathbin{\glsi{PureJudge}}
+        \tmInl{\glsi{Pure}} \colon \glsi{Type} \mathbin{\glsi{SumType}} \glsii{Type}}
+
+    \inferrule
+      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} \colon \glsii{Type}}
+      {\glsi{Ctx} \mathbin{\glsi{PureJudge}}
+        \tmInr{\glsi{Pure}} \colon \glsi{Type} \mathbin{\glsi{SumType}} \glsii{Type}}
 
   \end{mathpar}
   \caption{Typing rules for pure terms (values)}
@@ -121,6 +131,18 @@ Finally, $\tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}}$ is the patte
         \mathbin{\glsi{CompJudge}} \glsi{Comp} \colon \glsiii{Type}}
       {\glsi{Ctx} \mathbin{\glsi{CompJudge}}
         \tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}} \colon \glsiii{Type}}
+
+    \inferrule
+      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} \colon \glsi{Type}
+        \mathop{\glsi{SumType}} \glsii{Type} \\
+        \glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsi{Var} \colon \glsi{Type} 
+        \mathbin{\glsi{CompJudge}} \glsi{Comp} \colon \glsiii{Type} \\
+        \glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsii{Var} \colon \glsii{Type} 
+        \mathbin{\glsi{CompJudge}} \glsii{Comp} \colon \glsiii{Type} \\
+        }
+      {\glsi{Ctx} \mathbin{\glsi{CompJudge}}
+        \tmCase{\glsi{Pure}}{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\glsii{Comp}} \colon \glsiii{Type}} 
+
   \end{mathpar}
   \caption{Typing rules for effectful terms (computations)}
   \label{fig:terms-c}
