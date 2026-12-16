@@ -1,123 +1,116 @@
-\subsubsection{Syntax}
+\subsubsection{Syntax}\label{sec:EffCalcSyntax}
 
-\subsubsection{Semantics}
+\subsubsection{Semantics}\label{sec:EffCalcSemantics}
 
 The standard denotational semantics of the fine-grained effectful
-calculus~\cite{Levy} relies on categorical structure provided by a cartesian
-closed category $(\lscat S,1,\times,\Rightarrow)$ equipped with a strong monad
-$(T,\eta,\mu,\mathrm{st})$~\cite{Moggi}.  While the cartesian closed structure
+calculus~\cite{levyCallByPushValue2001} relies on categorical structure provided by a cartesian
+closed category $(\glsi{semCat},\glsi{cccTerminal},\glsi{cccTimes},\glsi{cccExp})$ equipped with a strong monad
+$(\glsi{Monad},\glsi{monadUnit},\glsi{monadMul},\glsi{str})$~\cite{moggiNotionsComputationMonads1991}.  While the cartesian closed structure
 gives interpretation to type structure, the strong monad encapsulates and
 provides interpretation for effectful computations.  
 
 \mfnote{ \ldots to be cleaned up \ldots 
 
-  Value judgements are interpreted in the category $\lscat S$ and
-  computation judgements in the Kleisli category $\lscat S_T$
+  Value judgements are interpreted in the category $\glsi{semCat}$ and
+  computation judgements in the Kleisli category $\kleisliCat{\glsi{semCat}}{\glsi{Monad}}$
   \ldots give the interpretation of the effectful calculus from
-  Section~\ref{subsection:EffectfulCalculus} \ldots
+  Section~\ref{sec:EffCalcSyntax} \ldots
 
 Core types:
 \[ 
-  \sem{\gls{UnitType}} = 1
+  \sem{\gls{UnitType}} = \glsi{cccTerminal}
   %
   \enspace,\quad
   %
-  \sem{\gls{ArrowType}} = (T\sem{Y})^{\sem{ X }}
+  \sem{\tyArrow{\glsi{Type}}{\glsii{Type}}} = \cccExpObj{ \glsi{Monad} \sem{ \glsii{Type} } } {\sem{ \glsi{Type} }}
   %
   \enspace,\quad
   %
-  \sem{\gls{ProdType}} = \sem{ X } \times \sem{ Y }
+  \sem{\tyProd} = \sem{ \glsi{Type} } \glsi{cccTimes} \sem{ \glsii{Type} }
 \]
 
 Contexts:
 \[\textstyle
-  \sem{ x_1\colon X_1,\ldots,x_n\colon X_n } = \prod_{i=1}^n\, \sem{X_i} 
+  \sem{ {\glsi{Var}}_1\colon {\glsi{Type}}_1 \ctxCons \ldots \ctxCons {\glsi{Var}}_n\colon {\glsi{Type}}_n } = \prod_{i=1}^n\, \sem{{\glsi{Type}}_i} 
 \]
 
 Core terms:
 \[\textstyle
-  \sem{ x_1\colon X_1,\ldots,x_n\colon X_n \vdash^v x_i \colon X_i } = \pi_i 
-  \colon \prod_{k=1}^n \sem{ X_k }\to \sem{X_i}
+  \sem{ {\glsi{Var}}_1\colon {\glsi{Type}}_1 \ctxCons \ldots \ctxCons {\glsi{Var}}_n\colon {\glsi{Type}}_n \pureJudge {\glsi{Var}}_i \colon {\glsi{Type}}_i } = {\glsiii{proj}}_i 
+  \colon \prod_{k=1}^n \sem{ {\glsi{Type}}_k }\to \sem{{\glsi{Type}}_i}
 \]
 
 \[
-  \sem{ \Gamma, \lambda x.M \colon X\Rightarrow Y }
+  \sem{ \glsi{Ctx} \pureJudge \tmLam{\glsi{Var}}{\glsi{Comp}} \colon \tyArrow{\glsi{Type}}{\glsii{Type}} }
   = 
-  \lambda 
-  \sem{ \Gamma, x\colon X \vdash^c M \colon Y }
-  \colon \sem{\Gamma} \to (T\sem{Y})^{\sem{X}}
+  \glsi{LamOp}
+  \sem{ \glsi{Ctx} \ctxCons \glsi{Var}\colon \glsi{Type} \mathbin{\glsi{CompJudge}} \glsi{Comp} \colon {\glsii{Type}} }
+  \colon \sem{\glsi{Ctx}} \to \cccExpObj{(\glsi{Monad}\sem{\glsii{Type}})}{\sem{\glsi{Type}}}
 \]
 
 \[
-  \sem{ \Gamma \vdash^v \gls{UnitTerm} \colon \gls{UnitType} }
+  \sem{ \glsi{Ctx} \pureJudge \gls{UnitTerm} \colon \gls{UnitType} }
   = 
-  \ !
-  \colon \sem{ \Gamma } \to 1
+  \ \glsi{cccTerminalElem}
+  \colon \sem{ \glsi{Ctx} } \to \glsi{cccTerminal}
 \]
 
 \[
-  \sem{ \Gamma\vdash^v \gls{PairOp}(V,W) \colon \gls{ProdType} }
+  \sem{ \glsi{Ctx} \pureJudge \tmPair{V}{W} \colon \tyProd{\glsi{Type}}{\glsii{Type}} }
   =
-  \big\langle
-  \sem{ \Gamma\vdash^v V \colon X}
-  \,,\,
-  \sem{ \Gamma\vdash^v W \colon Y}
-  \big\rangle
-  \colon \sem{\Gamma} \to \sem{X} \times \sem{Y}
+  \cccPairing {\sem{\glsi{Ctx} \pureJudge \glsi{Pure} \colon \glsi{Type}}} {\sem{ \glsi{Ctx} \pureJudge \glsii{Pure} \colon \glsii{Type}}}
+  \colon \sem{\glsi{Ctx}} \to \sem{\glsi{Type}} \cccTimes \sem{\glsii{Type}}
 \]
 
 \[
-  \sem{ \Gamma \vdash^c \gls{ReturnOp}(V) \colon X }
+  \sem{ \glsi{Ctx} \compJudge \tmReturn{\glsi{Pure}}\colon \glsi{Type} }
   = 
-  \eta \comp \sem{ \Gamma \vdash^v V \colon X }
-  \colon \sem{ \Gamma } \to T\sem{X}
+  \glsi{monadUnit} \comp \sem{ \glsi{Ctx} \pureJudge \glsi{Pure} \colon \glsi{Type} }
+  \colon \sem{ \glsi{Ctx} } \to \glsi{Monad}\sem{\glsi{Type}}
 \]
 
 \[
-  \sem{ \Gamma \vdash^c \gls{PushOp}(M,x.N) : Y }
+  \sem{ \glsi{Ctx} \compJudge \tmTo{\glsi{Comp}}{\glsi{Var}}{\glsii{Comp}} : \glsii{Type} }
   =
-  \sem{ \Gamma,x:X  \vdash^c N\colon Y }^\dagger
+  \SHARP{\sem{ \glsi{Ctx} \ctxCons \glsi{Var} \colon \glsi{Type}  \compJudge \glsii{Comp} \colon \glsii{Type} }}
   \comp
   \str
   \comp
-  \big\langle 
-    \id_{\sem{\Gamma}} \,,\, \sem{ \Gamma \vdash^c M\colon X} 
-  \big\rangle
-  \colon \sem{\Gamma} \to T\sem{Y}
+  \cccPairing{ \id_{\sem{\glsi{Ctx}}} }{ \sem{ \glsi{Ctx} \compJudge \glsi{Comp} \colon \glsi{Type}} }
+  \colon \sem{\Gamma} \to \glsi{Monad}\sem{\glsii{Type}}
 \]
 
 \[
-  \sem{ \glsi{Ctx} \mathbin{\glsi{CompJudge}} 
-        \gls{AppOp}(\glsi{Pure}, \glsii{Pure}) : \glsii{Type} }
+  \sem{ \glsi{Ctx} \compJudge 
+        \tmApp{\glsi{Pure}}{\glsii{Pure}} \colon \glsii{Type} }
   =
   \ev
   \comp
-  \big\langle\,
-    \sem{ \glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} \colon \glsi{Type}
-          \mathbin{\glsi{ArrowType}} \glsii{Type} }
-        \,,\,
-    \sem{ \glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsii{Pure} \colon \glsi{Type} }
-  \big\rangle
-  \colon \sem{\Gamma} \to T\sem{Y}
+  \cccPairing{
+    \sem{ \glsi{Ctx} \pureJudge \glsi{Pure} \colon \tyArrow{\glsi{Type}}{\glsii{Type}} }
+  }{
+    \sem{ \glsi{Ctx} \pureJudge \glsii{Pure} \colon \glsi{Type} }
+  }
+  \colon \sem{\Gamma} \to \glsi{Monad}\sem{\glsii{Type}}
 \]
 
 \[
-    \sem{ \glsi{Ctx} \mathbin{\glsi{CompJudge}} 
-          \gls{PmOp}(\glsi{Pure}, \glsii{Var}.\glsi{Var}.\glsi{Comp}) 
+    \sem{ \glsi{Ctx} \compJudge 
+          \tmPm{\glsi{Pure}}{\glsii{Var}}{\glsi{Var}}{\glsi{Comp}}
           \colon \glsiii{Type} }
     =
-    \sem{ \glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsi{Var} 
-           \colon \glsi{Type} \mathbin{\glsi{CtxCons}} \glsii{Var} 
-           \colon \glsii{Type} \mathbin{\glsi{CompJudge}} \glsi{Comp} 
+    \sem{ \glsi{Ctx} \ctxCons \glsi{Var} 
+           \colon \glsi{Type} \ctxCons \glsii{Var} 
+           \colon \glsii{Type} \compJudge \glsi{Comp} 
            \colon \glsiii{Type}}
     \comp
-    \big\langle\,
+    \cccPairing{
     \id_{\sem\Gamma}
-    \,,\,
-    \sem{ \glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} 
-          \colon \glsi{Type} \mathop{\glsi{ProdType}} \glsii{Type} } 
-    \,\big\rangle
-    \colon \sem{\Gamma} \to T\sem{Z}
+    }{
+    \sem{ \glsi{Ctx} \pureJudge \glsi{Pure} 
+          \colon \tyProd{\glsi{Type}}{\glsii{Type}} } 
+    }
+    \colon \sem{\glsi{Ctx}} \to \glsi{Monad}\sem{\glsiii{Type}}
 \]
 
 }

@@ -1,8 +1,10 @@
+\newcommand{\locallySmall}[1]{\ensuremath{\mathscr{#1}}}
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Symbol definitions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\glsxtrnewsymbol[description={Category of contexts (\textsf{FinSet})}]{CatOfCtx}{\ensuremath{\mathbb{F}}}
+\glsxtrnewsymbol[description={Category of contexts (\textsf{FinSet})},user1={\ensuremath{\mathbb{F}}}]{CatOfCtx}{\ensuremath{\mathbb{F}}}
 
 \glsxtrnewsymbol[description={Continuation Monad $R^{R^{-}}$ on ${\textsf{Set}}^{\glspt{CatOfCtx}}$ with $R \in {\textsf{Set}}^{\glspt{CatOfCtx}}$},user1={\ensuremath{K}}]{ContMonad}{\ensuremath{K_R}}
 \newcommand{\CONTM}[1]{{\glsi{ContMonad}}_{#1}}
@@ -35,7 +37,7 @@
 
 \glsxtrnewsymbol[description={Unit term}]{UnitTerm}{\ensuremath{()}}
 
-\glsxtrnewsymbol[description={Lambda abstraction operator}]{LamOp}{\ensuremath{\lambda}}
+\glsxtrnewsymbol[description={Lambda abstraction operator},user1={\ensuremath{\lambda}}]{LamOp}{\ensuremath{\lambda}}
 
 \glsxtrnewsymbol[description={Pair},user1={\ensuremath{(}},user2={\ensuremath{)}}]{PairOp}{\ensuremath{(V, W)}}
 
@@ -92,18 +94,25 @@
 \glsxtrnewsymbol[description={Co-application},user1={\ensuremath{@}}]{CoappOp}{\ensuremath{M \mathbin{@} V}}
 
 %% TODO
+\glsxtrnewsymbol[description={TODO}, user1={\ensuremath{\locallySmall{S}}}]{semCat}{\ensuremath{\locallySmall{S}}}
+\glsxtrnewsymbol[description={TODO}, user1={\ensuremath{1}}]{cccTerminal}{\ensuremath{1}}
+\glsxtrnewsymbol[description={TODO}, user1={\ensuremath{!}}]{cccTerminalElem}{\ensuremath{!}}
+\glsxtrnewsymbol[description={TODO}, user1={\ensuremath{\times}}]{cccTimes}{\ensuremath{\times}}
+\glsxtrnewsymbol[description={TODO}, user1={\ensuremath{\Rightarrow}}]{cccExp}{\ensuremath{\Rightarrow}}
 
 \glsxtrnewsymbol[description={TODO}]{assoc}{\ensuremath{\alpha}}
 \glsxtrnewsymbol[description={TODO}]{recMorph}{\ensuremath{\nu}}
 \glsxtrnewsymbol[description={TODO}]{incMorph}{\ensuremath{\sigma}}
 \glsxtrnewsymbol[description={TODO}]{curry}{\textsf{cur}}
-\glsxtrnewsymbol[description={TODO}]{str}{\textsf{str}}
-\glsxtrnewsymbol[description={TODO}]{id}{\textsf{id}}
-\glsxtrnewsymbol[description={TODO}]{compose}{\ensuremath{\circ}}
-\glsxtrnewsymbol[description={TODO}]{monadUnit}{\ensuremath{\eta}}
+\glsxtrnewsymbol[description={Strength of a monad},user1={\textsf{str}}]{str}{\textsf{str}}
+\glsxtrnewsymbol[description={Multiplication operation of a monad},user1={\ensuremath{\mu}}]{monadMul}{\ensuremath{\mu}}
+\glsxtrnewsymbol[description={Monad},user1={\ensuremath{T}}]{Monad}{\ensuremath{T}}
+\glsxtrnewsymbol[description={TODO},user1={\textsf{id}}]{id}{\textsf{id}}
+\glsxtrnewsymbol[description={TODO},user1={\ensuremath{\circ}}]{compose}{\ensuremath{\circ}}
+\glsxtrnewsymbol[description={Unit of a monad},user1={\ensuremath{\eta}}]{monadUnit}{\ensuremath{\eta}}
 \glsxtrnewsymbol[description={TODO}]{sharp}{\ensuremath{\sharp}}
-\glsxtrnewsymbol[description={TODO}]{ev}{\textsf{ev}}
-\glsxtrnewsymbol[description={TODO}]{Set}{\textsf{Set}}
+\glsxtrnewsymbol[description={TODO},user1={\textsf{ev}}]{ev}{\textsf{ev}}
+\glsxtrnewsymbol[description={TODO},user1={\textsf{Set}}]{Set}{\textsf{Set}}
 \glsxtrnewsymbol[description={TODO}]{Env}{\ensuremath{\rho}}
 \glsxtrnewsymbol[description={TODO}]{terminal}{\ensuremath{\top}}
 \glsxtrnewsymbol[description={TODO}]{varPresheaf}{\ensuremath{V}}
@@ -116,7 +125,7 @@
 \glsxtrnewsymbol[description={TODO}]{jumpMVal}{\underline{\textsf{jump}}}
 \glsxtrnewsymbol[description={TODO}]{cloMVal}{\underline{\textsf{clo}}}
 \glsxtrnewsymbol[description={TODO}, user1={\ensuremath{K}}]{Stack}{\ensuremath{K}}
-\glsxtrnewsymbol[description={TODO}, user1={\ensuremath{\pi_1}}, user2={\ensuremath{\pi_2}}]{proj}{\ensuremath{\pi_i}}
+\glsxtrnewsymbol[description={TODO}, user1={\ensuremath{\pi_1}}, user2={\ensuremath{\pi_2}}, user3={\ensuremath{\pi}}]{proj}{\ensuremath{\pi_i}}
 \newcommand\STATE[3]{\ensuremath{\langle #1\,|\,#2\,|\,#3 \rangle}}
 \newcommand\STATEV[2]{\ensuremath{\langle #1\,|\,#2 \rangle}}
 \newcommand\STACK[3]{\ensuremath{[ #1, #2 ] :: #3}}
@@ -142,8 +151,6 @@
 \newcommand\glsi[1]{\glshyperlink[\glsentryuseri{#1}]{#1}\glsadd{#1}\xspace}
 \newcommand\glsii[1]{\glshyperlink[\glsentryuserii{#1}]{#1}\glsadd{#1}\xspace}
 \newcommand\glsiii[1]{\glshyperlink[\glsentryuseriii{#1}]{#1}\glsadd{#1}\xspace}
-
-\newcommand\SHARP[1]{{#1}^{\gls{sharp}}}
 
 \newcommand\LSEM{\llbracket}
 \newcommand\RSEM{\rrbracket}
