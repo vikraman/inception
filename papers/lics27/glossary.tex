@@ -54,7 +54,7 @@
 
 \glsxtrnewsymbol[type=theme-syntax, description={Right injection}]{InrOp}{\ensuremath{\mathsf{inr}}}
 
-\glsxtrnewsymbol[type=theme-syntax, description={Case expression},user1={\ensuremath{\mathsf{case}}},user2={\ensuremath{\mathsf{of}}}]{CaseOp}{\ensuremath{\mathsf{case}\; V \;\mathsf{of}\; (\dots)}}
+\glsxtrnewsymbol[type=theme-syntax, description={Case expression},user1={\ensuremath{\mathsf{case}}},user2={\ensuremath{\mathsf{of}}},user3={\ensuremath{\mathsf{case}\; V \;\mathsf{of}\; (\mathsf{inl}\, x.M , \mathsf{inr}\, y.N)}}]{CaseOp}{\ensuremath{\mathsf{case}\; V \;\mathsf{of}\; (\dots)}}
 
 \glsxtrnewsymbol[type=theme-syntax, description={Co-abstraction operator}]{ColamOp}{\ensuremath{\widetilde{\lambda}}}
 
@@ -180,6 +180,8 @@
 
 \newcommand\LSEM{\llbracket}
 \newcommand\RSEM{\rrbracket}
+
+\newcommand\STLC{{STLC}\xspace}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Custom glossary style

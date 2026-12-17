@@ -1,4 +1,124 @@
+\newcommand{\gf}[1]{{\color{blue} #1}}
+
+The inception calculus presented in this paper is built on top of a fine-grained variant of \STLC with a unit type, products and sums, distinguishing between \emph{values} and \emph{computations} in the sense of Levy \cite{levyCallByPushValue2001}.
+Note that there is a subtle difference between values in this sense and (strongly) \emph{evaluated} terms (\ie including the evaluation of all subterms) --- variables are considered values too and only the top constructor of a term determines whether it is a value or a computation.
+In the case of closed terms, values coincide with weakly evaluated terms.
+In this document we will use the notion of value exclusively in the sense of Levy.
+Setting up this calculus in a fine-grained manner enforces a CBV evaluation order already at the type level and simplifies the denotational semantics when adding effects (\cf \cite[Section 2.6.6]{levyCallByPushValue2001}).
+We will start by formally defining the syntax of this base language in \Cref{sec:EffCalcSyntax} and then proceed by giving it a denotational semantics in \Cref{sec:EffCalcSemantics}.
+
+\begin{figure}[!ht]
+
+\begin{subfigure}{0.97\linewidth}
+  \begin{align*}
+    \text{Contexts:} && \glsi{Ctx}, \glsii{Ctx}, \glsiii{Ctx} &:=\;
+    \gls{EmptyCtx} \mid \glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsi{Var} \colon \glsi{Type}\\
+    \text{Types:} && \glsi{Type}, \glsii{Type}, \glsiii{Type} &:=\; \gls{UnitType} \mid \gls{ArrowType} \mid \gls{ProdType} \mid \gls{SumType}
+    \\
+    \text{Pure terms:} && \glsi{Pure}, \glsii{Pure} &:=\; \glsi{Var} \mid \tmUnit \mid \tmLam{\glsi{Var}}{\glsi{Comp}} \mid \tmPair{\glsi{Pure}}{\glsii{Pure}} \mid \tmInl{\glsi{Pure}} \mid \tmInr{\glsi{Pure}}
+    \\
+    \text{Effectful terms:} && \glsi{Comp}, \glsii{Comp} &:=\; \tmReturn{\glsi{Pure}} \mid \tmTo{\glsi{Comp}}{\glsi{Var}}{\glsii{Comp}} \mid \tmApp{\glsi{Pure}}{\glsii{Pure}}\\
+        &&&\quad\quad \mid \tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}} \mid \tmCase{\glsi{Pure}}{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\glsii{Comp}}
+  \end{align*}
+  \caption{Grammar for contexts, types, and terms}
+  \label{fig:base-terms-a}
+\end{subfigure}
+
+\begin{subfigure}{0.95\linewidth}
+  \begin{mathpar}
+    \inferrule
+      {(\glsi{Var} \colon \glsi{Type}) \mathbin{\glsi{Member}} \glsi{Ctx}}
+      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Var} \colon \glsi{Type}}
+
+    \inferrule
+      {\glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsi{Var} \colon \glsi{Type}
+        \mathbin{\glsi{CompJudge}} \glsi{Comp} \colon \glsii{Type}}
+      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \tmLam{\glsi{Var}}{\glsi{Comp}}
+        \colon \glsi{Type} \mathbin{\glsi{ArrowType}} \glsii{Type}}
+
+    \inferrule
+      { }
+      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \tmUnit \colon \gls{UnitType}}
+
+    \inferrule
+      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} \colon \glsi{Type} \\
+        \glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsii{Pure} \colon \glsii{Type}}
+      {\glsi{Ctx} \mathbin{\glsi{PureJudge}}
+        \tmPair{\glsi{Pure}}{\glsii{Pure}} \colon \glsi{Type} \mathbin{\glsi{ProdType}} \glsii{Type}}
+
+    \inferrule
+      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} \colon \glsi{Type}}
+      {\glsi{Ctx} \mathbin{\glsi{PureJudge}}
+        \tmInl{\glsi{Pure}} \colon \glsi{Type} \mathbin{\glsi{SumType}} \glsii{Type}}
+
+    \inferrule
+      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} \colon \glsii{Type}}
+      {\glsi{Ctx} \mathbin{\glsi{PureJudge}}
+        \tmInr{\glsi{Pure}} \colon \glsi{Type} \mathbin{\glsi{SumType}} \glsii{Type}}
+
+  \end{mathpar}
+  \caption{Typing rules for values}
+  \label{fig:base-terms-b}
+\end{subfigure}
+
+\begin{subfigure}{0.95\linewidth}
+  \begin{mathpar}
+    \inferrule
+      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} \colon \glsi{Type}}
+      {\glsi{Ctx} \mathbin{\glsi{CompJudge}} \tmReturn{\glsi{Pure}} \colon \glsi{Type}}
+
+    \inferrule
+      {\glsi{Ctx} \mathbin{\glsi{CompJudge}} \glsi{Comp} \colon \glsi{Type} \\
+        \glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsi{Var} \colon \glsi{Type}
+        \mathbin{\glsi{CompJudge}} \glsii{Comp} \colon \glsii{Type}}
+      {\glsi{Ctx} \mathbin{\glsi{CompJudge}}
+        \tmTo{\glsi{Comp}}{\glsi{Var}}{\glsii{Comp}} \colon \glsii{Type}}
+
+    \inferrule
+      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} \colon \glsi{Type}
+        \mathbin{\glsi{ArrowType}} \glsii{Type} \\ \glsi{Ctx}
+        \mathbin{\glsi{PureJudge}} \glsii{Pure} \colon \glsi{Type}}
+      {\glsi{Ctx} \mathbin{\glsi{CompJudge}} \tmApp{\glsi{Pure}}{\glsii{Pure}}
+        \colon \glsii{Type}}
+
+    \inferrule
+      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} \colon \glsi{Type}
+        \mathop{\glsi{ProdType}} \glsii{Type} \\ \glsi{Ctx}
+        \mathbin{\glsi{CtxCons}} \glsi{Var} \colon \glsi{Type}
+        \mathbin{\glsi{CtxCons}} \glsii{Var} \colon \glsii{Type}
+        \mathbin{\glsi{CompJudge}} \glsi{Comp} \colon \glsiii{Type}}
+      {\glsi{Ctx} \mathbin{\glsi{CompJudge}}
+        \tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}} \colon \glsiii{Type}}
+
+    \inferrule
+      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} \colon \glsi{Type}
+        \mathop{\glsi{SumType}} \glsii{Type} \\
+        \glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsi{Var} \colon \glsi{Type} 
+        \mathbin{\glsi{CompJudge}} \glsi{Comp} \colon \glsiii{Type} \\
+        \glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsii{Var} \colon \glsii{Type} 
+        \mathbin{\glsi{CompJudge}} \glsii{Comp} \colon \glsiii{Type} \\
+        }
+      {\glsi{Ctx} \mathbin{\glsi{CompJudge}}
+        \tmCase{\glsi{Pure}}{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\glsii{Comp}} \colon \glsiii{Type}} 
+
+  \end{mathpar}
+  \caption{Typing rules for computations}
+  \label{fig:base-terms-c}
+\end{subfigure}
+
+\caption{Fine-grained base calculus}
+\label{fig:base-terms}
+\end{figure}
+
 \subsubsection{Syntax}\label{sec:EffCalcSyntax}
+
+The \gf{(effect-free)} base language has types \gls{UnitType}, \gls{ArrowType}, \gls{ProdType} and \gls{SumType} (i.e.\ unit type, function type, product type and sum type, respectively).
+The letters \glsi{Type}, \glsii{Type} and \glsiii{Type} are used as type variables.
+Every term lives in a context (denoted by \glsi{Ctx}, \glsii{Ctx} or \glsiii{Ctx}), which is a list of types (uniquely associated with variables).
+The Agda formalisation accompanying this publication uses De Bruijn indices for this purpose, but for the human reader (uniquely) named variables tend to be preferable.
+Values are either variables, the unit value, lambda abstractions, pairs or injections.
+Computations are \gls{ReturnOp} (coercing a value into a computation), \gls{PushOp} (for sequencing computations), \gls{AppOp} (function application), \gls{PmOp} (pattern matching on products) and \glsiii{CaseOp} (case eliminator for sums).
+\Cref{fig:base-terms} shows the grammar and typing rules of this base language.
 
 \subsubsection{Semantics}\label{sec:EffCalcSemantics}
 
