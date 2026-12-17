@@ -215,21 +215,21 @@ Intuitively, these equations can be understood as follows:
 
 We now introduce our running example that we will keep coming back to in the following sections.
 
-\begin{example}
+\begin{example}\label{ex:syntax-a}
   Consider the inception calculus from \Cref{fig:inc-terms}, instantiated with the tuple $(\mathbb{N}, \{\gls{dataPlus}\} , \opArity{\_} = \{\gls{dataPlus} \mapsto 2\}, \opSem{\_} = \{n \mathop{\glsi{dataPlus}} m \mapsto n + m\})$ so that our data is given by the set of natural numbers on which we can perform the operation of addition.
   To improve readibility we use notation like $\glsi{Var} \mathop{\glsi{dataPlus}} 1$ instead of $\tmOp{\glsi{dataPlus}}{\glsi{Var}, \tmDat{1}}$.
   Furthermore, we will omit the subscripts of \gls{IncOp} and \gls{RecOp} when they can be inferred. 
   The following program type checks as $\gls{EmptyCtx}
-  \mathbin{\glsi{CompJudge}} {\glsi{Comp}}_{\textsf{Ex1}} \colon \gls{ParamType}$.
+  \mathbin{\glsi{CompJudge}} {\glsi{Comp}}_{\textsf{Ex}} \colon \gls{ParamType}$.
   \[
     \begin{aligned}
-      {\glsi{Comp}}_{\textsf{Ex1}} := {}& \tmTo{\tmReturn{(\tmLam{{\glsi{Var}}_1}{\tmReturn{({\glsi{Var}}_1 \mathop{\glsi{dataPlus}} 1)}})}}{{\glsii{Var}}_1}{} \\
+      {\glsi{Comp}}_{\textsf{Ex}} := {}& \tmTo{\tmReturn{(\tmLam{{\glsi{Var}}_1}{\tmReturn{({\glsi{Var}}_1 \mathop{\glsi{dataPlus}} 1)}})}}{{\glsii{Var}}_1}{} \\
       & \tmInc
           {\glsiii{Var}}{\tmTo{\tmRec{\glsiii{Var}}{2}}{{\glsii{Var}}_2}{\tmReturn{5}}}
           {{\glsi{Var}}_2}{\tmApp{{\glsii{Var}}_1}{{\glsi{Var}}_2}}
     \end{aligned}
   \]
-  To equip the reader with some intuition for the following sections, we briefly outline the intended computational behaviour of ${\glsi{Comp}}_{\textsf{Ex1}}$.
+  To equip the reader with some intuition for the following sections, we briefly outline the intended computational behaviour of ${\glsi{Comp}}_{\textsf{Ex}}$.
   The program is a sequence of two computations: $\tmReturn{(\tmLam{{\glsi{Var}}_1}{\tmReturn{({\glsi{Var}}_1 \mathop{\glsi{dataPlus}} 1)}})}$ and $\tmInc{\glsiii{Var}}{\tmTo{\tmRec{\glsiii{Var}}{2}}{{\glsii{Var}}_2}{\tmReturn{5}}}{{\glsi{Var}}_2}{\tmApp{{\glsii{Var}}_1}{{\glsi{Var}}_2}}$.
   The first computation immediately returns a function that adds $1$ to its argument.
   This function is assigned to the variable ${\glsii{Var}}_1$, which is bound in the second computation.
@@ -238,8 +238,51 @@ We now introduce our running example that we will keep coming back to in the fol
   The first branch is the default one and is a sequence of the computations $\tmRec{\glsiii{Var}}{2}$ and $\tmReturn{5}$.
   The first of these computations, $\tmRec{\glsiii{Var}}{2}$, aborts computation on the default branch by jumping back to the branching point labelled by $\glsiii{Var}$ and passes the value $2$ in the variable ${\glsi{Var}}_2$ to the alternative branch.
   On the alternative branch $\tmApp{{\glsii{Var}}_1}{{\glsi{Var}}_2}$ applies the function $\tmLam{{\glsi{Var}}_1}{\tmReturn{({\glsi{Var}}_1 \mathop{\glsi{dataPlus}} 1)}}$ to the passed data $2$ and eventually returns $3$.
+\end{example}
 
-\mfnote{\ldots also do this with the equational theory \ldots}
+\begin{example}
+  The computational behaviour of \runningEx from Example~\ref{ex:syntax-a} can also be illustrated by the equational theory from \Cref{fig:inc-eq}.
+  Consider the subterm ${\tmTo{\tmRec{\glsiii{Var}}{2}}{{\glsii{Var}}_2}{\tmReturn{5}}}$ on the default branch under the \gls{IncOp} operator of \runningEx.
+  By the first algebraicity law from \Cref{fig:inc-eq-alg} we get the following equation:
+  \[
+    \eqComp
+      {{\gls{EmptyCtx} \ctxCons {\glsii{Var}}_1 : \gls{ParamType} \ctxCons \glsiii{Var} : \gls{LabelType}}}
+      {\tmTo{\tmRec{\glsiii{Var}}{2}}{{\glsii{Var}}_2}{\tmReturn{5}}}
+      {\tmRec{\glsiii{Var}}{2}}
+      {\gls{ParamType}}
+  \]
+  By congruence \gf{(TODO in appendix)} of the equational theory, we get:
+  \[
+    \eqComp
+      {\gls{EmptyCtx} \ctxCons {\glsii{Var}}_1 : \gls{ParamType}}
+      {\tmInc
+          {\glsiii{Var}}{\tmTo{\tmRec{\glsiii{Var}}{2}}{{\glsii{Var}}_2}{\tmReturn{5}}}
+          {{\glsi{Var}}_2}{\tmApp{{\glsii{Var}}_1}{{\glsi{Var}}_2}}}
+      {\tmInc
+          {\glsiii{Var}}{\tmRec{\glsiii{Var}}{2}}
+          {{\glsi{Var}}_2}{\tmApp{{\glsii{Var}}_1}{{\glsi{Var}}_2}}}
+      {\gls{ParamType}}
+  \]
+  Then, by the substitution rule (\Cref{fig:inc-eq-subst}), we get:
+  \[
+    \eqComp
+      {\gls{EmptyCtx} \ctxCons {\glsii{Var}}_1 : \gls{ParamType}}
+      {\tmInc
+          {\glsiii{Var}}{\tmRec{\glsiii{Var}}{2}}
+          {{\glsi{Var}}_2}{\tmApp{{\glsii{Var}}_1}{{\glsi{Var}}_2}}}
+      {\tmApp{{\glsii{Var}}_1}{2}}
+      {\gls{ParamType}}
+  \]
+  Using congruence again, we arrive at the following equation:
+  \[
+    \eqComp
+      {\gls{EmptyCtx}}
+      {{\glsi{Comp}}_{\textsf{Ex}}}
+      {\tmTo{\tmReturn{(\tmLam{{\glsi{Var}}_1}{\tmReturn{({\glsi{Var}}_1 \mathop{\glsi{dataPlus}} 1)}})}}{{\glsii{Var}}_1}{\tmApp{{\glsii{Var}}_1}{2}}}
+      {\gls{ParamType}}
+  \]
+  Using the standard equations for sequencing \gf{(TODO in appendix)}, we can finally verify that $\eqComp{\gls{EmptyCtx}}{{\glsi{Comp}}_{\textsf{Ex}}}{\tmReturn{2 \mathop{\glsi{dataPlus}} 1)}}{\gls{ParamType}}$.
+  \gf{(TODO: add equations for data in appendix and in agda code as well)}
 \end{example}
 
 \gfnote{\ldots mention that weakening is left implicit (somewhere earlier in the document) \ldots}
