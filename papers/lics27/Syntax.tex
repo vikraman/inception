@@ -1,63 +1,32 @@
-% fine grained: pure/effectful
-% synonyms:
-% - effectful term / computation
-% naming conventions:
-% - M/N for computations
-% - V/W for effectful terms
-% pure STLC-based calculus with products and some data
-% correspondence to formalisation (see appendix)
+% \mfnote{
+%   We should have this subsubsection in \texttt{BackgroundEffCal.tex} under
+%   \texttt{Syntax}.  It could also become an appendix if we are in need of
+%   space.  
+% }
+% 
+% When setting up the syntax and typing rules of the inception calculus, we do
+% so keeping the intended categorical semantics and a CBV evaluation order in
+% mind.  We therefore set up the typing rules in a fine-grained manner
+% distinguishing between pure and effectful terms (synonymously referred to as
+% \emph{values} and \emph{computations}, respectively) at the type level
+% \cite{levyCallByPushValue2001}.
+% This setup corresponds to the different treatment of values and computations
+% in the categorical semantics and enforces the intended CBV evaluation order. 
+% 
+% \mfnote{
+%   Need to separate the effectful calculus stuff from the inception calculus
+%   stuff below and move the latter to the next subsubsection.  Please let me
+%   know once you've done this.
+% }
+%
 
-\subsubsection{Effectful calculus}
-\label{sec:EffectfulCalculus}
+%\mfnote{
+%  \ldots introduce it as an extension of the effectful calculus \ldots
+%}
 
-\mfnote{
-  We should have this subsubsection in \texttt{BackgroundEffCal.tex} under
-  \texttt{Syntax}.  It could also become an appendix if we are in need of
-  space.  
-}
-
-When setting up the syntax and typing rules of the inception calculus, we do
-so keeping the intended categorical semantics and a CBV evaluation order in
-mind.  We therefore set up the typing rules in a fine-grained manner
-distinguishing between pure and effectful terms (synonymously referred to as
-\emph{values} and \emph{computations}, respectively) at the type level
-\cite{levyCallByPushValue2001}.
-This setup corresponds to the different treatment of values and computations
-in the categorical semantics and enforces the intended CBV evaluation order. 
-
-\mfnote{
-  Need to separate the effectful calculus stuff from the inception calculus
-  stuff below and move the latter to the next subsubsection.  Please let me
-  know once you've done this.
-}
-
-\Cref{fig:eff-terms} shows the grammar and the typing rules for pure and effectful
-terms of the inception calculus.  We follow the convention of using the
-letters \glsi{Pure} and \glsii{Pure} for values and \glsi{Comp} and
-\glsii{Comp} for computations.
-Type variables will be denoted by \glsi{Type}, \glsii{Type} and \glsiii{Type}.
-For the presentation of the inception calculus in this paper we chose base types \gls{UnitType}, \gls{LabelType}, \gls{ParamType} (denoting the unit type, the type of labels and the type of parameters passed by \gls{RecOp} to the alternative branch of \gls{IncOp}, respectively).
-Furthermore, we have products (\gls{ProdType}) and function types (\gls{ArrowType}).
-
-The syntax is parametrised by a tuple $(\gls{Data}, \gls{Ops}, \glsii{arity}, \glsiii{opsem})$, where \gls{Data} is a set of data, \gls{Ops} a set of operators, $\glsii{arity} : \gls{Ops} \to \mathbb{N}$) an arity function and $\glsiii{opsem}$ assigns to each $\gls{op} \in \gls{Ops}$, an interpretation $\opSem{\gls{op}} : {\gls{Data}}^{\opArity{\gls{op}}} \to \gls{Data}$.
-In the abstract setting, elements of \gls{Data} are denoted by the letter \gls{data}.
-Values are variables (\gls{Var}), the point $\tmUnit$, abstractions over a computation $\tmLam{\glsi{Var}}{\glsi{Comp}}$, pairs of values $\tmPair{\glsi{Pure}}{\glsii{Pure}}$, data $\tmDat{\gls{data}}$ or an operation applied to a tuple of data matching the arity of the operator $\tmOp{\gls{op}}{{\glsi{Pure}}_1 ,\, \dots ,\, {\glsi{Pure}}_{\opArity{\gls{op}}}}$.
-As usual, lambda abstractions are regarded as values and thus pause computations, turning them into \emph{thunks} that can be passed around (e.g.\ as arguments to other functions).
-Computations are applications, \gls{IncOp}, \gls{RecOp}, returns, sequencing and pattern matching.
-The application $\tmApp{\glsi{Pure}}{\glsii{Pure}}$ is the usual lambda application, resuming a thunk with an argument.
-\gls{IncOp} and \gls{RecOp} are the new \emph{incept} and \emph{recall} operators for branching and jumping with an argument, respectively.
-$\tmReturn{\glsi{Pure}}$ coerces a value into a computation and $\tmTo{\glsi{Comp}}{\glsi{Var}}{\glsii{Comp}}$ sequences computations: if $\glsi{Comp}$ evaluates to $\tmReturn{\glsii{Pure}}$, it continues as $\glsii{Comp}$ with $\glsi{Var}$ bound to $\glsii{Pure}$.
-Finally, $\tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}}$ is the pattern-match operator for eliminating products, binding the components of $\glsi{Pure}$ to $\glsi{Var}$ and $\glsii{Var}$ in $\glsi{Comp}$.
-
-\clearpage
-\subsubsection{Inception calculus}
-
-\mfnote{
-  \ldots introduce it as an extension of the effectful calculus \ldots
-}
+The inception calculus is an extension of the fine-grained base calculus presented in \Cref{sec:BackgroundEffCalc}.
 
 \begin{figure}[!ht]
-
 \begin{subfigure}{0.97\linewidth}
   \begin{align*}
     \text{Types:} && \glsi{Type}, \glsii{Type}, \glsiii{Type} &:=\;
@@ -124,6 +93,15 @@ Finally, $\tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}}$ is the patte
 \caption{Inception calculus}
 \label{fig:inc-terms}
 \end{figure}
+
+The calculus is parametrised by a tuple $(\gls{Data}, \gls{Ops}, \glsii{arity}, \glsiii{opsem})$, where \gls{Data} is a set of data, \gls{Ops} a set of operators, $\glsii{arity} : \gls{Ops} \to \mathbb{N}$ an arity function and $\glsiii{opsem}$ assigns to each $\gls{op} \in \gls{Ops}$, an interpretation $\opSem{\gls{op}} : {\gls{Data}}^{\opArity{\gls{op}}} \to \gls{Data}$.
+To the types in \Cref{fig:base-terms-a} we add a type \gls{LabelType} for labels of branching points and a type \gls{ParamType} for elements of the data by which the calculus is parametrised.
+Elements of \gls{Data} are regarded as values and data variables are denoted by the letter \gls{data}. 
+Every operator $\gls{op} \in \gls{Ops}$ of arity $\opArity{\gls{op}}$ also constructs a value $\tmOp{\gls{op}}{{\glsi{Pure}}_1 ,\, \dots ,\, {\glsi{Pure}}_{\opArity{\gls{op}}}}$.
+
+\gls{IncOp} and \gls{RecOp} are the new \emph{incept} and \emph{recall} operators for branching and jumping with an argument, respectively.
+Similar to \gls{SubOp} and \gls{VarOp} in the substitution calculus (\cf \Cref{sec:InceptionCalculus}), \tmInc{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\glsii{Comp}} introduces a branching point labelled by \glsi{Var} with a \emph{default branch} \glsi{Comp} and an \emph{alternative branch} \glsii{Comp}, which has a free variable \glsii{Var}.
+\tmRec{\glsi{Pure}}{\glsii{Pure}} jumps to a branching point labelled by the variable that \glsi{Pure} evaluates to and assigns (the result of evaluating) \glsii{Pure} to the free variable on the alternative branch.
 
 \mfnote{\ldots add equational theory with intuitive explanation \ldots}
 
