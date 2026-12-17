@@ -327,3 +327,12 @@ html/**
 
 # ci paper drafts
 papers/*/dist/
+
+# glossary intermediate files
+*.syi
+*.syo
+*.tpi
+*.tpo
+*.mci
+*.mco
+*.tpo
