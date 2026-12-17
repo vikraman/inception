@@ -106,14 +106,15 @@ We will start by formally defining the syntax of this base language in \Cref{sec
   \label{fig:base-terms-c}
 \end{subfigure}
 
-\caption{Fine-grained effect-free calculus}
+\caption{Fine-grained base calculus}
 \label{fig:base-terms}
 \end{figure}
 
 \subsubsection{Syntax}\label{sec:EffCalcSyntax}
 
-The \gf{(effect-free)} base language has types \gls{UnitType}, \gls{ArrowType}, \gls{ProdType} and \gls{SumType} (i.e.\ unit type, function type, product type and sum type, respectively).
+The (effect-free) base language has types \gls{UnitType}, \gls{ArrowType}, \gls{ProdType} and \gls{SumType} (i.e.\ unit type, function type, product type and sum type, respectively).
 The letters \glsi{Type}, \glsii{Type} and \glsiii{Type} are used as type variables.
+For terms, we follow the convention of using the letters \glsi{Pure} and \glsii{Pure} for values and \glsi{Comp} and \glsii{Comp} for computations.
 Every term lives in a context (denoted by \glsi{Ctx}, \glsii{Ctx} or \glsiii{Ctx}), which is a list of types (uniquely associated with variables).
 The Agda formalisation accompanying this publication uses De Bruijn indices for this purpose, but for the human reader (uniquely) named variables tend to be preferable.
 Values are either variables, the unit value, lambda abstractions, pairs or injections.
