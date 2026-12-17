@@ -1,7 +1,7 @@
 Equational systems provide a flexible formalism for the abstract specification
-of a algebraic-like structure that supports free constructions 
+of an algebraic-like structure that supports free constructions 
 %, and hence monads, 
-under standard assumptions~\cite{FioreHur,FiorePittsSteenkamp}.  
+under standard assumptions~\cite{fioreConstructionFreeAlgebras2009,fioreQuotientsInductiveTypes2022}.  
 %
 This sections recalls the needed basic monadic theory of equational systems.
 
@@ -24,7 +24,7 @@ $U_F = U_G\circ H$.
 In outline, an equational system is a parallel pair of functors between
 categories of functor algebras over a base category.
 
-\begin{definition}[Equational system~\cite{FioreHur}]
+\begin{definition}[Equational system~\cite{fioreConstructionFreeAlgebras2009}]
 An equational system $E=(F,G;L,R)$ on a category $\lscat S$ consists of two
 endofunctors $F, G$ on $\lscat S$ and a parallel pair of functors 
 $L, R \colon \alg{F}{S}\to\alg{G}{S}$ over $\lscat S$.
@@ -38,7 +38,7 @@ $F$-algebras $(A,\alpha)$ such that $L(A,\alpha) = R(A,\alpha)$.
   \ldots presentable categories and accessible functors \ldots
 }
 
-\begin{theorem}[{\protect\cite[Sections~5 and~6]{FioreHur}}]
+\begin{theorem}[{\protect\cite[Sections~5 and~6]{fioreConstructionFreeAlgebras2009}}]
 \label{Theorem:EquationalSystemMonadicity}
 Let $E = (F,G;L,R)$ be an equational system on a presentable category 
 $\lscat S$ with $F$ and $G$ accessible.  Then, the embedding 

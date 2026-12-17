@@ -1,18 +1,18 @@
-The theory of algebraic effects~\cite{PlotkinPower} further advocates the
+The theory of algebraic effects~\cite{plotkinSemanticsAlgebraicOperations2001} further advocates the
 consideration of computational monads that arise from algebraic theories.  In
 this context, the operators of a theory turn into computational constructs
 whose behavioural laws are specified by the equational presentation of the
 theory.  The inception calculus was designed from first principles from this
-viewpoint from the theory of inception algebras~\cite{FioreIHP}
-(Section~\ref{subsubsection:SemanticsInceptionAlgebras}) within the framework
-of equational systems~\cite{FioreHur}
-(Section~\ref{subsubsection:SemanticsStrongEquationalSystems}).
+viewpoint from the theory of inception algebras~\cite{fioreAlgebraicTheoriesControl2014}
+(Section~\ref{sec:SemanticsInceptionAlgebras}) within the framework
+of equational systems~\cite{fioreConstructionFreeAlgebras2009}
+(Section~\ref{sec:SemanticsStrongEquationalSystems}).
 
 \subsubsection{Strong equational systems}
-\label{subsubsection:SemanticsStrongEquationalSystems}
+\label{sec:SemanticsStrongEquationalSystems}
 
 This section extends the monadic theory of equational systems
-(Section~\ref{Subsection:EquationalSystems}) to incorporate strong monads as
+(Section~\ref{sec:EquationalSystems}) to incorporate strong monads as
 it is needed for the modelling of effectful computation.
 
 \begin{definition}
@@ -127,7 +127,7 @@ $X\times Y$.
 \end{proof}
 
 \subsubsection{Inception algebras}
-\label{subsubsection:SemanticsInceptionAlgebras}
+\label{sec:SemanticsInceptionAlgebras}
 
 \begin{notation}
 In a cartesian closed category, we write $\pi_1\colon A_1\times A_2\to A_1$
@@ -138,12 +138,12 @@ $\lambda(f) \colon A'\to B^{A}$ be the exponential transposes respectively
 abstracting on the first and second arguments.
 \end{notation}
 
-\begin{definition}[Inception algebra~\cite{FioreIHP}]
+\begin{definition}[Inception algebra~\cite{fioreAlgebraicTheoriesControl2014}]
 \label{Definition:InceptionAlgebra}
 For exponentiable objects $L$ and $P$ in a cartesian category, an
 $(L,P)$-inception algebra is a structure
 \[
-\mathrm{rec} \colon L\times P \to A \leftarrow A^L\times A^P \colon \mathrm{inc}
+{\rec} \colon L\times P \to A \leftarrow A^L\times A^P \colon {\inc}
 \]
 satisfying the following laws (expressed both in the internal language and
 diagrammatically):\\[2mm]
@@ -154,9 +154,9 @@ $\begin{array}{ll}
 \qquad
 p\colon P , h\colon A^P
 \vdash
-\mathrm{inc}
+{\inc}
  \big(\,
-   \lambda\,{i\colon\!L}.\ \mathrm{rec}(i,p) 
+   \lambda\,{i\colon\!L}.\ {\rec}(i,p) 
    \,,\, 
    h 
  \,\big)
@@ -165,9 +165,9 @@ p\colon P , h\colon A^P
  \colon A
 & \qquad 
 \begin{array}{c}\xymatrix{
-  P\times A^P \ar[d]_-{\lambda'(\mathrm{rec})\times\mathrm{id}} 
-  \ar[dr]^-{\mathrm{ev}} \\
-  A^L \times A^P \ar[r]_-{\mathrm{inc}} & A
+  P\times A^P \ar[d]_-{\lambda'({\rec})\times{\id}} 
+  \ar[dr]^-{{\ev}} \\
+  A^L \times A^P \ar[r]_-{{\inc}} & A
 }\end{array}
 \end{array}$
 %
@@ -177,14 +177,14 @@ $\begin{array}{ll}
 \mathrm{(extensionality)}
 \\ \qquad
 f\colon A^L, i\colon L \vdash 
-\mathrm{inc}\big(\, f \,,\, \lambda\,{p\colon\!P}.\ \mathrm{rec}(i,p) \,\big)
+{\inc}\big(\, f \,,\, \lambda\,{p\colon\!P}.\ {\rec}(i,p) \,\big)
 = 
 f(i) \colon A
 & \qquad
 \begin{array}{c}\xymatrix{
-  A^L\times L \ar[d]_-{\mathrm{id}\times\lambda(\mathrm{rec})} 
-  \ar[dr]^-{\mathrm{ev}} \\
-  A^L \times A^P \ar[r]_-{\mathrm{inc}} & A
+  A^L\times L \ar[d]_-{{\id}\times\lambda({\rec})} 
+  \ar[dr]^-{{\ev}} \\
+  A^L \times A^P \ar[r]_-{{\inc}} & A
 }\end{array}
 \end{array}$
 %
@@ -195,11 +195,11 @@ $\begin{array}{ll}
 \\
 \qquad
 a\colon A, h\colon A^P 
-\vdash \mathrm{inc}(\, \lambda\,{i\colon\!L}.\ a \,,\, h \,) =  a \colon A
+\vdash {\inc}(\, \lambda\,{i\colon\!L}.\ a \,,\, h \,) =  a \colon A
 & \qquad\qquad\qquad
 \begin{array}{c}\xymatrix{
-  A\times A^P \ar[d]_-{\lambda(\pi_1)\times\mathrm{id}} \ar[dr]^-{\pi_1} \\
-  A^L \times A^P \ar[r]_-{\mathrm{inc}} & A
+  A\times A^P \ar[d]_-{\lambda(\pi_1)\times{\id}} \ar[dr]^-{\pi_1} \\
+  A^L \times A^P \ar[r]_-{{\inc}} & A
 }\end{array}
 \end{array}$
 %
@@ -212,24 +212,24 @@ $\begin{array}{l}
 f\colon (A^L\times A^P)^{\color{blue}L} , h\colon A^{\color{blue}P}
 \\[1mm]
 \qquad\qquad \vdash \
-{\color{blue}\mathrm{inc}}
+{\color{blue}{\inc}}
   \big( \,
-    \lambda\,{i\colon\!{\color{blue}L}}.\,\mathrm{inc} (f\,i) 
+    \lambda\,{i\colon\!{\color{blue}L}}.\,{\inc} (f\,i) 
     \, , \,
     h
   \, \big)
 \\[1mm]
 \qquad\qquad\qquad = \,
-  \mathrm{inc}\big(\,
+  {\inc}\big(\,
     \lambda\,{j\colon\!L}.\,
-      {\color{blue}\mathrm{inc}}\big(\,
+      {\color{blue}{\inc}}\big(\,
         \lambda\,{i\colon\!{\color{blue}L}}.\,\pi_1(f\,i)\,j
         \,,\,
         h
       \,\big)
     \,,\,
       \lambda\,{p\colon\!P}.\,
-        {\color{blue}\mathrm{inc}}\big(\, \pi_2(f\,i)\,p ,\, h \,\big)
+        {\color{blue}{\inc}}\big(\, \pi_2(f\,i)\,p ,\, h \,\big)
     \,\big)
   \colon A
 \end{array}$
@@ -237,14 +237,14 @@ f\colon (A^L\times A^P)^{\color{blue}L} , h\colon A^{\color{blue}P}
 \[\quad
   \xymatrix@C45pt{
   (A^L \times A^P)^{\color{blue}L} \times A^{\color{blue}P} 
-  \ar[d]_-{\mathrm{inc}^{\color{blue}L}\times\mathrm{id}} \ar[r]
+  \ar[d]_-{{\inc}^{\color{blue}L}\times{\id}} \ar[r]
   & (A^{\color{blue}L}\times A^{\color{blue}P})^L \times 
   (A^{\color{blue}L}\times A^{\color{blue}P})^P
-  \ar[r]^-{{\color{blue}\mathrm{inc}}^L\times{\color{blue}\mathrm{inc}}^P} & 
-  A^L\times A^P \ar[d]^-{\mathrm{inc}}
+  \ar[r]^-{{\color{blue}{\inc}}^L\times{\color{blue}{\inc}}^P} & 
+  A^L\times A^P \ar[d]^-{{\inc}}
   \\
   A^{\color{blue}L} \times A^{\color{blue}P} 
-  \ar[rr]_-{{\color{blue}\mathrm{inc}}} & & A
+  \ar[rr]_-{{\color{blue}{\inc}}} & & A
 }\]
 \end{definition}
 
@@ -271,7 +271,7 @@ G(X)
 = P \times X^P + X^L\times L \, + X \times X^P + (X^L\times X^P)^L\times X^P
 \]
 and functors $L,R\colon \alg F S\to \alg G S$ mapping an $F$-algebra 
-$\big(\, A \,,\, [\mathrm{rec},\mathrm{inc}] \,\big)$ to the $G$-algebras
+$\big(\, A \,,\, [{\rec},{\inc}] \,\big)$ to the $G$-algebras
 \[
 L(A,\alpha) = \big(\,A\,,\,[l_s,l_e,l_w,l_a]\,\big)
 \enspace,\quad
@@ -304,10 +304,10 @@ As polynomial functors, the endofunctors $F$ and $G$ are canonically strong
 }%%% END HIDE !!!
 and one checks that the functors $L$ and $R$ are powerful noting that
 \begin{align*}
-\mathrm{rec}_{(A^X)} 
-&= \lambda(\mathrm{rec}_A\comp\pi_1) \colon L\times P \to A^X
+{\rec}_{(A^X)} 
+&= \lambda({\rec}_A\comp\pi_1) \colon L\times P \to A^X
 \\ 
-\mathrm{inc}_{(A^X)} 
+{\inc}_{(A^X)} 
 &= 
  (A^X)^L \times (A^X)^P 
    \xrightarrow\iso 
@@ -338,7 +338,7 @@ Proposition~\ref{Proposition:IncAlgEqSysIsStrong}.
 \sem{ \glsi{Ctx} \mathbin{\glsi{CompJudge}} {\gls{RecOp}}_{\glsi{Type}} 
       (\glsi{Pure}, \glsii{Pure}) \colon \glsi{Type} }
 =
-\mathrm{rec}_{T\sem{X}}
+{\rec}_{T\sem{X}}
 \comp
 \big\langle\,
 \sem{ \glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} \colon \gls{LabelType} }
@@ -352,7 +352,7 @@ Proposition~\ref{Proposition:IncAlgEqSysIsStrong}.
 \sem{ \glsi{Ctx} \mathbin{\glsi{CompJudge}} {\gls{IncOp}}_{\glsi{Type}} 
       (\glsi{Var}.\glsi{Comp} , \glsii{Var}.\glsii{Comp}) \colon \glsi{Type} }
 =
-\mathrm{inc}_{T\sem X}
+{\inc}_{T\sem X}
 \comp
 \big\langle\,
 \lambda
@@ -377,6 +377,6 @@ Proposition~\ref{Proposition:IncAlgEqSysIsStrong}.
 
 \begin{proposition}
 A $(V,1)$-inception algebra in $\Set^\F$ is equivalently a substitution
-algebra~\cite[Definition~???]{FiorePlotkinTuri}.
+algebra~\cite[Definition~3.1]{fioreAbstractSyntaxVariable1999}.
 \end{proposition}
 

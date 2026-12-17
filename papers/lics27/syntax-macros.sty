@@ -1,6 +1,18 @@
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{syntax-macros}
 
+% types
+\newcommand{\tyArrow}[2]{\ensuremath{#1 \mathbin{\glsi{ArrowType}} #2}}
+\newcommand{\tyProd}[2]{\ensuremath{#1 \mathbin{\glsi{ProdType}} #2}}
+\newcommand{\tySum}[2]{\ensuremath{#1 \mathbin{\glsi{ProdType}} #2}}
+
+\newcommand{\pureJudge}{\ensuremath{\mathbin{\glsi{PureJudge}}}}
+\newcommand{\compJudge}{\ensuremath{\mathbin{\glsi{CompJudge}}}}
+
+% contexts
+
+\newcommand{\ctxCons}{\ensuremath{\mathbin{\glsi{CtxCons}}}}
+
 % signature
 \newcommand{\opArity}[1]{\glsi{arity}#1\glsi{arity}}
 \newcommand{\opSem}[1]{\glsi{opsem}#1\glsii{opsem}}
@@ -29,5 +41,16 @@
 \newcommand{\tmCase}[5]{\glsi{CaseOp}\, #1 \;\glsii{CaseOp}\; (\gls{InlOp}\, #2.\,#3, \gls{InrOp}\, #4.\,#5)}
 \newcommand{\tmColam}[2]{\gls{ColamOp} #1.\,#2}
 \newcommand{\tmCoapp}[2]{#1 \mathbin{\glsi{CoappOp}} #2}
+
+% semantics
+\newcommand{\kleisliCat}[2]{\ensuremath{{#1}_{#2}}}
+\newcommand{\cccExpObj}[2]{\ensuremath{{#1}^{#2}}}
+\newcommand{\cccPairing}[2]{\ensuremath{\big\langle\, {#1} \,,\, {#2} \,\big\rangle}}
+\newcommand{\cccTimes}{\ensuremath{\mathbin{\glsi{cccTimes}}}}
+\newcommand{\compose}{\ensuremath{\mathbin{\glsi{compose}}}}
+\newcommand{\SHARP}[1]{{#1}^{\gls{sharp}}}
+
+\newcommand{\inc}{\glsi{incMorphS}}
+\newcommand{\rec}{\glsi{recMorphS}}
 
 \endinput

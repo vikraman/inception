@@ -1,5 +1,7 @@
 \documentclass[a4paper,UKenglish,cleveref]{lipics-v2021}
 
+\usepackage{morewrites}
+
 \bibliographystyle{plainurl}% the mandatory bibstyle
 
 \title{Inceptions: Jumps with data-passing} %TODO
@@ -50,6 +52,8 @@
 \usepackage[appendix=strip,bibliography=common]{apxproof}
 }
 
+\usepackage{mathpartir}
+
 \usepackage{stmaryrd} % for semantic brackets
 \usepackage{xspace}
 \usepackage{longtable}
@@ -58,8 +62,6 @@
 \usepackage{syntax-macros}
 \makeglossaries
 \overfullrule=5pt
-
-\usepackage{mathpartir}
 
 \usepackage{mfmacros}
 \usepackage{xypic}
@@ -110,7 +112,7 @@
 \input{BackgroundEffCalc}
 
 \subsection{Equational systems}
-\label{Subsection:EquationalSystems}
+\label{sec:EquationalSystems}
 
 \input{BackgroundEqSys}
 
@@ -119,12 +121,12 @@
 \input{Inception}
 
 \subsection{Syntax}%
-\label{subsection:InceptionCalculusSyntax}
+\label{sec:InceptionCalculusSyntax}
 
 \input{Syntax}
 
 \subsection{Semantics}%
-\label{subsection:InceptionCalculusSemantics}
+\label{sec:InceptionCalculusSemantics}
 
 \input{Semantics}
 
@@ -157,7 +159,7 @@
 \begin{itemize}
   \item $\lambda\widetilde{\lambda}$-calculus \cite{choudhuryDualityLAbstraction2025}
   \item $\bar{\lambda}\mu\widetilde{\mu}$-calculus \cite{curienDualityComputation2000}
-  \item SECD machine\cite{landinMechanicalEvaluationExpressions1964a}, CEK machine \cite{felleisenControlOperatorsSECDmachine1986}
+  \item SECD machine\cite{landinMechanicalEvaluationExpressions1964}, CEK machine \cite{felleisenControlOperatorsSECDmachine1986}
 \end{itemize}
 \dots
 
@@ -183,7 +185,10 @@ Some glossary entries (e.g.\ variables) appear in variants; these can be accesse
 E.g.\ \verb+\glsi{Var}+ renders as \glsi{Var} and \verb+\glsii{Var}+ renders as \glsii{Var}.
 
 \glsaddall
-\printglossary[type=symbols, title={Glossary}, style={long-symbols}]
+\printglossary[type=theme-typing, title={Glossary: Typing}, style={long-symbols}]
+\printglossary[type=theme-syntax, title={Glossary: Syntax}, style={long-symbols}]
+\printglossary[type=theme-machine, title={Glossary: Machine}, style={long-symbols}]
+\printglossary[type=symbols, title={Glossary: Other symbols}, style={long-symbols}]
 
 \section{Agda}
 \input{agda}

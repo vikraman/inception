@@ -8,7 +8,7 @@
 % correspondence to formalisation (see appendix)
 
 \subsubsection{Effectful calculus}
-\label{Subsubsection:EffectfulCalculus}
+\label{sec:EffectfulCalculus}
 
 \mfnote{
   We should have this subsubsection in \texttt{BackgroundEffCal.tex} under
@@ -31,7 +31,7 @@ in the categorical semantics and enforces the intended CBV evaluation order.
   know once you've done this.
 }
 
-\Cref{fig:terms} shows the grammar and the typing rules for pure and effectful
+\Cref{fig:eff-terms} shows the grammar and the typing rules for pure and effectful
 terms of the inception calculus.  We follow the convention of using the
 letters \glsi{Pure} and \glsii{Pure} for values and \glsi{Comp} and
 \glsii{Comp} for computations.
@@ -63,7 +63,7 @@ Finally, $\tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}}$ is the patte
         &&&\quad\quad \mid \tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}} \mid \tmCase{\glsi{Pure}}{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\glsii{Comp}}
   \end{align*}
   \caption{Grammar for contexts, types, and terms}
-  \label{fig:terms-a}
+  \label{fig:eff-terms-a}
 \end{subfigure}
 
 \begin{subfigure}{0.95\linewidth}
@@ -100,7 +100,7 @@ Finally, $\tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}}$ is the patte
 
   \end{mathpar}
   \caption{Typing rules for pure terms (values)}
-  \label{fig:terms-b}
+  \label{fig:eff-terms-b}
 \end{subfigure}
 
 \begin{subfigure}{0.95\linewidth}
@@ -145,11 +145,11 @@ Finally, $\tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}}$ is the patte
 
   \end{mathpar}
   \caption{Typing rules for effectful terms (computations)}
-  \label{fig:terms-c}
+  \label{fig:eff-terms-c}
 \end{subfigure}
 
 \caption{Effectful calculus}
-\label{fig:terms}
+\label{fig:eff-terms}
 \end{figure}
 
 \clearpage
@@ -175,7 +175,7 @@ Finally, $\tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}}$ is the patte
          \gls{IncOp}_{\glsi{Type}} (\glsi{Var}.\glsi{Comp}, \glsii{Var}.\glsii{Comp}) 
   \end{align*}
   \caption{Grammar for types and terms}
-  \label{fig:terms-a}
+  \label{fig:inc-terms-a}
 \end{subfigure}
 
 \begin{subfigure}{0.95\linewidth}
@@ -197,7 +197,7 @@ Finally, $\tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}}$ is the patte
 
   \end{mathpar}
   \caption{Typing rules for pure terms (values)}
-  \label{fig:terms-b}
+  \label{fig:inc-terms-b}
 \end{subfigure}
 
 \begin{subfigure}{0.95\linewidth}
@@ -221,11 +221,11 @@ Finally, $\tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}}$ is the patte
 
   \end{mathpar}
   \caption{Typing rules for effectful terms (computations)}
-  \label{fig:terms-c}
+  \label{fig:inc-terms-c}
 \end{subfigure}
 
 \caption{Inception calculus}
-\label{fig:terms}
+\label{fig:inc-terms}
 \end{figure}
 
 \mfnote{\ldots add equational theory with intuitive explanation \ldots}
@@ -233,7 +233,7 @@ Finally, $\tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}}$ is the patte
 We now introduce our running example that we will keep coming back to in the following sections.
 
 \begin{example}
-  Consider the inception calculus from \Cref{fig:terms}, instantiated with the tuple $(\mathbb{N}, \{\gls{dataPlus}\} , \opArity{\_} = \{\gls{dataPlus} \mapsto 2\}, \opSem{\_} = \{n \mathop{\glsi{dataPlus}} m \mapsto n + m\})$ so that our data is given by the set of natural numbers on which we can perform the operation of addition.
+  Consider the inception calculus from \Cref{fig:inc-terms}, instantiated with the tuple $(\mathbb{N}, \{\gls{dataPlus}\} , \opArity{\_} = \{\gls{dataPlus} \mapsto 2\}, \opSem{\_} = \{n \mathop{\glsi{dataPlus}} m \mapsto n + m\})$ so that our data is given by the set of natural numbers on which we can perform the operation of addition.
   To improve readibility we use notation like $\glsi{Var} \mathop{\glsi{dataPlus}} 1$ instead of $\tmOp{\glsi{dataPlus}}{\glsi{Var}, \tmDat{1}}$.
   Furthermore, we will omit the subscripts of \gls{IncOp} and \gls{RecOp} when they can be inferred. 
   The following program type checks as $\gls{EmptyCtx}
