@@ -99,6 +99,11 @@
 \glsxtrnewsymbol[type=theme-typing, description={Typing judgement for a machine value}, user1={\ensuremath{{\vdash^m}_{\mathscr{R}}}}]{MValJudge}{\ensuremath{{\vdash^m}_{\mathscr{R}} V : X}}
 
 
+\glsxtrnewsymbol[type=theme-typing, description={Equality judgement for values},user1={\ensuremath{\vdash^v}},user2={\ensuremath{\approx}}]{PureEq}{\ensuremath{\Gamma \vdash^v V \approx W : X}}
+\glsxtrnewsymbol[type=theme-typing, description={Equality judgement for computations},user1={\ensuremath{\vdash^c}},user2={\ensuremath{\approx}}]{CompEq}{\ensuremath{\Gamma \vdash^c M \approx N : X}}
+
+\glsxtrnewsymbol[type=theme-typing, description={Substitution of values into computations},user1={\ensuremath{[}},user2={\ensuremath{:=}},user3={\ensuremath{]}}]{subst}{\ensuremath{M [x := V]}}
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Theme: Machine
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

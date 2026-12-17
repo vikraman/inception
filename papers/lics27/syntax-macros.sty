@@ -9,6 +9,9 @@
 \newcommand{\pureJudge}{\ensuremath{\mathbin{\glsi{PureJudge}}}}
 \newcommand{\compJudge}{\ensuremath{\mathbin{\glsi{CompJudge}}}}
 
+\newcommand{\pJudge}[3]{\ensuremath{#1 \mathbin{\glsi{PureJudge}} #2 \mathbin{:} #3}}
+\newcommand{\cJudge}[3]{\ensuremath{#1 \mathbin{\glsi{CompJudge}} #2 \mathbin{:} #3}}
+
 % contexts
 
 \newcommand{\ctxCons}{\ensuremath{\mathbin{\glsi{CtxCons}}}}
@@ -41,6 +44,11 @@
 \newcommand{\tmCase}[5]{\glsi{CaseOp}\, #1 \;\glsii{CaseOp}\; (\gls{InlOp}\, #2.\,#3, \gls{InrOp}\, #4.\,#5)}
 \newcommand{\tmColam}[2]{\gls{ColamOp} #1.\,#2}
 \newcommand{\tmCoapp}[2]{#1 \mathbin{\glsi{CoappOp}} #2}
+
+% equational theory
+\newcommand{\eqComp}[4]{\ensuremath{#1 \mathbin{\glsi{CompEq}} #2 \mathbin{\glsii{CompEq}}} #3 \mathbin{:} #4}
+\newcommand{\subst}[3]{\ensuremath{#1 \glsi{subst} #2 \glsii{subst} #3 \glsiii{subst}}}
+
 
 % semantics
 \newcommand{\kleisliCat}[2]{\ensuremath{{#1}_{#2}}}

@@ -79,6 +79,135 @@ Similar to \gls{SubOp} and \gls{VarOp} in the substitution calculus (\cf \Cref{s
 
 \mfnote{\ldots add equational theory with intuitive explanation \ldots}
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%$\eqComp{\Gamma}{M}{N}{Z}$
+%$\subst{A}{b}{C}$
+
+\gf{... mention that weakening is left implicit ...}
+
+\begin{figure}[!ht]
+  \begin{subfigure}{0.99\linewidth}
+  \begin{mathpar}
+  \inferrule
+    {\cJudge{\glsi{Ctx}}{\glsi{Comp}}{\glsi{Type}}\\
+     \cJudge{\glsi{Ctx} \ctxCons \glsii{Var} : \gls{ParamType}}{\glsii{Comp}}{\glsi{Type}}}
+    {\eqComp{\glsi{Ctx}}{\tmInc{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\glsii{Comp}}}{\glsi{Comp}}{\glsi{Type}}}
+  \end{mathpar}
+  \caption{Weakening}
+  \label{fig:inc-eq-weak}
+  \end{subfigure}
+
+  \begin{subfigure}{0.99\linewidth}
+  \begin{mathpar}
+  \inferrule
+    { \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\gls{ParamType}}\\
+      \cJudge{\glsi{Ctx} \ctxCons \glsii{Var} : \gls{ParamType}}{\glsii{Comp}}{\glsi{Type}} }
+    {\eqComp{\glsi{Ctx}}{\tmInc{\glsi{Var}}{\tmRec{\glsi{Var}}{\glsi{Pure}}}{\glsii{Var}}{\glsii{Comp}}}{\subst{\glsii{Comp}}{\glsi{Var}}{\glsi{Pure}}}{\glsi{Type}}}
+  \end{mathpar}
+  \caption{Substitution}
+  \label{fig:inc-eq-subst}
+  \end{subfigure}
+
+  \begin{subfigure}{0.99\linewidth}
+  \begin{mathpar}
+  \inferrule
+    { \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \gls{LabelType}}{\glsi{Comp}}{\glsi{Type}}\\
+      \pJudge{\glsi{Ctx}}{\glsii{Pure}}{\gls{LabelType}} }
+    {\eqComp{\glsi{Ctx}}{\tmInc{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\tmRec{\glsii{Pure}}{\glsii{Var}}}}{\subst{\glsi{Comp}}{\glsi{Var}}{\glsii{Pure}}}{\glsi{Type}}}
+  \end{mathpar}
+  \caption{Extensionality}
+  \label{fig:inc-eq-ext}
+  \end{subfigure}
+
+  \begin{subfigure}{0.99\linewidth}
+  \begin{mathpar}
+  \inferrule
+    { \cJudge{\glsi{Ctx} \ctxCons {\glsi{Var}}_1 : \gls{LabelType} \ctxCons {\glsi{Var}}_2 : \gls{LabelType}}{{\glsi{Comp}}_1}{\glsi{Type}}\\
+      \cJudge{\glsi{Ctx} \ctxCons {\glsii{Var}}_1 : \gls{LabelType} \ctxCons {\glsii{Var}}_2 : \gls{ParamType}}{{\glsi{Comp}}_2}{\glsi{Type}}\\
+  \cJudge{\glsi{Ctx} \ctxCons {\glsiii{Var}} : \gls{ParamType}}{{\glsii{Comp}}}{\glsi{Type}}\\
+       }
+    {\eqComp
+        {\glsi{Ctx} }
+        {\tmInc
+            {{\glsi{Var}}_2}
+            {\tmInc{{\glsi{Var}}_1}{{\glsi{Comp}}_1}{{\glsii{Var}}_2}{{\glsi{Comp}}_2}}
+            {\glsiii{Var}}
+            {{\glsii{Comp}}}
+        }
+        {\tmInc
+            {{\glsi{Var}}_2}
+            {\tmInc
+                {{\glsi{Var}}_1}
+                {{\glsi{Comp}}_1}
+                {\glsiii{Var}}
+                {{\glsii{Comp}}}
+            }
+            {{\glsii{Var}}_2}
+            {\tmInc
+                {{\glsii{Var}}_1}
+                {{\glsi{Comp}}_2}
+                {\glsiii{Var}}
+                {{\glsii{Comp}}}
+            }
+        }
+        {\glsi{Type}}
+    }
+  \end{mathpar}
+  \caption{Associativity}
+  \label{fig:inc-eq-assoc}
+  \end{subfigure}
+
+  \begin{subfigure}{0.99\linewidth}
+  \begin{mathpar}
+  \inferrule
+    {
+      \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\gls{LabelType}}\\
+      \pJudge{\glsi{Ctx}}{\glsii{Pure}}{\gls{ParamType}}\\
+      \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \gls{LabelType}}{\glsi{Comp}}{\glsi{Type}}
+    }
+    {\eqComp
+        {\glsi{Ctx} }
+        {\tmTo{\tmRec{\glsi{Pure}}{\glsii{Pure}}}{\glsi{Var}}{\glsi{Comp}}}
+        {\tmRec{\glsi{Pure}}{\glsii{Pure}}}
+        {\glsi{Type}}
+    }
+
+  \inferrule
+    {
+      \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \gls{LabelType}}{{\glsi{Comp}}_1}{\glsi{Type}}\\
+      \cJudge{\glsi{Ctx} \ctxCons \glsii{Var} : \gls{ParamType}}{{\glsi{Comp}}_2}{\glsi{Type}}\\
+      \cJudge{\glsi{Ctx} \ctxCons \glsiii{Var} : \glsi{Type}}{\glsii{Comp}}{\glsii{Type}}
+    }
+    {
+      \eqComp
+        {\glsi{Ctx}}
+        {
+          \tmTo
+            {\tmInc{\glsi{Var}}{{\glsi{Comp}}_1}{\glsii{Var}}{{\glsi{Comp}}_2}}
+            {\glsiii{Var}}
+            {\glsii{Comp}}
+        }
+        {
+          \tmInc
+            {\glsi{Var}}
+            {\tmTo{{\glsi{Comp}}_1}{\glsiii{Var}}{\glsii{Comp}}}
+            {\glsii{Var}}
+            {\tmTo{{\glsi{Comp}}_2}{\glsiii{Var}}{\glsii{Comp}}}
+        }
+        {\glsii{Type}}
+    }
+  \end{mathpar}
+  \caption{Algebraicity laws}
+  \label{fig:inc-eq-assoc}
+  \end{subfigure}
+
+\caption{Equational theory}
+\label{fig:inc-eq}
+\end{figure}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
 We now introduce our running example that we will keep coming back to in the following sections.
 
 \begin{example}
