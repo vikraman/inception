@@ -1,5 +1,3 @@
-The inception calculus is an extension of the fine-grained base calculus presented in \Cref{sec:BackgroundEffCalc}.
-
 \begin{figure}[!ht]
 \begin{subfigure}{0.97\linewidth}
   \begin{align*}
@@ -68,7 +66,8 @@ The inception calculus is an extension of the fine-grained base calculus present
 \label{fig:inc-terms}
 \end{figure}
 
-The calculus is parametrised by a tuple $(\gls{Data}, \gls{Ops}, \glsii{arity}, \glsiii{opsem})$, where \gls{Data} is a set of data, \gls{Ops} a set of operators, $\glsii{arity} : \gls{Ops} \to \mathbb{N}$ an arity function and $\glsiii{opsem}$ assigns to each $\gls{op} \in \gls{Ops}$, an interpretation $\opSem{\gls{op}} : {\gls{Data}}^{\opArity{\gls{op}}} \to \gls{Data}$.
+The inception calculus is an extension of the fine-grained base calculus presented in \Cref{sec:BackgroundEffCalc}.
+It is parametrised by a tuple $(\gls{Data}, \gls{Ops}, \glsii{arity}, \glsiii{opsem})$, where \gls{Data} is a set of data, \gls{Ops} a set of operators, $\glsii{arity} : \gls{Ops} \to \mathbb{N}$ an arity function and $\glsiii{opsem}$ assigns to each $\gls{op} \in \gls{Ops}$, an interpretation $\opSem{\gls{op}} : {\gls{Data}}^{\opArity{\gls{op}}} \to \gls{Data}$.
 To the types in \Cref{fig:base-terms-a} we add a type \gls{LabelType} for labels of branching points and a type \gls{ParamType} for elements of the data by which the calculus is parametrised.
 Elements of \gls{Data} are regarded as values and data variables are denoted by the letter \gls{data}. 
 Every operator $\gls{op} \in \gls{Ops}$ of arity $\opArity{\gls{op}}$ also constructs a value $\tmOp{\gls{op}}{{\glsi{Pure}}_1 ,\, \dots ,\, {\glsi{Pure}}_{\opArity{\gls{op}}}}$.
@@ -203,7 +202,7 @@ Intuitively, these equations can be understood as follows:
 \begin{itemize}
   \item Weakening (\Cref{fig:inc-eq-weak}): Introducing a branching point with the label variable \glsi{Var} not occurring on the default branch \glsi{Comp} behaves just the same as the default branch itself, since no jump can be made.
   \item Substitution (\Cref{fig:inc-eq-subst}): Introducing a branching point with the default branch being a jump passing a value \glsi{Pure} to the alternative branch \glsii{Comp} is the same as substituting \glsi{Pure} into the variable \glsii{Var} expecting the data on the alternative branch \glsii{Comp}.
-  \item Extensionality (\Cref{fig:inc-eq-ext}): Introducing a branching point with default branch \glsi{Comp} and a jump \tmRec{\glsii{Pure},\glsii{Var}} immediately passing on the data it received in \glsii{Var} to an earlier branching point (to whose label \glsii{Pure} would evaluate) is the same as jumping to that earlier branching point directly.
+  \item Extensionality (\Cref{fig:inc-eq-ext}): Having a jump \tmRec{\glsii{Pure},\glsii{Var}} on an alternative branch that immediately passes on the data it receives in \glsii{Var} to an earlier branching point (to whose label \glsii{Pure} would evaluate) is the same as jumping to that earlier branching point directly.
   \item Associativity (\Cref{fig:inc-eq-assoc}): When branching inside a default branch into ${\glsi{Comp}}_1$ and ${\glsi{Comp}}_2$ and having a alternative branch \glsii{Comp}, there are four possibilities.
     (1) no jump to \glsii{Comp} happens, (2) a jump from ${\glsi{Comp}}_1$ to \glsii{Comp}, (3) two jumps from ${\glsi{Comp}}_1$ to ${\glsi{Comp}}_2$ to \glsii{Comp} happen, or (4) a jump from ${\glsi{Comp}}_1$ to ${\glsi{Comp}}_2$ happens, but no jump from ${\glsi{Comp}}_2$ to \glsii{Comp}.
     Considering all options, one can see that in each case this is the same as branching into ${\glsi{Comp}}_1$ and \glsii{Comp} on the default branch and into ${\glsi{Comp}}_2$ and \glsii{Comp} on the alternative one.
