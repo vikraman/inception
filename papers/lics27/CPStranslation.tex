@@ -21,7 +21,7 @@ The CPS translation of effectful inception terms is given in \Cref{fig:cps}.
   \begin{align*}
     {\LSEM \glsi{Ctx} \mathbin{\glsi{CompJudge}} \tmReturn{\glsi{Pure}} : \glsi{Type} \RSEM} \;\rho \;k &= k\, ({\LSEM \glsi{Pure} \RSEM}\, \rho) \\
     {\LSEM \glsi{Ctx} \mathbin{\glsi{CompJudge}} \tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}} : \glsi{Type} \RSEM} \;\rho \;k &= {\LSEM {\glsi{Comp}} \RSEM}\, (\rho,\, \pi_1 \LSEM \glsi{Pure} \RSEM,\, \pi_2 \LSEM \glsi{Pure} \RSEM)\, k\\
-    {\LSEM \glsi{Ctx} \mathbin{\glsi{CompJudge}} \tmCase{\glsi{Pure}}{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\glsii{Comp}} : \glsi{Type} \RSEM} &= [\, \LSEM {\glsi{Comp}} \RSEM \,,\, \LSEM {\glsii{Comp}} \RSEM \,]\; (\gls{distl} (\rho, {\glsi{Pure}} \rho))\; k \\
+    {\LSEM \glsi{Ctx} \mathbin{\glsi{CompJudge}} \tmCase{\glsi{Pure}}{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\glsii{Comp}} : \glsi{Type} \RSEM} \;\rho \;k &= [\, \LSEM {\glsi{Comp}} \RSEM \,,\, \LSEM {\glsii{Comp}} \RSEM \,]\; (\gls{distl} (\rho, {\glsi{Pure}} \rho))\; k \\
     {\LSEM \glsi{Ctx} \mathbin{\glsi{CompJudge}} \tmTo{\glsi{Comp}}{\glsi{Var}}{\glsii{Comp}} : \glsi{Type}\RSEM} \;\rho \;k &= {\LSEM {\glsi{Comp}} \RSEM}\, \rho\, (\lambda v. (\SHARP{\LSEM {\glsii{Comp}} \RSEM} \mathbin{\gls{compose}} \gls{str})\, (\rho,\, \eta\,v)\, k)\\
     {\LSEM \glsi{Ctx} \mathbin{\glsi{CompJudge}} \tmApp{\glsi{Pure}}{\glsii{Pure}} : \glsi{Type} \RSEM} \;\rho \;k &= ({\LSEM {\glsi{Pure}} \RSEM}\,\rho)\, ({\LSEM {\glsii{Pure}} \RSEM}\, \rho)\, k\\
     {\LSEM \glsi{Ctx} \mathbin{\glsi{CompJudge}} \tmRec{\glsi{Pure}}{\glsii{Pure}} : \glsi{Type} \RSEM} \;\rho \;k &= ({\LSEM \glsi{Pure} \RSEM}\, \rho)\, ({\LSEM \glsii{Pure} \RSEM}\, \rho) \\

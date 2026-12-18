@@ -5,7 +5,31 @@ In this document we will use the notion of value exclusively in the sense of Lev
 Setting up this calculus in a fine-grained manner enforces a CBV evaluation order already at the type level and simplifies the denotational semantics when adding effects (\cf \cite[Section 2.6.6]{levyCallByPushValue2001}).
 We will start by formally defining the syntax of this base language in \Cref{sec:EffCalcSyntax} and then proceed by giving it a denotational semantics in \Cref{sec:EffCalcSemantics}.
 
-\begin{figure}[!ht]
+Note that some term constructors (such as \glsi{InlOp} and \glsi{InrOp}) have \emph{optional} subscripts, which will often be omitted.
+Furthermore, weakening of terms is always left implicit.
+\gf{(Maybe move the previous two sentences to introduction.)}
+
+\clearpage
+
+\subsubsection{Syntax}\label{sec:EffCalcSyntax}
+
+The (effect-free) base language has types \gls{UnitType}, \gls{ArrowType}, \gls{ProdType} and \gls{SumType} (i.e.\ unit type, function type, product type and sum type, respectively).
+The letters \glsi{Type}, \glsii{Type} and \glsiii{Type} are used as type variables.
+For terms, we follow the convention of using the letters \glsi{Pure} and \glsii{Pure} for values and \glsi{Comp} and \glsii{Comp} for computations.
+Every term lives in a context (denoted by \glsi{Ctx}, \glsii{Ctx} or \glsiii{Ctx}), which is a list of types (uniquely associated with variables).
+The Agda formalisation accompanying this publication uses De Bruijn indices for this purpose, but for the human reader (uniquely) named variables tend to be preferable.
+Values are either variables, the unit value, lambda abstractions, pairs or injections.
+Computations are \gls{ReturnOp} (coercing a value into a computation), \gls{PushOp} (for sequencing computations), \gls{AppOp} (function application), \gls{PmOp} (pattern matching on products) and \glsiii{CaseOp} (case eliminator for sums).
+\Cref{fig:base-terms} shows the grammar and typing rules of this base language.
+
+% copied from Syntax.tex (consider adding it to this section):
+
+%As usual, lambda abstractions are regarded as values and thus pause computations, turning them into \emph{thunks} that can be passed around (e.g.\ as arguments to other functions).
+
+%$\tmReturn{\glsi{Pure}}$ coerces a value into a computation and $\tmTo{\glsi{Comp}}{\glsi{Var}}{\glsii{Comp}}$ sequences computations: if $\glsi{Comp}$ evaluates to $\tmReturn{\glsii{Pure}}$, it continues as $\glsii{Comp}$ with $\glsi{Var}$ bound to $\glsii{Pure}$.
+%Finally, $\tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}}$ is the pattern-match operator for eliminating products, binding the components of $\glsi{Pure}$ to $\glsi{Var}$ and $\glsii{Var}$ in $\glsi{Comp}$.
+
+\begin{figure}[!hb]
 
 \begin{subfigure}{0.97\linewidth}
   \begin{align*}
@@ -13,7 +37,7 @@ We will start by formally defining the syntax of this base language in \Cref{sec
     \gls{EmptyCtx} \mid \glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsi{Var} \colon \glsi{Type}\\
     \text{Types:} && \glsi{Type}, \glsii{Type}, \glsiii{Type} &:=\; \gls{UnitType} \mid \gls{ArrowType} \mid \gls{ProdType} \mid \gls{SumType}
     \\
-    \text{Values:} && \glsi{Pure}, \glsii{Pure} &:=\; \glsi{Var} \mid \tmUnit \mid \tmLam{\glsi{Var}}{\glsi{Comp}} \mid \tmPair{\glsi{Pure}}{\glsii{Pure}} \mid \tmInl{\glsi{Pure}} \mid \tmInr{\glsi{Pure}}
+    \text{Values:} && \glsi{Pure}, \glsii{Pure} &:=\; \glsi{Var} \mid \tmUnit \mid \tmLam{\glsi{Var}}{\glsi{Comp}} \mid \tmPair{\glsi{Pure}}{\glsii{Pure}} \mid \tmInl[\glsi{Type}]{\glsi{Pure}} \mid \tmInr[\glsi{Type}]{\glsi{Pure}}
     \\
     \text{Computations:} && \glsi{Comp}, \glsii{Comp} &:=\; \tmReturn{\glsi{Pure}} \mid \tmTo{\glsi{Comp}}{\glsi{Var}}{\glsii{Comp}} \mid \tmApp{\glsi{Pure}}{\glsii{Pure}}\\
         &&&\quad\quad \mid \tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}} \mid \tmCase{\glsi{Pure}}{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\glsii{Comp}}
@@ -47,12 +71,12 @@ We will start by formally defining the syntax of this base language in \Cref{sec
     \inferrule
       {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} \colon \glsi{Type}}
       {\glsi{Ctx} \mathbin{\glsi{PureJudge}}
-        \tmInl{\glsi{Pure}} \colon \glsi{Type} \mathbin{\glsi{SumType}} \glsii{Type}}
+        \tmInl[\glsii{Type}]{\glsi{Pure}} \colon \glsi{Type} \mathbin{\glsi{SumType}} \glsii{Type}}
 
     \inferrule
       {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} \colon \glsii{Type}}
       {\glsi{Ctx} \mathbin{\glsi{PureJudge}}
-        \tmInr{\glsi{Pure}} \colon \glsi{Type} \mathbin{\glsi{SumType}} \glsii{Type}}
+        \tmInr[\glsi{Type}]{\glsi{Pure}} \colon \glsi{Type} \mathbin{\glsi{SumType}} \glsii{Type}}
 
   \end{mathpar}
   \caption{Typing rules for values}
@@ -108,137 +132,172 @@ We will start by formally defining the syntax of this base language in \Cref{sec
 \label{fig:base-terms}
 \end{figure}
 
-\subsubsection{Syntax}\label{sec:EffCalcSyntax}
-
-The (effect-free) base language has types \gls{UnitType}, \gls{ArrowType}, \gls{ProdType} and \gls{SumType} (i.e.\ unit type, function type, product type and sum type, respectively).
-The letters \glsi{Type}, \glsii{Type} and \glsiii{Type} are used as type variables.
-For terms, we follow the convention of using the letters \glsi{Pure} and \glsii{Pure} for values and \glsi{Comp} and \glsii{Comp} for computations.
-Every term lives in a context (denoted by \glsi{Ctx}, \glsii{Ctx} or \glsiii{Ctx}), which is a list of types (uniquely associated with variables).
-The Agda formalisation accompanying this publication uses De Bruijn indices for this purpose, but for the human reader (uniquely) named variables tend to be preferable.
-Values are either variables, the unit value, lambda abstractions, pairs or injections.
-Computations are \gls{ReturnOp} (coercing a value into a computation), \gls{PushOp} (for sequencing computations), \gls{AppOp} (function application), \gls{PmOp} (pattern matching on products) and \glsiii{CaseOp} (case eliminator for sums).
-\Cref{fig:base-terms} shows the grammar and typing rules of this base language.
-
-% copied from Syntax.tex (consider adding it to this section):
-
-%As usual, lambda abstractions are regarded as values and thus pause computations, turning them into \emph{thunks} that can be passed around (e.g.\ as arguments to other functions).
-
-%$\tmReturn{\glsi{Pure}}$ coerces a value into a computation and $\tmTo{\glsi{Comp}}{\glsi{Var}}{\glsii{Comp}}$ sequences computations: if $\glsi{Comp}$ evaluates to $\tmReturn{\glsii{Pure}}$, it continues as $\glsii{Comp}$ with $\glsi{Var}$ bound to $\glsii{Pure}$.
-%Finally, $\tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}}$ is the pattern-match operator for eliminating products, binding the components of $\glsi{Pure}$ to $\glsi{Var}$ and $\glsii{Var}$ in $\glsi{Comp}$.
-
 \subsubsection{Semantics}\label{sec:EffCalcSemantics}
 
-The standard denotational semantics of the fine-grained effectful
-calculus~\cite{levyCallByPushValue2001} relies on categorical structure provided by a cartesian
-closed category $(\glsi{semCat},\glsi{cccTerminal},\glsi{cccTimes},\glsi{cccExp})$ equipped with a strong monad
-$(\glsi{Monad},\glsi{monadUnit},\glsi{monadMul},\glsi{str})$~\cite{moggiNotionsComputationMonads1991}.  While the cartesian closed structure
-gives interpretation to type structure, the strong monad encapsulates and
-provides interpretation for effectful computations.  
+The standard denotational semantics of the base calculus relies on the categorical structure provided by a cartesian closed category $(\glsi{semCat},\glsi{cccTerminal},\glsi{cccTimes},\glsi{cccExp})$ with coproducts (\glsi{catPlus}) equipped with a strong monad $(\glsi{Monad},\glsi{monadUnit},\glsi{monadMul},\glsi{str})$~\cite{moggiNotionsComputationMonads1991}.
+While the cartesian closed structure gives interpretation to type structure, the strong monad encapsulates and provides interpretation for effectful computations, with which the base calculus can be extended. 
+%
+Value judgements are interpreted in the category $\glsi{semCat}$ and computation judgements in the Kleisli category $\kleisliCat{\glsi{semCat}}{\glsi{Monad}}$.
+\Cref{fig:base-sem} shows the full definition of the semantics of the base calculus.
 
-\mfnote{ \ldots to be cleaned up \ldots 
+\begin{figure}[!hb]
+\begin{subfigure}{0.99\linewidth}
+  \[ 
+    \sem{\gls{UnitType}} = \glsi{cccTerminal}
+    %
+    \enspace,\quad
+    %
+    \sem{\tyArrow{\glsi{Type}}{\glsii{Type}}} = \cccExpObj{ \glsi{Monad} \sem{ \glsii{Type} } } {\sem{ \glsi{Type} }}
+    %
+    \enspace,\quad
+    %
+    \sem{\tyProd{\glsi{Type}}{\glsii{Type}}} = \sem{ \glsi{Type} } \glsi{cccTimes} \sem{ \glsii{Type} }
+    %
+    \enspace,\quad
+    %
+    \sem{\tySum{\glsi{Type}}{\glsii{Type}}} = \sem{ \glsi{Type} } \glsi{catPlus} \sem{ \glsii{Type} }
+  \]
+  \caption{Core types}
+  \label{fig:base-sem-a}
+\end{subfigure}
 
-  Value judgements are interpreted in the category $\glsi{semCat}$ and
-  computation judgements in the Kleisli category $\kleisliCat{\glsi{semCat}}{\glsi{Monad}}$
-  \ldots give the interpretation of the effectful calculus from
-  Section~\ref{sec:EffCalcSyntax} \ldots
+\begin{subfigure}{0.99\linewidth}
+  \[\textstyle
+    \sem{ {\glsi{Var}}_1 : {\glsi{Type}}_1 \ctxCons \ldots \ctxCons {\glsi{Var}}_n : {\glsi{Type}}_n } = \prod_{i=1}^n\, \sem{{\glsi{Type}}_i} 
+  \]
+  \caption{Contexts}
+  \label{fig:base-sem-b}
+\end{subfigure}
 
-Core types:
-\[ 
-  \sem{\gls{UnitType}} = \glsi{cccTerminal}
-  %
-  \enspace,\quad
-  %
-  \sem{\tyArrow{\glsi{Type}}{\glsii{Type}}} = \cccExpObj{ \glsi{Monad} \sem{ \glsii{Type} } } {\sem{ \glsi{Type} }}
-  %
-  \enspace,\quad
-  %
-  \sem{\tyProd} = \sem{ \glsi{Type} } \glsi{cccTimes} \sem{ \glsii{Type} }
-\]
+\begin{subfigure}{0.99\linewidth}
+  \begin{align*}
+    &\sem{ {\glsi{Var}}_1 : {\glsi{Type}}_1 \ctxCons \ldots \ctxCons {\glsi{Var}}_n : {\glsi{Type}}_n \pureJudge {\glsi{Var}}_i : {\glsi{Type}}_i }
+    =
+    {\glsiii{proj}}_i 
+    : {\textstyle \prod_{k=1}^n \sem{ {\glsi{Type}}_k }\to \sem{{\glsi{Type}}_i}}\\
+%
+    &\sem{ \glsi{Ctx} \pureJudge \tmLam{\glsi{Var}}{\glsi{Comp}} : \tyArrow{\glsi{Type}}{\glsii{Type}} }
+    =
+    \glsi{LamOp}
+    \sem{ \glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type} \mathbin{\glsi{CompJudge}} \glsi{Comp} : {\glsii{Type}} }
+    : \sem{\glsi{Ctx}} \to \cccExpObj{(\glsi{Monad}\sem{\glsii{Type}})}{\sem{\glsi{Type}}}\\
+%
+    &\sem{ \glsi{Ctx} \pureJudge \gls{UnitTerm} : \gls{UnitType} }
+    = 
+    \ \glsi{cccTerminalElem}
+    : \sem{ \glsi{Ctx} } \to \glsi{cccTerminal}\\
+%
+    &\sem{ \glsi{Ctx} \pureJudge \tmPair{V}{W} : \tyProd{\glsi{Type}}{\glsii{Type}} }
+    =
+    \cccPairing {\sem{\glsi{Ctx} \pureJudge \glsi{Pure} : \glsi{Type}}} {\sem{ \glsi{Ctx} \pureJudge \glsii{Pure} : \glsii{Type}}}
+    : \sem{\glsi{Ctx}} \to \sem{\glsi{Type}} \cccTimes \sem{\glsii{Type}}\\
+    &\sem{ \glsi{Ctx} \pureJudge \tmInl[\glsii{Type}]{V} : \tySum{\glsi{Type}}{\glsii{Type}} }
+    =
+    {\glsi{inl}}_{\sem{\glsii{Type}}} {\sem{\glsi{Ctx} \pureJudge \glsi{Pure} : \glsi{Type}}}
+    : \sem{\glsi{Ctx}} \to \sem{\glsi{Type}} \mathbin{\glsi{catPlus}} \sem{\glsii{Type}}\\
+    &\sem{ \glsi{Ctx} \pureJudge \tmInr[\glsi{Type}]{V} : \tySum{\glsi{Type}}{\glsii{Type}} }
+    =
+    {\glsi{inr}}_{\sem{\glsi{Type}}} {\sem{\glsi{Ctx} \pureJudge \glsi{Pure} : \glsi{Type}}}
+    : \sem{\glsi{Ctx}} \to \sem{\glsi{Type}} \mathbin{\glsi{catPlus}} \sem{\glsii{Type}}
+  \end{align*}
+  \caption{Values}
+  \label{fig:base-sem-c}
+\end{subfigure}
 
-Contexts:
-\[\textstyle
-  \sem{ {\glsi{Var}}_1\colon {\glsi{Type}}_1 \ctxCons \ldots \ctxCons {\glsi{Var}}_n\colon {\glsi{Type}}_n } = \prod_{i=1}^n\, \sem{{\glsi{Type}}_i} 
-\]
-
-Core terms:
-\[\textstyle
-  \sem{ {\glsi{Var}}_1\colon {\glsi{Type}}_1 \ctxCons \ldots \ctxCons {\glsi{Var}}_n\colon {\glsi{Type}}_n \pureJudge {\glsi{Var}}_i \colon {\glsi{Type}}_i } = {\glsiii{proj}}_i 
-  \colon \prod_{k=1}^n \sem{ {\glsi{Type}}_k }\to \sem{{\glsi{Type}}_i}
-\]
-
-\[
-  \sem{ \glsi{Ctx} \pureJudge \tmLam{\glsi{Var}}{\glsi{Comp}} \colon \tyArrow{\glsi{Type}}{\glsii{Type}} }
-  = 
-  \glsi{LamOp}
-  \sem{ \glsi{Ctx} \ctxCons \glsi{Var}\colon \glsi{Type} \mathbin{\glsi{CompJudge}} \glsi{Comp} \colon {\glsii{Type}} }
-  \colon \sem{\glsi{Ctx}} \to \cccExpObj{(\glsi{Monad}\sem{\glsii{Type}})}{\sem{\glsi{Type}}}
-\]
-
-\[
-  \sem{ \glsi{Ctx} \pureJudge \gls{UnitTerm} \colon \gls{UnitType} }
-  = 
-  \ \glsi{cccTerminalElem}
-  \colon \sem{ \glsi{Ctx} } \to \glsi{cccTerminal}
-\]
-
-\[
-  \sem{ \glsi{Ctx} \pureJudge \tmPair{V}{W} \colon \tyProd{\glsi{Type}}{\glsii{Type}} }
-  =
-  \cccPairing {\sem{\glsi{Ctx} \pureJudge \glsi{Pure} \colon \glsi{Type}}} {\sem{ \glsi{Ctx} \pureJudge \glsii{Pure} \colon \glsii{Type}}}
-  \colon \sem{\glsi{Ctx}} \to \sem{\glsi{Type}} \cccTimes \sem{\glsii{Type}}
-\]
-
-\[
-  \sem{ \glsi{Ctx} \compJudge \tmReturn{\glsi{Pure}}\colon \glsi{Type} }
-  = 
-  \glsi{monadUnit} \comp \sem{ \glsi{Ctx} \pureJudge \glsi{Pure} \colon \glsi{Type} }
-  \colon \sem{ \glsi{Ctx} } \to \glsi{Monad}\sem{\glsi{Type}}
-\]
-
-\[
-  \sem{ \glsi{Ctx} \compJudge \tmTo{\glsi{Comp}}{\glsi{Var}}{\glsii{Comp}} : \glsii{Type} }
-  =
-  \SHARP{\sem{ \glsi{Ctx} \ctxCons \glsi{Var} \colon \glsi{Type}  \compJudge \glsii{Comp} \colon \glsii{Type} }}
-  \comp
-  \str
-  \comp
-  \cccPairing{ \id_{\sem{\glsi{Ctx}}} }{ \sem{ \glsi{Ctx} \compJudge \glsi{Comp} \colon \glsi{Type}} }
-  \colon \sem{\Gamma} \to \glsi{Monad}\sem{\glsii{Type}}
-\]
-
-\[
-  \sem{ \glsi{Ctx} \compJudge 
-        \tmApp{\glsi{Pure}}{\glsii{Pure}} \colon \glsii{Type} }
-  =
-  \ev
+\newlength{\leftadjust}
+\setlength{\leftadjust}{6.7em} 
+\newlength{\longest}
+\settowidth{\longest}{$
+  \sem{ \glsi{Ctx} \ctxCons \glsi{Var} 
+       : \glsi{Type} \ctxCons \glsii{Var} 
+       : \glsii{Type} \compJudge \glsi{Comp} 
+       : \glsiii{Type}}
   \comp
   \cccPairing{
-    \sem{ \glsi{Ctx} \pureJudge \glsi{Pure} \colon \tyArrow{\glsi{Type}}{\glsii{Type}} }
-  }{
-    \sem{ \glsi{Ctx} \pureJudge \glsii{Pure} \colon \glsi{Type} }
-  }
-  \colon \sem{\Gamma} \to \glsi{Monad}\sem{\glsii{Type}}
-\]
-
-\[
-    \sem{ \glsi{Ctx} \compJudge 
-          \tmPm{\glsi{Pure}}{\glsii{Var}}{\glsi{Var}}{\glsi{Comp}}
-          \colon \glsiii{Type} }
-    =
-    \sem{ \glsi{Ctx} \ctxCons \glsi{Var} 
-           \colon \glsi{Type} \ctxCons \glsii{Var} 
-           \colon \glsii{Type} \compJudge \glsi{Comp} 
-           \colon \glsiii{Type}}
-    \comp
-    \cccPairing{
     \id_{\sem\Gamma}
-    }{
+  }{
     \sem{ \glsi{Ctx} \pureJudge \glsi{Pure} 
-          \colon \tyProd{\glsi{Type}}{\glsii{Type}} } 
-    }
-    \colon \sem{\glsi{Ctx}} \to \glsi{Monad}\sem{\glsiii{Type}}
-\]
-
+          : \tyProd{\glsi{Type}}{\glsii{Type}} } 
+  }
+  : \sem{\glsi{Ctx}} \to \glsi{Monad}\sem{\glsiii{Type}}
+  $
 }
 
+\begin{subfigure}{0.97\linewidth}
+  \begin{align*}
+    &\sem{ \glsi{Ctx} \compJudge \tmReturn{\glsi{Pure}} : \glsi{Type} }
+    =
+    \glsi{monadUnit} \comp \sem{ \glsi{Ctx} \pureJudge \glsi{Pure} : \glsi{Type} }
+    : \sem{ \glsi{Ctx} } \to \glsi{Monad}\sem{\glsi{Type}}\\[4pt]
+%
+    &\sem{ \glsi{Ctx} \compJudge \tmTo{\glsi{Comp}}{\glsi{Var}}{\glsii{Comp}} \!:\! \glsii{Type} }
+    =
+    \SHARP{\sem{ \glsi{Ctx} \ctxCons \glsi{Var} \!:\! \glsi{Type}  \compJudge \glsii{Comp} \!:\! \glsii{Type} }}
+    \comp
+    \str
+    \comp
+    \cccPairing{ \id_{\sem{\glsi{Ctx}}} }{ \sem{ \glsi{Ctx} \compJudge \glsi{Comp} \!:\! \glsi{Type}} }
+    : \sem{\Gamma} \to \glsi{Monad}\sem{\glsii{Type}}
+    \\[4pt]
+%
+    &\sem{ \glsi{Ctx} \compJudge 
+          \tmApp{\glsi{Pure}}{\glsii{Pure}} : \glsii{Type} }
+    =
+    \ev
+    \comp
+    \glsi{cccPairing}\,
+      \sem{ \glsi{Ctx} \pureJudge \glsi{Pure} : \tyArrow{\glsi{Type}}{\glsii{Type}} }
+    \,\glsii{cccPairing}\,
+      \sem{ \glsi{Ctx} \pureJudge \glsii{Pure} : \glsi{Type} }
+    \,\glsiii{cccPairing}
+    : \sem{\Gamma} \to \glsi{Monad}\sem{\glsii{Type}}
+    \\[4pt]
+%
+    &\sem{ \glsi{Ctx} \compJudge 
+          \tmPm{\glsi{Pure}}{\glsii{Var}}{\glsi{Var}}{\glsi{Comp}}
+          : \glsiii{Type} }
+    =\\
+    &\hspace{\leftadjust}
+    \mathmakebox[\longest][r]{
+      \sem{ \glsi{Ctx} \ctxCons \glsi{Var} 
+           : \glsi{Type} \ctxCons \glsii{Var} 
+           : \glsii{Type} \compJudge \glsi{Comp} 
+           : \glsiii{Type}}
+      \comp
+      \cccPairing{
+        \id_{\sem\Gamma}
+      }{
+        \sem{ \glsi{Ctx} \pureJudge \glsi{Pure} 
+              : \tyProd{\glsi{Type}}{\glsii{Type}} } 
+      }
+      : \sem{\glsi{Ctx}} \to \glsi{Monad}\sem{\glsiii{Type}}
+    }
+    \\[4pt]
+%
+    &\sem{ \glsi{Ctx} \mathbin{\glsi{CompJudge}} \tmCase{\glsi{Pure}}{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\glsii{Comp}} : \glsiii{Type} }
+    =
+    \big[\,
+        \sem{ \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}{\glsi{Comp}}{\glsiii{Type}} }
+    \,,\,
+        \sem{ \cJudge{\glsi{Ctx} \ctxCons \glsii{Var} : \glsii{Type}}{\glsii{Comp}}{\glsiii{Type}} }
+    \,\big]
+    \comp
+    \\&\hspace{\leftadjust}
+    \mathmakebox[\longest][r]{
+      \gls{distl}
+      \comp
+      \cccPairing{
+          \id_{\sem{\glsi{Ctx}}}
+      }{
+        \sem{ \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\tySum{\glsi{Type}}{\glsii{Type}}} }
+      }
+      : \sem{\glsi{Ctx}} \to \glsi{Monad}\sem{\glsiii{Type}}
+    }
+  \end{align*}
+  \caption{Computations}
+  \label{fig:base-sem-d}
+\end{subfigure}
 
+\caption{Semantics of the base calculus}
+\label{fig:base-sem}
+\end{figure}
