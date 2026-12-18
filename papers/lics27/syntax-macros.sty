@@ -2,6 +2,7 @@
 \ProvidesPackage{syntax-macros}
 
 % types
+\newcommand{\tyUnit}{\ensuremath{\gls{UnitType}}}
 \newcommand{\tyArrow}[2]{\ensuremath{#1 \mathbin{\glsi{ArrowType}} #2}}
 \newcommand{\tyProd}[2]{\ensuremath{#1 \mathbin{\glsi{ProdType}} #2}}
 \newcommand{\tySum}[2]{\ensuremath{#1 \mathbin{\glsi{SumType}} #2}}
@@ -12,9 +13,9 @@
 \newcommand{\pJudge}[3]{\ensuremath{#1 \mathbin{\glsi{PureJudge}} #2 \mathbin{:} #3}}
 \newcommand{\cJudge}[3]{\ensuremath{#1 \mathbin{\glsi{CompJudge}} #2 \mathbin{:} #3}}
 
-\NewDocumentCommand{\mvalJudge}{O{{\glsi{ResponseType}}} m m}{\ensuremath{\mathop{{\glsi{MValJudge}}}\IfValueT{#1}{_{#1}} #2 : #3}}
-\NewDocumentCommand{\menvJudge}{O{{\glsi{ResponseType}}} m m}{\ensuremath{#2 \mathop{{\glsi{MEnvJudge}}}\IfValueT{#1}{_{#1}} #3}}
-\NewDocumentCommand{\stackJudge}{O{{\glsi{ResponseType}}} m m}{\ensuremath{\mathop{{\glsi{StackJudge}}}\IfValueT{#1}{_{#1}} #2 : #3}}
+\NewDocumentCommand{\mvalJudge}{O{{\glsi{ResultType}}} m m}{\ensuremath{\mathop{{\glsi{MValJudge}}}\IfValueT{#1}{_{#1}} #2 : #3}}
+\NewDocumentCommand{\menvJudge}{O{{\glsi{ResultType}}} m m}{\ensuremath{#2 \mathop{{\glsi{MEnvJudge}}}\IfValueT{#1}{_{#1}} #3}}
+\NewDocumentCommand{\stackJudge}{O{{\glsi{ResultType}}} m m}{\ensuremath{\mathop{{\glsi{StackJudge}}}\IfValueT{#1}{_{#1}} #2 : #3}}
 
 \newcommand\stackPush[4]{\ensuremath{[ #1, #2.#3 ] :: #4}}
 \newcommand\mtrans{\ensuremath{\mathbin{\gls{mtrans}}}}
@@ -40,8 +41,15 @@
 
 \newcommand{\mvalPair}[2]{\glsi{MValPairOp}#1, #2\glsii{MValPairOp}}
 \newcommand{\mvalClo}[2]{\glsi{MValCloOp}(#1, #2)}
-\newcommand{\mvalInl}[1]{\glsi{MValInlOp}\, #1}
-\newcommand{\mvalInr}[1]{\glsi{MValInrOp}\, #1}
+\NewDocumentCommand{\mvalInl}{o m}{{\glsi{MValInlOp}}\IfValueT{#1}{_{#1}}\,#2}
+\NewDocumentCommand{\mvalInr}{o m}{{\glsi{MValInrOp}}\IfValueT{#1}{_{#1}}\,#2}
+\newcommand{\mvalDat}[1]{#1}
+
+\newcommand{\emptyStack}{\glsi{EmptyStack}}
+\newcommand{\emptyMEnv}{\glsi{EmptyMEnv}}
+
+\newcommand{\stateJudge}[1]{\vdash\; #1}
+\newcommand{\datJudge}[1]{#1 : \gls{Data}}
 
 % signature
 \newcommand{\opArity}[1]{\glsi{arity}#1\glsi{arity}}
@@ -66,8 +74,8 @@
 
 % lamlambar
 \newcommand{\tyCo}[1]{\glsadd{CoType}\widetilde{#1}}
-\NewDocumentCommand{\tmInl}{o m}{{\gls{InlOp}}\IfValueT{#1}{_{#1}}\,#2}
-\NewDocumentCommand{\tmInr}{o m}{{\gls{InrOp}}\IfValueT{#1}{_{#1}}\,#2}
+\NewDocumentCommand{\tmInl}{o m}{{\glsi{InlOp}}\IfValueT{#1}{_{#1}}\,#2}
+\NewDocumentCommand{\tmInr}{o m}{{\glsi{InrOp}}\IfValueT{#1}{_{#1}}\,#2}
 \newcommand{\tmCase}[5]{\glsi{CaseOp}\, #1 \;\glsii{CaseOp}\; (\gls{InlOp}\, #2.\,#3, \gls{InrOp}\, #4.\,#5)}
 \newcommand{\tmColam}[2]{\gls{ColamOp} #1.\,#2}
 \newcommand{\tmCoapp}[2]{#1 \mathbin{\glsi{CoappOp}} #2}

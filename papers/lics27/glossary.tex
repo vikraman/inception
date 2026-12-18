@@ -42,7 +42,7 @@
 
 \glsxtrnewsymbol[type=theme-syntax, description={Set of data}]{Data}{\ensuremath{\mathscr{D}}}
 
-\glsxtrnewsymbol[type=theme-syntax, description={Element of data}]{data}{\ensuremath{D}}
+\glsxtrnewsymbol[type=theme-syntax, description={Element of data}, user1={\ensuremath{D}}]{data}{\ensuremath{D}}
 
 \glsxtrnewsymbol[type=theme-syntax, description={Pure term},user1={\ensuremath{V}},user2={\ensuremath{W}}]{Pure}{\ensuremath{V, W}}
 
@@ -117,11 +117,19 @@
 
 \glsxtrnewsymbol[type=theme-machine, description={Pair of machine values},user1={\ensuremath{(}},user2={\ensuremath{)}}]{MValPairOp}{\ensuremath{(\mathbf{V}, \mathbf{W})}}
 
-\glsxtrnewsymbol[type=theme-machine, description={Closure},user1={\ensuremath{\textbf{clo}}}]{MValCloOp}{\ensuremath{\textbf{clo}(\gamma, M)}}
-\glsxtrnewsymbol[type=theme-machine, description={Left injection},user1={\ensuremath{\textbf{inl}}}]{MValInlOp}{\ensuremath{\textbf{inl}\, \mathbf{V}}}
-\glsxtrnewsymbol[type=theme-machine, description={Right injection},user1={\ensuremath{\textbf{inr}}}]{MValInrOp}{\ensuremath{\textbf{inr}\, \mathbf{V}}}
+\glsxtrnewsymbol[type=theme-machine, description={Closure machine value},user1={\ensuremath{\textbf{clo}}}]{MValCloOp}{\ensuremath{\textbf{clo}(\gamma, M)}}
+\glsxtrnewsymbol[type=theme-machine, description={Left injection machine value},user1={\ensuremath{\textbf{inl}}}]{MValInlOp}{\ensuremath{\textbf{inl}\, \mathbf{V}}}
+\glsxtrnewsymbol[type=theme-machine, description={Right injection machine value},user1={\ensuremath{\textbf{inr}}}]{MValInrOp}{\ensuremath{\textbf{inr}\, \mathbf{V}}}
 
-\glsxtrnewsymbol[type=theme-machine, description={Response Type},user1={\ensuremath{\mathscr{R}}}]{ResponseType}{\ensuremath{\mathscr{R}}}
+\glsxtrnewsymbol[type=theme-machine, description={Unit machine value},user1={\ensuremath{\mathbf{()}}}]{MValUnit}{\ensuremath{\mathbf{()}}}
+
+\glsxtrnewsymbol[type=theme-machine, description={Empty stack},user1={\ensuremath{\square}}]{EmptyStack}{\ensuremath{\square}}
+
+\glsxtrnewsymbol[type=theme-machine, description={Empty machine environment},user1={\ensuremath{\diamond}}]{EmptyMEnv}{\ensuremath{\diamond}}
+
+\glsxtrnewsymbol[type=theme-machine, description={Type of machine states},user1={\textsf{State}}]{StateType}{\textsf{State}}
+
+\glsxtrnewsymbol[type=theme-machine, description={Response Type},user1={\ensuremath{\mathscr{R}}}]{ResultType}{\ensuremath{\mathscr{R}}}
 
 \glsxtrnewsymbol[type=theme-machine, description={TODO},user1={\ensuremath{\cdot}}]{MEnvCons}{\ensuremath{\cdot}}
 \glsxtrnewsymbol[type=theme-machine, description={Machine environment},user1={\ensuremath{\gamma}},user2={\ensuremath{\delta}},user3={\ensuremath{\psi}}]{MEnv}{\ensuremath{\gamma, \delta, \psi}}

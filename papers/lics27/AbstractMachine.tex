@@ -1,5 +1,114 @@
 \begin{figure}[!ht]
 
+  \begin{subfigure}{0.97\linewidth}
+    \begin{mathpar}
+      \inferrule
+        { }
+        { \mvalJudge{\glsi{MValUnit}}{\tyUnit} }
+
+      \inferrule
+        { \datJudge{\glsi{data}} }
+        { \mvalJudge{\mvalDat{\glsi{data}}}{\gls{ParamType}} }
+
+      \inferrule
+        {
+          \mvalJudge{\glsi{MVal}}{\glsi{Type}}\\
+          \mvalJudge{\glsii{MVal}}{\glsii{Type}}
+        }
+        { \mvalJudge{\mvalPair{\glsi{MVal}}{\glsii{MVal}}}{\tyProd{\glsi{Type}}{\glsii{Type}}} }
+
+      \inferrule
+        { \mvalJudge{\glsi{MVal}}{\glsi{Type}} }
+        { \mvalJudge{\mvalInl[{\glsii{Type}}]{\glsi{MVal}}}{\tySum{\glsi{Type}}{\glsii{Type}}} }
+
+      \inferrule
+        { \mvalJudge{\glsi{MVal}}{\glsii{Type}} }
+        { \mvalJudge{\mvalInr[{\glsi{Type}}]{\glsi{MVal}}}{\tySum{\glsi{Type}}{\glsii{Type}}} }
+
+      \inferrule
+        {
+          \menvJudge{\glsi{Ctx}}{\glsi{MEnv}}\\
+          \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}{\glsi{Comp}}{\glsii{Type}}
+        }
+        { \mvalJudge{\mvalClo{\glsi{MEnv}}{\glsi{Comp}}}{\tyArrow{\glsi{Type}}{\glsii{Type}}} }
+
+      \inferrule
+        {
+          \menvJudge{\glsi{Ctx}}{\glsi{MEnv}}\\
+          \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \gls{ParamType}}{\glsi{Comp}}{\glsi{Type}}\\
+          \stackJudge{\glsi{Stack}}{\glsi{Type}}
+        }
+        { \mvalJudge{\jumpMVal{\glsi{MEnv}}{\glsi{Comp}}{\glsi{Stack}}}{\gls{LabelType}} }
+    \end{mathpar}
+    \caption{Machine values}
+    \label{fig:mval-intro}
+  \end{subfigure}
+
+  \begin{subfigure}{0.97\linewidth}
+    \begin{mathpar}
+      \inferrule
+        { }
+        { \menvJudge{\gls{EmptyCtx}}{\gls{EmptyMEnv}} }
+
+      \inferrule
+        {
+          \menvJudge{\glsi{Ctx}}{\glsi{MEnv}}\\
+          \mvalJudge{\glsi{MVal}}{\glsi{Type}}
+        }
+        { \menvJudge{\glsi{Ctx} \ctxCons {\glsi{Var}} : {\glsi{Type}}}{\glsi{MEnv} \menvCons \glsi{MVal}} }
+    \end{mathpar}
+    \caption{Machine environments}
+    \label{fig:menv-intro}
+  \end{subfigure}
+
+  \begin{subfigure}{0.97\linewidth}
+    \begin{mathpar}
+      \inferrule
+        { }
+        { \stackJudge{\emptyStack}{\gls{ResultType}} }
+
+      \inferrule
+        {
+          \menvJudge{\glsi{Ctx}}{\glsi{MEnv}}\\
+          \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}{\glsi{Comp}}{\glsii{Type}}\\
+          \stackJudge{\glsi{Stack}}{\glsii{Type}}
+        }
+        { \stackJudge{\stackPush{\glsi{MEnv}}{\glsi{Var}}{\glsi{Comp}}{\glsi{Stack}}}{\glsi{Type}} }
+    \end{mathpar}
+    \caption{Continuation stacks}
+    \label{fig:cstack-intro}
+  \end{subfigure}
+
+\caption{Introduction rules for machine values, machine environments and continuation stacks}
+\label{fig:machine-data}
+\end{figure}
+
+\begin{figure}[!ht]
+
+  \begin{mathpar}
+    \inferrule
+      {
+        \mvalJudge{\glsi{MVal}}{\glsi{Type}}\\
+        \stackJudge{\glsi{Stack}}{\glsi{Type}}
+      }
+      { \stateJudge{\STATEV{\glsi{MVal}}{\glsi{Stack}}} }
+
+    \inferrule
+      {
+        \menvJudge{\glsi{Ctx}}{\glsi{MEnv}}\\
+        \cJudge{\glsi{Ctx}}{\glsi{Comp}}{\glsi{Type}}\\
+        \stackJudge{\glsi{Stack}}{\glsi{Type}}
+      }
+      { \stateJudge{\STATE{\glsi{MEnv}}{\glsi{Comp}}{\glsi{Stack}}} }
+  \end{mathpar}
+
+\caption{Introduction rules for machine states}
+\label{fig:cstate-intro}
+\end{figure}
+
+
+\begin{figure}[!ht]
+
   \begin{mathpar}
     \inferrule
       {
