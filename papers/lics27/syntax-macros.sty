@@ -12,9 +12,36 @@
 \newcommand{\pJudge}[3]{\ensuremath{#1 \mathbin{\glsi{PureJudge}} #2 \mathbin{:} #3}}
 \newcommand{\cJudge}[3]{\ensuremath{#1 \mathbin{\glsi{CompJudge}} #2 \mathbin{:} #3}}
 
+\NewDocumentCommand{\mvalJudge}{O{{\glsi{ResponseType}}} m m}{\ensuremath{\mathop{{\glsi{MValJudge}}}\IfValueT{#1}{_{#1}} #2 : #3}}
+\NewDocumentCommand{\menvJudge}{O{{\glsi{ResponseType}}} m m}{\ensuremath{#2 \mathop{{\glsi{MEnvJudge}}}\IfValueT{#1}{_{#1}} #3}}
+\NewDocumentCommand{\stackJudge}{O{{\glsi{ResponseType}}} m m}{\ensuremath{\mathop{{\glsi{StackJudge}}}\IfValueT{#1}{_{#1}} #2 : #3}}
+
+\newcommand\stackPush[4]{\ensuremath{[ #1, #2.#3 ] :: #4}}
+\newcommand\mtrans{\ensuremath{\mathbin{\gls{mtrans}}}}
+
 % contexts
 
 \newcommand{\ctxCons}{\ensuremath{\mathbin{\glsi{CtxCons}}}}
+
+%machine
+\newcommand{\menvCons}{\ensuremath{\mathbin{\glsi{MEnvCons}}}}
+\newcommand{\jumpMVal}[3]{\ensuremath{\gls{jumpMVal}(#1,#2,#3)}}
+
+\newcommand{\evalFunc}[2]{\ensuremath{\glsiii{evalFunc}(#1,#2)}}
+\newcommand{\lookupFunc}[2]{\ensuremath{\glsiii{lookupFunc}(#1,#2)}}
+
+%\newcommand{\sidecond}[1]{%
+%  \parbox[c]{4cm}{\scriptsize\raggedright #1}%
+%}
+\newcommand{\sidecond}[2][c]{%
+\makebox[0pt][l]{\hspace{0.75em}\parbox[#1]{6cm}{\scriptsize%
+\linespread{1.3}\selectfont\raggedright #2}}%
+}
+
+\newcommand{\mvalPair}[2]{\glsi{MValPairOp}#1, #2\glsii{MValPairOp}}
+\newcommand{\mvalClo}[2]{\glsi{MValCloOp}(#1, #2)}
+\newcommand{\mvalInl}[1]{\glsi{MValInlOp}\, #1}
+\newcommand{\mvalInr}[1]{\glsi{MValInrOp}\, #1}
 
 % signature
 \newcommand{\opArity}[1]{\glsi{arity}#1\glsi{arity}}
@@ -39,9 +66,7 @@
 
 % lamlambar
 \newcommand{\tyCo}[1]{\glsadd{CoType}\widetilde{#1}}
-%\newcommand{\tmInl}[1]{\gls{InlOp}\,#1}
 \NewDocumentCommand{\tmInl}{o m}{{\gls{InlOp}}\IfValueT{#1}{_{#1}}\,#2}
-%\newcommand{\tmInr}[1]{\gls{InrOp}\,#1}
 \NewDocumentCommand{\tmInr}{o m}{{\gls{InrOp}}\IfValueT{#1}{_{#1}}\,#2}
 \newcommand{\tmCase}[5]{\glsi{CaseOp}\, #1 \;\glsii{CaseOp}\; (\gls{InlOp}\, #2.\,#3, \gls{InrOp}\, #4.\,#5)}
 \newcommand{\tmColam}[2]{\gls{ColamOp} #1.\,#2}

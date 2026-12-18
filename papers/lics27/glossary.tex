@@ -11,7 +11,7 @@
 
 \glsxtrnewsymbol[type=theme-syntax, description={Lambda abstraction operator},user1={\ensuremath{\lambda}}]{LamOp}{\ensuremath{\lambda}}
 
-\glsxtrnewsymbol[type=theme-syntax, description={Pair},user1={\ensuremath{(}},user2={\ensuremath{)}}]{PairOp}{\ensuremath{(V, W)}}
+\glsxtrnewsymbol[type=theme-syntax, description={Pair of values},user1={\ensuremath{(}},user2={\ensuremath{)}}]{PairOp}{\ensuremath{(V, W)}}
 
 \glsxtrnewsymbol[type=theme-syntax, description={Sequencing},user1={\ensuremath{\mathsf{to}}}]{PushOp}{\ensuremath{M \;\mathsf{to}\; x.\,N}}
 
@@ -94,10 +94,15 @@
 
 \glsxtrnewsymbol[type=theme-typing, description={Typing judgement for computations},user1={\ensuremath{\vdash^c}}]{CompJudge}{\ensuremath{\Gamma \vdash^c M : X}}
 
+% TODO: remove
 \glsxtrnewsymbol[type=theme-typing, description={Type of a machine environment for context $\Gamma$}, user1={{\textsf{MEnv}}_{\mathscr{R}}}]{MEnvType}{\ensuremath{{\textsf{MEnv}}_{\mathscr{R}}\;\Gamma}}
-\glsxtrnewsymbol[type=theme-typing, description={Type of stack with a computation in $\Gamma$ on top}, user1={{\textsf{Stack}}_{\mathscr{R}}}]{StackType}{\ensuremath{{\textsf{Stack}}_{\mathscr{R}}\;\Gamma}}
-\glsxtrnewsymbol[type=theme-typing, description={Typing judgement for a machine value}, user1={\ensuremath{{\vdash^m}_{\mathscr{R}}}}]{MValJudge}{\ensuremath{{\vdash^m}_{\mathscr{R}} V : X}}
+\glsxtrnewsymbol[type=theme-typing, description={Typing judgement for machine environments}, user1={\ensuremath{{\vdash^e}}}]{MEnvJudge}{\ensuremath{\Gamma {\vdash^e}_{\mathscr{R}} \gamma}}
 
+% TODO: remove
+\glsxtrnewsymbol[type=theme-typing, description={Type of stack with a computation in $\Gamma$ on top}, user1={{\textsf{Stack}}_{\mathscr{R}}}]{StackType}{\ensuremath{{\textsf{Stack}}_{\mathscr{R}}\;\Gamma}}
+\glsxtrnewsymbol[type=theme-typing, description={Typing judgement for a stack}, user1={\ensuremath{{\vdash^s}}}]{StackJudge}{\ensuremath{{\vdash^s}_{\mathscr{R}} K : X}}
+
+\glsxtrnewsymbol[type=theme-typing, description={Typing judgement for a machine value}, user1={\ensuremath{{\vdash^m}}}]{MValJudge}{\ensuremath{{\vdash^m}_{\mathscr{R}} V : X}}
 
 \glsxtrnewsymbol[type=theme-typing, description={Equality judgement for values},user1={\ensuremath{\vdash^v}},user2={\ensuremath{\approx}}]{PureEq}{\ensuremath{\Gamma \vdash^v V \approx W : X}}
 \glsxtrnewsymbol[type=theme-typing, description={Equality judgement for computations},user1={\ensuremath{\vdash^c}},user2={\ensuremath{\approx}}]{CompEq}{\ensuremath{\Gamma \vdash^c M \approx N : X}}
@@ -110,9 +115,18 @@
 
 \newglossary[ilg]{theme-machine}{mci}{mco}{Machine}
 
+\glsxtrnewsymbol[type=theme-machine, description={Pair of machine values},user1={\ensuremath{(}},user2={\ensuremath{)}}]{MValPairOp}{\ensuremath{(\mathbf{V}, \mathbf{W})}}
+
+\glsxtrnewsymbol[type=theme-machine, description={Closure},user1={\ensuremath{\textbf{clo}}}]{MValCloOp}{\ensuremath{\textbf{clo}(\gamma, M)}}
+\glsxtrnewsymbol[type=theme-machine, description={Left injection},user1={\ensuremath{\textbf{inl}}}]{MValInlOp}{\ensuremath{\textbf{inl}\, \mathbf{V}}}
+\glsxtrnewsymbol[type=theme-machine, description={Right injection},user1={\ensuremath{\textbf{inr}}}]{MValInrOp}{\ensuremath{\textbf{inr}\, \mathbf{V}}}
+
+\glsxtrnewsymbol[type=theme-machine, description={Response Type},user1={\ensuremath{\mathscr{R}}}]{ResponseType}{\ensuremath{\mathscr{R}}}
+
 \glsxtrnewsymbol[type=theme-machine, description={TODO},user1={\ensuremath{\cdot}}]{MEnvCons}{\ensuremath{\cdot}}
 \glsxtrnewsymbol[type=theme-machine, description={Machine environment},user1={\ensuremath{\gamma}},user2={\ensuremath{\delta}},user3={\ensuremath{\psi}}]{MEnv}{\ensuremath{\gamma, \delta, \psi}}
-\glsxtrnewsymbol[type=theme-machine, description={TODO},user1={\ensuremath{{\textsf{eval}}_1}},user2={\ensuremath{{\textsf{eval}}_2}}]{evalFunc}{\textsf{eval}}
+\glsxtrnewsymbol[type=theme-machine, description={TODO},user1={\ensuremath{{\textsf{lookup}}_1}},user2={\ensuremath{{\textsf{lookup}}_2}},user3={\textsf{lookup}}]{lookupFunc}{\ensuremath{\textsf{lookup}(\gamma, x)}}
+\glsxtrnewsymbol[type=theme-machine, description={TODO},user1={\ensuremath{{\textsf{eval}}_1}},user2={\ensuremath{{\textsf{eval}}_2}},user3={\textsf{eval}}]{evalFunc}{\ensuremath{\textsf{eval}(\gamma, V)}}
 \glsxtrnewsymbol[type=theme-machine, description={TODO}]{evalFuncJump}{\ensuremath{{\textsf{eval}}_{\textsf{jump}}}}
 \glsxtrnewsymbol[type=theme-machine, description={TODO}]{evalFuncClo}{\ensuremath{{\textsf{eval}}_{\textsf{clo}}}}
 \glsxtrnewsymbol[type=theme-machine, description={TODO}]{jumpMVal}{\underline{\textsf{jump}}}
@@ -120,6 +134,8 @@
 \glsxtrnewsymbol[type=theme-machine, description={TODO}, user1={\ensuremath{K}}]{Stack}{\ensuremath{K}}
 \newcommand\STATE[3]{\ensuremath{\langle #1\,|\,#2\,|\,#3 \rangle}}
 \newcommand\STATEV[2]{\ensuremath{\langle #1\,|\,#2 \rangle}}
+
+%TODO: remove
 \newcommand\STACK[3]{\ensuremath{[ #1, #2 ] :: #3}}
 
 \glsxtrnewsymbol[type=theme-machine, description={Machine value},user1={\ensuremath{\mathbf{V}}},user2={\ensuremath{\mathbf{W}}}]{MVal}{\ensuremath{\mathbf{V}, \mathbf{W}}}
@@ -130,8 +146,12 @@
 \glsxtrnewsymbol[type=theme-machine, description={TODO}]{inc-trans}{\ensuremath{\xrightarrow{\textsf{inc}}}}
 \glsxtrnewsymbol[type=theme-machine, description={TODO}]{rec-trans}{\ensuremath{\xrightarrow{\textsf{rec}}}}
 \glsxtrnewsymbol[type=theme-machine, description={TODO}]{pm-trans}{\ensuremath{\xrightarrow{\textsf{pm}}}}
+\glsxtrnewsymbol[type=theme-machine, description={TODO}]{case-trans}{\ensuremath{\xrightarrow{\textsf{case}}}}
 \glsxtrnewsymbol[type=theme-machine, description={TODO}]{app-trans}{\ensuremath{\xrightarrow{\textsf{app}}}}
-\glsxtrnewsymbol[type=theme-machine, description={TODO}]{trans}{\ensuremath{\rightarrow}}
+\glsxtrnewsymbol[type=theme-machine, description={TODO}]{mtrans}{\ensuremath{\rightarrow}}
+
+%TODO: remove
+\glsxtrnewsymbol[type=theme-machine, description={TODO: remove}]{trans}{\ensuremath{\rightarrow}}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Symbol definitions
