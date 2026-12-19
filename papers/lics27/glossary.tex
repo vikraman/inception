@@ -42,7 +42,7 @@
 
 \glsxtrnewsymbol[type=theme-syntax, description={Set of data}]{Data}{\ensuremath{\mathscr{D}}}
 
-\glsxtrnewsymbol[type=theme-syntax, description={Element of data}, user1={\ensuremath{D}}]{data}{\ensuremath{D}}
+\glsxtrnewsymbol[type=theme-syntax, description={Element of data}, user1={\ensuremath{D}}, user2={\ensuremath{XXX}}]{data}{\ensuremath{D}}
 
 \glsxtrnewsymbol[type=theme-syntax, description={Pure term},user1={\ensuremath{V}},user2={\ensuremath{W}}]{Pure}{\ensuremath{V, W}}
 
@@ -50,9 +50,9 @@
 
 \glsxtrnewsymbol[type=theme-syntax, description={Variable},user1={\ensuremath{x}},user2={\ensuremath{y}},user3={\ensuremath{z}}]{Var}{\ensuremath{x, y, z}}
 
-\glsxtrnewsymbol[type=theme-syntax, description={Left injection}]{InlOp}{\ensuremath{\mathsf{inl}}}
+\glsxtrnewsymbol[type=theme-syntax, description={Left injection},user1={\ensuremath{\mathsf{inl}}}]{InlOp}{\ensuremath{\mathsf{inl}}}
 
-\glsxtrnewsymbol[type=theme-syntax, description={Right injection}]{InrOp}{\ensuremath{\mathsf{inr}}}
+\glsxtrnewsymbol[type=theme-syntax, description={Right injection},user1={\ensuremath{\mathsf{inr}}}]{InrOp}{\ensuremath{\mathsf{inr}}}
 
 \glsxtrnewsymbol[type=theme-syntax, description={Case expression},user1={\ensuremath{\mathsf{case}}},user2={\ensuremath{\mathsf{of}}},user3={\ensuremath{\mathsf{case}\; V \;\mathsf{of}\; (\mathsf{inl}\, x.M , \mathsf{inr}\, y.N)}}]{CaseOp}{\ensuremath{\mathsf{case}\; V \;\mathsf{of}\; (\dots)}}
 
@@ -106,6 +106,7 @@
 
 \glsxtrnewsymbol[type=theme-typing, description={Equality judgement for values},user1={\ensuremath{\vdash^v}},user2={\ensuremath{\approx}}]{PureEq}{\ensuremath{\Gamma \vdash^v V \approx W : X}}
 \glsxtrnewsymbol[type=theme-typing, description={Equality judgement for computations},user1={\ensuremath{\vdash^c}},user2={\ensuremath{\approx}}]{CompEq}{\ensuremath{\Gamma \vdash^c M \approx N : X}}
+\glsxtrnewsymbol[type=theme-typing, description={Equality judgement for arguments},user1={\ensuremath{\vdash^a}},user2={\ensuremath{\approx}}]{ArgsEq}{\ensuremath{\Gamma \vdash^a \dots \approx \dots}}
 
 \glsxtrnewsymbol[type=theme-typing, description={Substitution of values into computations},user1={\ensuremath{[}},user2={\ensuremath{:=}},user3={\ensuremath{]}}]{subst}{\ensuremath{M [x := V]}}
 

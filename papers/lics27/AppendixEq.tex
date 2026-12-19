@@ -1,0 +1,270 @@
+% equivalence rules
+\begin{figure}[!ht]
+
+  \begin{subfigure}{0.99\linewidth}
+  \begin{mathpar}
+  % refl
+  \inferrule
+    { \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\glsi{Type}} }
+    { \eqPure{\glsi{Ctx}}{\glsi{Pure}}{\glsi{Pure}}{\glsi{Type}} }
+
+  % sym
+  \inferrule
+    { \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_1}{\glsi{Type}}\\
+      \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_2}{\glsi{Type}}\\
+      \eqPure{\glsi{Ctx}}{{\glsi{Pure}}_1}{{\glsi{Pure}}_2}{\glsi{Type}} }
+    { \eqPure{\glsi{Ctx}}{{\glsi{Pure}}_2}{{\glsi{Pure}}_1}{\glsi{Type}} }
+
+  % trans
+  \inferrule
+    { \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_1}{\glsi{Type}}\\
+      \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_2}{\glsi{Type}}\\
+      \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_3}{\glsi{Type}}\\
+      \eqPure{\glsi{Ctx}}{{\glsi{Pure}}_1}{{\glsi{Pure}}_2}{\glsi{Type}}\\
+      \eqPure{\glsi{Ctx}}{{\glsi{Pure}}_2}{{\glsi{Pure}}_3}{\glsi{Type}} }
+    { \eqPure{\glsi{Ctx}}{{\glsi{Pure}}_1}{{\glsi{Pure}}_3}{\glsi{Type}} }
+  \end{mathpar}
+  \caption{Equivalence rules for values}
+  \label{fig:eq-eqv-val}
+  \end{subfigure}
+
+  \begin{subfigure}{0.99\linewidth}
+  \begin{mathpar}
+  % refl
+  \inferrule
+    { \cJudge{\glsi{Ctx}}{\glsi{Comp}}{\glsi{Type}} }
+    { \eqComp{\glsi{Ctx}}{\glsi{Comp}}{\glsi{Comp}}{\glsi{Type}} }
+
+  % sym
+  \inferrule
+    { \cJudge{\glsi{Ctx}}{{\glsi{Comp}}_1}{\glsi{Type}}\\
+      \cJudge{\glsi{Ctx}}{{\glsi{Comp}}_2}{\glsi{Type}}\\
+      \eqComp{\glsi{Ctx}}{{\glsi{Comp}}_1}{{\glsi{Comp}}_2}{\glsi{Type}} }
+    { \eqComp{\glsi{Ctx}}{{\glsi{Comp}}_2}{{\glsi{Comp}}_1}{\glsi{Type}} }
+
+  % trans
+  \inferrule
+    { \cJudge{\glsi{Ctx}}{{\glsi{Comp}}_1}{\glsi{Type}}\\
+      \cJudge{\glsi{Ctx}}{{\glsi{Comp}}_2}{\glsi{Type}}\\
+      \cJudge{\glsi{Ctx}}{{\glsi{Comp}}_3}{\glsi{Type}}\\
+      \eqComp{\glsi{Ctx}}{{\glsi{Comp}}_1}{{\glsi{Comp}}_2}{\glsi{Type}}\\
+      \eqComp{\glsi{Ctx}}{{\glsi{Comp}}_2}{{\glsi{Comp}}_3}{\glsi{Type}} }
+    { \eqComp{\glsi{Ctx}}{{\glsi{Comp}}_1}{{\glsi{Comp}}_3}{\glsi{Type}} }
+  \end{mathpar}
+  \caption{Equivalence rules for computations}
+  \label{fig:eq-eqv-comp}
+  \end{subfigure}
+
+\caption{Equivalence rules}
+\label{fig:eq-eqv}
+\end{figure}
+
+% beta/eta rules
+\begin{figure}[!ht]
+
+  \begin{subfigure}{0.99\linewidth}
+  \begin{mathpar}
+  % unit-eta
+  \inferrule
+    { \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\tyUnit} }
+    { \eqPure{\glsi{Ctx}}{\glsi{Pure}}{\tmUnit}{\tyUnit} }
+
+  % lam-eta
+  \inferrule
+    { \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\tyArrow{\glsi{Type}}{\glsii{Type}}} }
+    { \eqPure{\glsi{Ctx}}{\glsi{Pure}}{\tmLam{\glsi{Var}}{\tmApp{\glsi{Pure}}{\glsi{Var}}}}{\tyArrow{\glsi{Type}}{\glsii{Type}}} }
+  \end{mathpar}
+  \caption{Beta/eta rules for values}
+  \label{fig:eq-beta-val}
+  \end{subfigure}
+
+  \begin{subfigure}{0.99\linewidth}
+  \begin{mathpar}
+  % pm-beta
+  \inferrule
+    { \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\glsi{Type}}\\
+      \pJudge{\glsi{Ctx}}{\glsii{Pure}}{\glsii{Type}}\\
+      \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type} \ctxCons \glsii{Var} : \glsii{Type}}{\glsi{Comp}}{\glsiii{Type}} }
+    { \eqComp{\glsi{Ctx}}{\tmPm{\tmPair{\glsi{Pure}}{\glsii{Pure}}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}}}{\subst{\glsi{Comp}}{\glsi{Var}, \glsii{Var}}{\glsi{Pure}, \glsii{Pure}}}{\glsiii{Type}} }
+
+  % pm-eta
+  \inferrule
+    { \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\tyProd{\glsi{Type}}{\glsii{Type}}}\\
+      \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \tyProd{\glsi{Type}}{\glsii{Type}}}{\glsi{Comp}}{\glsiii{Type}} }
+    { \eqComp{\glsi{Ctx}}{\subst{\glsi{Comp}}{\glsi{Var}}{\glsi{Pure}}}{\tmPm{\glsi{Pure}}{\glsii{Var}}{\glsiii{Var}}{\subst{\glsi{Comp}}{\glsi{Var}}{\tmPair{\glsii{Var}}{\glsiii{Var}}}}}{\glsiii{Type}} }
+
+  % return-beta
+  \inferrule
+    { \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\glsi{Type}}\\
+      \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}{\glsi{Comp}}{\glsii{Type}} }
+    { \eqComp{\glsi{Ctx}}{\tmTo{\tmReturn{\glsi{Pure}}}{\glsi{Var}}{\glsi{Comp}}}{\subst{\glsi{Comp}}{\glsi{Var}}{\glsi{Pure}}}{\glsii{Type}} }
+
+  % return-eta
+  \inferrule
+    { \cJudge{\glsi{Ctx}}{\glsi{Comp}}{\glsi{Type}} }
+    { \eqComp{\glsi{Ctx}}{\glsi{Comp}}{\tmTo{\glsi{Comp}}{\glsi{Var}}{\tmReturn{\glsi{Var}}}}{\glsi{Type}} }
+
+  % push-eta
+  \inferrule
+    { \cJudge{\glsi{Ctx}}{{\glsi{Comp}}_1}{\glsi{Type}}\\
+      \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}{{\glsi{Comp}}_2}{\glsii{Type}}\\
+      \cJudge{\glsi{Ctx} \ctxCons \glsii{Var} : \glsii{Type}}{{\glsi{Comp}}_3}{\glsiii{Type}} }
+    { \eqComp{\glsi{Ctx}}{\tmTo{\tmTo{{\glsi{Comp}}_1}{\glsi{Var}}{{\glsi{Comp}}_2}}{\glsii{Var}}{{\glsi{Comp}}_3}}{\tmTo{{\glsi{Comp}}_1}{\glsi{Var}}{\tmTo{{\glsi{Comp}}_2}{\glsii{Var}}{{\glsi{Comp}}_3}}}{\glsiii{Type}} }
+
+  % lam-beta
+  \inferrule
+    { \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}{\glsi{Comp}}{\glsii{Type}}\\
+      \pJudge{\glsi{Ctx}}{\glsii{Pure}}{\glsi{Type}} }
+    { \eqComp{\glsi{Ctx}}{\tmApp{\tmLam{\glsi{Var}}{\glsi{Comp}}}{\glsii{Pure}}}{\subst{\glsi{Comp}}{\glsi{Var}}{\glsii{Pure}}}{\glsii{Type}} }
+
+  % case-inl-beta
+  \inferrule
+    { \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\glsi{Type}}\\
+      \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}{{\glsi{Comp}}}{\glsiii{Type}}\\
+      \cJudge{\glsi{Ctx} \ctxCons \glsii{Var} : \glsii{Type}}{{\glsii{Comp}}}{\glsiii{Type}} }
+    { \eqComp{\glsi{Ctx}}{\tmCase{\tmInl[\glsii{Type}]{\glsi{Pure}}}{\glsi{Var}}{{\glsi{Comp}}}{\glsii{Var}}{{\glsii{Comp}}}}{\subst{{\glsi{Comp}}}{\glsi{Var}}{\glsi{Pure}}}{\glsiii{Type}} }
+
+  % case-inr-beta
+  \inferrule
+    { \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\glsii{Type}}\\
+      \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}{{\glsi{Comp}}}{\glsiii{Type}}\\
+      \cJudge{\glsi{Ctx} \ctxCons \glsii{Var} : \glsii{Type}}{{\glsii{Comp}}}{\glsiii{Type}} }
+    { \eqComp{\glsi{Ctx}}{\tmCase{\tmInr[\glsi{Type}]{\glsi{Pure}}}{\glsi{Var}}{{\glsi{Comp}}}{\glsii{Var}}{{\glsii{Comp}}}}{\subst{{\glsii{Comp}}}{\glsii{Var}}{\glsi{Pure}}}{\glsiii{Type}} }
+
+  % case-eta
+  \inferrule
+    { \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\tySum{\glsi{Type}}{\glsii{Type}}}\\
+      \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \tySum{\glsi{Type}}{\glsii{Type}}}{\glsi{Comp}}{\glsiii{Type}} }
+    { \eqComp{\glsi{Ctx}}{\subst{\glsi{Comp}}{\glsi{Var}}{\glsi{Pure}}}{\tmCase{\glsi{Pure}}{\glsii{Var}}{\subst{\glsi{Comp}}{\glsi{Var}}{\tmInl[\glsii{Type}]{\glsii{Var}}}}{\glsiii{Var}}{\subst{\glsi{Comp}}{\glsi{Var}}{\tmInr[\glsi{Type}]{\glsiii{Var}}}}}{\glsiii{Type}} }
+  \end{mathpar}
+  \caption{Beta/eta rules for computations}
+  \label{fig:eq-beta-comp}
+  \end{subfigure}
+
+  \begin{subfigure}{0.99\linewidth}
+  \begin{mathpar}
+  % op-apply
+  \inferrule
+    { \opJudge{\gls{op}}\\
+      \datJudge{{\glsi{data}}_1} \;\ldots\; \datJudge{{\glsi{data}}_n} }
+    { \eqPure{\glsi{Ctx}}{\tmOp{\gls{op}}{{\glsi{data}}_1, \ldots, {\glsi{data}}_n}}{\tmDat{\applyFunc{\gls{op}}{{\glsi{data}}_1, \ldots, {\glsi{data}}_n}}}{\gls{ParamType}} }
+  \end{mathpar}
+  \caption{Data rule for operations}
+  \label{fig:eq-data}
+  \end{subfigure}
+
+\caption{Beta/eta rules}
+\label{fig:eq-beta-eta}
+\end{figure}
+
+% congruence rules
+\begin{figure}[!ht]
+
+  \begin{subfigure}{0.99\linewidth}
+  \begin{mathpar}
+  \inferrule
+    { }
+    { \eqArgs{\glsi{Ctx}}{()}{()} }
+
+  \inferrule
+    { \eqArgs{\glsi{Ctx}}{({\glsi{Pure}}_1, \ldots, {\glsi{Pure}}_n)}{({\glsii{Pure}}_1, \ldots, {\glsii{Pure}}_n)} \\
+      \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_{n + 1}}{\gls{ParamType}}\\
+      \pJudge{\glsi{Ctx}}{{\glsii{Pure}}_{n + 1}}{\gls{ParamType}}\\
+      \eqPure{\glsi{Ctx}}{{\glsi{Pure}}_{n + 1}}{{\glsii{Pure}}_{n + 1}}{\gls{ParamType}} }
+    { \eqArgs{\glsi{Ctx}}{({\glsi{Pure}}_1, \ldots, {\glsi{Pure}}_n, {\glsi{Pure}}_{n + 1})}{({\glsii{Pure}}_1, \ldots, {\glsii{Pure}}_n, {\glsii{Pure}}_{n + 1})} }
+  \end{mathpar}
+  \caption{Congruence of argument tuples}
+  \label{fig:eq-args-cong}
+  \end{subfigure}
+
+  \begin{subfigure}{0.99\linewidth}
+  \begin{mathpar}
+  \inferrule
+    { \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}{{\glsi{Comp}}_1}{\glsii{Type}}\\
+      \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}{{\glsi{Comp}}_2}{\glsii{Type}} }
+    { \eqPure{\glsi{Ctx}}{\tmLam{\glsi{Var}}{{\glsi{Comp}}_1}}{\tmLam{\glsi{Var}}{{\glsi{Comp}}_2}}{\tyArrow{\glsi{Type}}{\glsii{Type}}} }
+
+  \inferrule
+    { \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_1}{\glsi{Type}}\\
+      \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_2}{\glsi{Type}}\\
+      \pJudge{\glsi{Ctx}}{{\glsii{Pure}}_1}{\glsii{Type}}\\
+      \pJudge{\glsi{Ctx}}{{\glsii{Pure}}_2}{\glsii{Type}} }
+    { \eqPure{\glsi{Ctx}}{\tmPair{{\glsi{Pure}}_1}{{\glsii{Pure}}_1}}{\tmPair{{\glsi{Pure}}_2}{{\glsii{Pure}}_2}}{\tyProd{\glsi{Type}}{\glsii{Type}}} }
+
+  \inferrule
+    { \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_1}{\glsi{Type}}\\
+      \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_2}{\glsi{Type}} }
+    { \eqPure{\glsi{Ctx}}{\tmInl[{\glsii{Type}}]{{\glsi{Pure}}_1}}{\tmInl[{\glsii{Type}}]{{\glsi{Pure}}_2}}{\tySum{\glsi{Type}}{\glsii{Type}}} }
+
+  \inferrule
+    { \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_1}{\glsii{Type}}\\
+      \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_2}{\glsii{Type}} }
+    { \eqPure{\glsi{Ctx}}{\tmInr[{\glsi{Type}}]{{\glsi{Pure}}_1}}{\tmInr[{\glsi{Type}}]{{\glsi{Pure}}_2}}{\tySum{\glsi{Type}}{\glsii{Type}}} }
+
+  \inferrule
+    { \opJudge{\gls{op}}\\
+      \eqArgs{\glsi{Ctx}}{({\glsi{Pure}}_1, \ldots, {\glsi{Pure}}_n)}{({\glsii{Pure}}_1, \ldots, {\glsii{Pure}}_n)} }
+    { \eqPure{\glsi{Ctx}}{\tmOp{\gls{op}}{{\glsi{Pure}}_1, \ldots, {\glsi{Pure}}_n}}{\tmOp{\gls{op}}{{\glsii{Pure}}_1, \ldots, {\glsii{Pure}}_n}}{\gls{ParamType}} }
+  \end{mathpar}
+  \caption{Congruence rules for values}
+  \label{fig:eq-pure-cong}
+  \end{subfigure}
+
+  \begin{subfigure}{0.99\linewidth}
+  \begin{mathpar}
+  \inferrule
+    { \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_1}{\glsi{Type}}\\
+      \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_2}{\glsi{Type}} }
+    { \eqComp{\glsi{Ctx}}{\tmReturn{{\glsi{Pure}}_1}}{\tmReturn{{\glsi{Pure}}_2}}{\glsi{Type}} }
+
+  \inferrule
+    { \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_1}{\tyProd{\glsi{Type}}{\glsii{Type}}}\\
+      \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_2}{\tyProd{\glsi{Type}}{\glsii{Type}}}\\
+      \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type} \ctxCons \glsii{Var} : \glsii{Type}}{{\glsi{Comp}}_1}{\glsiii{Type}}\\
+      \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type} \ctxCons \glsii{Var} : \glsii{Type}}{{\glsi{Comp}}_2}{\glsiii{Type}} }
+    { \eqComp{\glsi{Ctx}}{\tmPm{{\glsi{Pure}}_1}{\glsi{Var}}{\glsii{Var}}{{\glsi{Comp}}_1}}{\tmPm{{\glsi{Pure}}_2}{\glsi{Var}}{\glsii{Var}}{{\glsi{Comp}}_2}}{\glsiii{Type}} }
+
+  \inferrule
+    { \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_1}{\tySum{\glsi{Type}}{\glsii{Type}}}\\
+      \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_2}{\tySum{\glsi{Type}}{\glsii{Type}}}\\
+      \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}{{\glsi{Comp}}_1}{\glsiii{Type}}\\
+      \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}{{\glsi{Comp}}_2}{\glsiii{Type}}\\
+      \cJudge{\glsi{Ctx} \ctxCons \glsii{Var} : \glsii{Type}}{{\glsii{Comp}}_1}{\glsiii{Type}}\\
+      \cJudge{\glsi{Ctx} \ctxCons \glsii{Var} : \glsii{Type}}{{\glsii{Comp}}_2}{\glsiii{Type}} }
+    { \eqComp{\glsi{Ctx}}{\tmCase{{\glsi{Pure}}_1}{\glsi{Var}}{{\glsi{Comp}}_1}{\glsii{Var}}{{\glsii{Comp}}_1}}{\tmCase{{\glsi{Pure}}_2}{\glsi{Var}}{{\glsi{Comp}}_2}{\glsii{Var}}{{\glsii{Comp}}_2}}{\glsiii{Type}} }
+
+  \inferrule
+    { \cJudge{\glsi{Ctx}}{{\glsi{Comp}}_1}{\glsi{Type}}\\
+      \cJudge{\glsi{Ctx}}{{\glsi{Comp}}_2}{\glsi{Type}}\\
+      \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}{{\glsii{Comp}}_1}{\glsii{Type}}\\
+      \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}{{\glsii{Comp}}_2}{\glsii{Type}} }
+    { \eqComp{\glsi{Ctx}}{\tmTo{{\glsi{Comp}}_1}{\glsi{Var}}{{\glsii{Comp}}_1}}{\tmTo{{\glsi{Comp}}_2}{\glsi{Var}}{{\glsii{Comp}}_2}}{\glsii{Type}} }
+
+  \inferrule
+    { \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_1}{\tyArrow{\glsi{Type}}{\glsii{Type}}}\\
+      \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_2}{\tyArrow{\glsi{Type}}{\glsii{Type}}}\\
+      \pJudge{\glsi{Ctx}}{{\glsii{Pure}}_1}{\glsi{Type}}\\
+      \pJudge{\glsi{Ctx}}{{\glsii{Pure}}_2}{\glsi{Type}} }
+    { \eqComp{\glsi{Ctx}}{\tmApp{{\glsi{Pure}}_1}{{\glsii{Pure}}_1}}{\tmApp{{\glsi{Pure}}_2}{{\glsii{Pure}}_2}}{\glsii{Type}} }
+
+  \inferrule
+    { \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_1}{\gls{LabelType}}\\
+      \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_2}{\gls{LabelType}}\\
+      \pJudge{\glsi{Ctx}}{{\glsii{Pure}}_1}{\gls{ParamType}}\\
+      \pJudge{\glsi{Ctx}}{{\glsii{Pure}}_2}{\gls{ParamType}} }
+    { \eqComp{\glsi{Ctx}}{\tmRec{{\glsi{Pure}}_1}{{\glsii{Pure}}_1}}{\tmRec{{\glsi{Pure}}_2}{{\glsii{Pure}}_2}}{\glsi{Type}} }
+
+  \inferrule
+    { \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \gls{LabelType}}{{\glsi{Comp}}_1}{\glsi{Type}}\\
+      \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \gls{LabelType}}{{\glsi{Comp}}_2}{\glsi{Type}}\\
+      \cJudge{\glsi{Ctx} \ctxCons \glsii{Var} : \gls{ParamType}}{{\glsii{Comp}}_1}{\glsi{Type}}\\
+      \cJudge{\glsi{Ctx} \ctxCons \glsii{Var} : \gls{ParamType}}{{\glsii{Comp}}_2}{\glsi{Type}} }
+    { \eqComp{\glsi{Ctx}}{\tmInc{\glsi{Var}}{{\glsi{Comp}}_1}{\glsii{Var}}{{\glsii{Comp}}_1}}{\tmInc{\glsi{Var}}{{\glsi{Comp}}_2}{\glsii{Var}}{{\glsii{Comp}}_2}}{\glsi{Type}} }
+  \end{mathpar}
+  \caption{Congruence rules for computations}
+  \label{fig:eq-comp-cong}
+  \end{subfigure}
+
+\caption{Congruence rules}
+\label{fig:eq-cong}
+\end{figure}

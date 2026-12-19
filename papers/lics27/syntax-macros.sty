@@ -30,6 +30,7 @@
 
 \newcommand{\evalFunc}[2]{\ensuremath{\glsiii{evalFunc}(#1,#2)}}
 \newcommand{\lookupFunc}[2]{\ensuremath{\glsiii{lookupFunc}(#1,#2)}}
+\newcommand{\applyFunc}[2]{\ensuremath{\opSem{#1}(#2)}}
 
 %\newcommand{\sidecond}[1]{%
 %  \parbox[c]{4cm}{\scriptsize\raggedright #1}%
@@ -50,6 +51,7 @@
 
 \newcommand{\stateJudge}[1]{\vdash\; #1}
 \newcommand{\datJudge}[1]{#1 : \gls{Data}}
+\newcommand{\opJudge}[1]{#1 : \gls{Ops}}
 
 % signature
 \newcommand{\opArity}[1]{\glsi{arity}#1\glsi{arity}}
@@ -81,6 +83,8 @@
 \newcommand{\tmCoapp}[2]{#1 \mathbin{\glsi{CoappOp}} #2}
 
 % equational theory
+\newcommand{\eqArgs}[3]{\ensuremath{#1 \mathbin{\glsi{ArgsEq}} #2 \mathbin{\glsii{CompEq}}} #3}
+\newcommand{\eqPure}[4]{\ensuremath{#1 \mathbin{\glsi{PureEq}} #2 \mathbin{\glsii{CompEq}}} #3 \mathbin{:} #4}
 \newcommand{\eqComp}[4]{\ensuremath{#1 \mathbin{\glsi{CompEq}} #2 \mathbin{\glsii{CompEq}}} #3 \mathbin{:} #4}
 \newcommand{\subst}[3]{\ensuremath{#1 \glsi{subst} #2 \glsii{subst} #3 \glsiii{subst}}}
 
