@@ -2,9 +2,9 @@
 
 {-# OPTIONS --no-postfix-projections #-}
 
-open import Inception.IncSum.Data
+open import Inception.Param.Theory using (Theory)
 
-module Inception.IncSum.Syntax (𝒜 : Alg) where
+module Inception.IncSum.Syntax (𝕋 : Theory) where
 
 open import Inception.Prelude
 
@@ -18,11 +18,6 @@ import Relation.Binary.PropositionalEquality as Eq
 open Eq using (_≡_; refl; cong; trans; cong₂)
 open Eq.≡-Reasoning
 
-𝒟 = Alg.𝒟 𝒜
-𝒪 = Alg.𝒪 𝒜
-∣_∣ = Alg.∣_∣ 𝒜
-apply = Alg.apply 𝒜
-
 --------------------------------------------------------------------------
 
 infixr 40 _`×_
@@ -35,6 +30,7 @@ data Ty : Set where
   `ℓ `𝓅 : Ty
 
 open import Inception.Ctx Ty public
+open import Inception.Param Ty `𝓅 𝕋 public
 
 syntax Val Γ X = Γ ⊢ᵛ X
 
@@ -75,12 +71,8 @@ data Val where
           Γ ⊢ᵛ `𝟙
 
 
-  dat :   (D : 𝒟)
+  param : (t : Γ ⊢ᵖ)
           -----------
-          → Γ ⊢ᵛ `𝓅
-
-  op :    (o : 𝒪) → (args : Vec (Γ ⊢ᵛ `𝓅) ∣ o ∣)
-          ------------
           → Γ ⊢ᵛ `𝓅
 
 \end{code}
@@ -126,10 +118,6 @@ data Comp where
 \begin{code}
 
 mutual
-  wk-args : Γ ⊇ Δ → {n : ℕ} → (args : Vec (Δ ⊢ᵛ `𝓅) n) → Vec (Γ ⊢ᵛ `𝓅) n
-  wk-args π {n = zero} [] = []
-  wk-args π {n = suc n} (W ∷ args) = wk-val π W ∷ wk-args π args
-
   wk-val : Γ ⊇ Δ → Δ ⊢ᵛ X → Γ ⊢ᵛ X
   wk-val π (var i)    = var (wk-mem π i)
   wk-val π (lam M)    = lam (wk-comp (wk-cong π) M)
@@ -137,8 +125,7 @@ mutual
   wk-val π unit       = unit
   wk-val π (inl V)    = inl (wk-val π V)
   wk-val π (inr V)    = inr (wk-val π V)
-  wk-val π (dat N)    = dat N
-  wk-val π (op o a)   = op o (wk-args π a)
+  wk-val π (param t)  = param (wk-p π t)
 
   wk-comp : Γ ⊇ Δ → Δ ⊢ᶜ X → Γ ⊢ᶜ X
   wk-comp π (return W) = return (wk-val π W)
@@ -153,10 +140,6 @@ wk : Γ ⊢ᵛ X → (Γ ∙ Y) ⊢ᵛ X
 wk = wk-val (wk-wk wk-id)
 
 mutual
-  wk-args-id-β : {n : ℕ} → (args : Vec (Δ ⊢ᵛ `𝓅) n) → wk-args wk-id args ≡ args
-  wk-args-id-β [] = refl
-  wk-args-id-β (W ∷ args) = cong₂ _∷_ (wk-val-id-β W) (wk-args-id-β args)
-
   wk-val-id-β : (V : Γ ⊢ᵛ X) → wk-val wk-id V ≡ V
   wk-val-id-β (var i)    = refl
   wk-val-id-β (lam M)    = cong lam (wk-comp-id-β M)
@@ -164,8 +147,7 @@ mutual
   wk-val-id-β (inl V)    = cong inl (wk-val-id-β V)
   wk-val-id-β (inr V)    = cong inr (wk-val-id-β V)
   wk-val-id-β unit       = refl
-  wk-val-id-β (dat D)    = refl
-  wk-val-id-β (op o a)   = cong (op o) (wk-args-id-β a)
+  wk-val-id-β (param t)  = refl
 
   wk-comp-id-β : (M : Γ ⊢ᶜ X) → wk-comp wk-id M ≡ M
   wk-comp-id-β (return V) = cong return (wk-val-id-β V)
@@ -179,10 +161,6 @@ mutual
 {-# REWRITE wk-val-id-β wk-comp-id-β #-}
 
 mutual
-  wk-args-wk-η : {n : ℕ} → (args : Vec (Γ ⊢ᵛ `𝓅) n) → (π : Ψ ⊇ Δ) → (ρ : Δ ⊇ Γ) → wk-args π (wk-args ρ args) ≡ wk-args (wk-trans π ρ) args
-  wk-args-wk-η [] π ρ = refl
-  wk-args-wk-η (W ∷ args) π ρ = cong₂ _∷_ (wk-val-wk-η W π ρ) (wk-args-wk-η args π ρ)
-
   wk-val-wk-η : (V : Γ ⊢ᵛ X) → (π : Ψ ⊇ Δ) → (δ : Δ ⊇ Γ) → wk-val π (wk-val δ V) ≡ wk-val (wk-trans π δ) V
   wk-val-wk-η (var i) π δ    = refl
   wk-val-wk-η (lam M) π δ    = cong lam (wk-comp-wk-η M (wk-cong π) (wk-cong δ))
@@ -190,8 +168,7 @@ mutual
   wk-val-wk-η (inl V) π δ    = cong inl (wk-val-wk-η V π δ)
   wk-val-wk-η (inr V) π δ    = cong inr (wk-val-wk-η V π δ)
   wk-val-wk-η unit π δ       = refl
-  wk-val-wk-η (dat D) π δ    = refl
-  wk-val-wk-η (op o a) π δ   = cong (op o) (wk-args-wk-η a π δ)
+  wk-val-wk-η (param t) π δ  = refl
 
   wk-comp-wk-η : (M : Γ ⊢ᶜ X) → (π : Ψ ⊇ Δ) → (δ : Δ ⊇ Γ) → wk-comp π (wk-comp δ M) ≡ wk-comp (wk-trans π δ) M
   wk-comp-wk-η (return V) π δ = cong return (wk-val-wk-η V π δ)
@@ -225,19 +202,18 @@ sub-id : Γ ⊢ Γ
 sub-id {Γ = ε} = sub-ε
 sub-id {Γ = Γ ∙ X} = sub-ex (sub-wk (wk-wk wk-id) sub-id) (var here)
 
-mutual
-  sub-args : Γ ⊢ Δ → {n : ℕ} → Vec (Δ ⊢ᵛ `𝓅) n → Vec (Γ ⊢ᵛ `𝓅) n
-  sub-args θ [] = []
-  sub-args θ (V ∷ args) = sub-val θ V ∷ sub-args θ args
+toP : Γ ⊢ᵛ `𝓅 → Γ ⊢ᵖ
+toP (var i)   = pvar i
+toP (param t) = t
 
+mutual
   sub-val : Γ ⊢ Δ → Δ ⊢ᵛ X → Γ ⊢ᵛ X
   sub-val θ (var i) = sub-mem θ i
   sub-val θ (lam M) = lam (sub-comp (sub-ex (sub-wk (wk-wk wk-id) θ) (var here)) M)
   sub-val θ (pair V W) = pair (sub-val θ V) (sub-val θ W)
   sub-val θ (inl V) = inl (sub-val θ V)
   sub-val θ (inr V) = inr (sub-val θ V)
-  sub-val θ (dat D) = dat D
-  sub-val θ (op o a) = op o (sub-args θ a)
+  sub-val θ (param t) = param (sub-p toP θ t)
   sub-val θ unit = unit
 
   sub-comp : Γ ⊢ Δ → Δ ⊢ᶜ X → Γ ⊢ᶜ X
@@ -264,10 +240,6 @@ letc V M = sub-comp (sub-ex sub-id V) M
 exchg : (Γ ∙ X ∙ Y) ⊢ (Γ ∙ Y ∙ X)
 exchg = sub-ex (sub-ex (sub-wk (wk-wk (wk-wk wk-id)) sub-id) (var here)) (var (there here))
 
-datvec : {n : ℕ} → Vec 𝒟 n → Vec (Γ ⊢ᵛ `𝓅) n
-datvec [] = []
-datvec (d ∷ as) = dat d ∷ datvec as
-
 variable
   V V₁ V₂ V₃ W W₁ W₂ : Γ ⊢ᵛ X
   M M₁ M₂ M₃ N N₁ N₂ : Γ ⊢ᶜ X
@@ -276,24 +248,9 @@ syntax EqVal Γ X e₁ e₂ = Γ ⊢ᵛ e₁ ≈ e₂ ∶ X
 
 syntax EqComp Γ X e₁ e₂ = Γ ⊢ᶜ e₁ ≈ e₂ ∶ X
 
-syntax EqArgs Γ args₁ args₂ = Γ ⊢ᵃ args₁ ≈ args₂
-
 data EqVal (Γ : Ctx) : (X : Ty) → Γ ⊢ᵛ X → Γ ⊢ᵛ X → Set
 
 data EqComp (Γ : Ctx) : (X : Ty) → Γ ⊢ᶜ X → Γ ⊢ᶜ X → Set
-
-data EqArgs (Γ : Ctx) : {n : ℕ} → (Vec (Γ ⊢ᵛ `𝓅) n) → (Vec (Γ ⊢ᵛ `𝓅) n) → Set
-
-data EqArgs Γ where
-
-  ≈-empty :
-            ------------------
-            Γ ⊢ᵃ [] ≈ []
-
-  ≈-cons :  {n : ℕ} {args₁ : Vec (Γ ⊢ᵛ `𝓅) n} {args₂ : Vec (Γ ⊢ᵛ `𝓅) n}
-            → Γ ⊢ᵃ args₁ ≈ args₂ → Γ ⊢ᵛ V₁ ≈ V₂ ∶ `𝓅
-            ------------------
-            → Γ ⊢ᵃ (V₁ ∷ args₁) ≈ (V₂ ∷ args₂)
 
 data EqVal Γ where
 
@@ -327,16 +284,15 @@ data EqVal Γ where
             ----------------------------------------
             → Γ ⊢ᵛ inr V₁ ≈ inr V₂ ∶ X `+ Y
 
-  op-cong : (o : 𝒪) → {args₁ args₂ : Vec (Γ ⊢ᵛ `𝓅) ∣ o ∣} → Γ ⊢ᵃ args₁ ≈ args₂
+  -- parameter rules
+
+  param-cong : {t u : Γ ⊢ᵖ} → Γ ⊢ᵖ t ≈ u
+             ----------------------------------------
+             → Γ ⊢ᵛ param t ≈ param u ∶ `𝓅
+
+  param-var : (i : Γ ∋ `𝓅)
             ----------------------------------------
-            → Γ ⊢ᵛ op o args₁ ≈ op o args₂ ∶ `𝓅
-
-  -- data rules
-
-  op-apply : {o : 𝒪} {as : Vec 𝒟 ∣ o ∣} {D : 𝒟}
-              → apply o as ≡ D
-              ----------------------------------------
-              → Γ ⊢ᵛ op o (datvec as) ≈ dat D ∶ `𝓅
+            → Γ ⊢ᵛ param (pvar i) ≈ var i ∶ `𝓅
 
   -- beta/eta rules
 

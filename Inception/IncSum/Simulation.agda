@@ -1,21 +1,21 @@
 {-# OPTIONS --no-postfix-projections #-}
 
-open import Inception.IncSum.Data
 import Inception.IncSum.Syntax as Syntax using (Ty)
-module Inception.IncSum.Simulation (𝒜 : Alg) (ℛ : Syntax.Ty 𝒜) where
+open import Inception.Param.Theory using (Theory)
+module Inception.IncSum.Simulation (𝕋 : Theory) (ℛ : Syntax.Ty 𝕋) where
 
-open import Inception.IncSum.Syntax 𝒜
+open import Inception.IncSum.Syntax 𝕋
 open import Inception.Prelude
 open import Inception.Rewriting
 
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; subst; cong; trans; sym)
 
-open import Inception.IncSum.GCMachine 𝒜 ℛ as GCM renaming (_→ᶜ_ to _→ᴳ_)
-open import Inception.IncSum.Machine 𝒜 ℛ as M renaming (_→ᶜ_ to _→ᴹ_)
+open import Inception.IncSum.GCMachine 𝕋 ℛ as GCM renaming (_→ᶜ_ to _→ᴳ_)
+open import Inception.IncSum.Machine 𝕋 ℛ as M renaming (_→ᶜ_ to _→ᴹ_)
 
-open import Inception.IncSum.MachineProps 𝒜 ℛ as MProps
+open import Inception.IncSum.MachineProps 𝕋 ℛ as MProps
 
-open import Inception.IncSum.GCTranslation 𝒜 ℛ
+open import Inception.IncSum.GCTranslation 𝕋 ℛ
 
 open Reduction _→ᴹ_ renaming (_~>*_ to _→ᴹ*_; Normal to Normalᴹ; Step? to Step?ᴹ)
 open Reduction _→ᴳ_ renaming (_~>*_ to _→ᴳ*_; Normal to Normalᴳ; Step? to Step?ᴳ)
