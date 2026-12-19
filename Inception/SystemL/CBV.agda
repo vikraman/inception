@@ -1,6 +1,8 @@
-module Inception.SystemL.CBV (P R : Set) where
+open import Inception.Param.Theory using (Theory; Model)
 
-open import Inception.SystemL.Syntax hiding (K; T)
+module Inception.SystemL.CBV (𝕋 : Theory) (𝔐 : Model 𝕋) (R : Set) where
+
+open import Inception.SystemL.Syntax 𝕋 hiding (K; T)
 
 open import Inception.Prelude
 
@@ -16,17 +18,19 @@ open Monad T public
 ⟦_⟧ : Ty → Set
 ⟦ `⊥ ⟧ = R
 ⟦ `𝟙 ⟧ = ⊤
-⟦ `𝓅 ⟧ = P
+⟦ `𝓅 ⟧ = Model.𝒟 𝔐
 ⟦ ¬ X ⟧ = R ^ ⟦ X ⟧
 ⟦ X `× Y ⟧ = ⟦ X ⟧ × ⟦ Y ⟧
 ⟦ X `⇒ Y ⟧ = ⟦ X ⟧ → K ⟦ Y ⟧
 ⟦ X `+ Y ⟧ = ⟦ X ⟧ ⊎ ⟦ Y ⟧
 
 open Sem ⟦_⟧
+open import Inception.Param.Sem Ty `𝓅 𝕋 ⟦_⟧ 𝔐 (λ x → x)
 
 {-# REWRITE wk-mem-coh wk-mem-coh̃ #-}
 
 mutual
+
   ⟦_⟧ᶜ : Γ ⊢ Δ → ⟦ Γ ⟧ˣ × R ^ ⟦ Δ ⟧ˣ̃ → R
   ⟦ cut _ M K ⟧ᶜ = < ⟦ M ⟧ᵗ , ⟦ K ⟧ᵏ > ； ev
 
@@ -38,6 +42,7 @@ mutual
   ⟦ inl V ⟧ᵛ = ⟦ V ⟧ᵛ ； inj₁
   ⟦ inr W ⟧ᵛ = ⟦ W ⟧ᵛ ； inj₂
   ⟦ cont K ⟧ᵛ = ⟦ K ⟧ᵏ
+  ⟦ param t ⟧ᵛ = proj₁ ； ⟦ t ⟧ᵖ
 
   ⟦_⟧ᵗ : Γ ⊢ᵗ X ∣ Δ → ⟦ Γ ⟧ˣ × R ^ ⟦ Δ ⟧ˣ̃ → K ⟦ X ⟧
   ⟦ ret V ⟧ᵗ = ⟦ V ⟧ᵛ ； η
@@ -67,6 +72,7 @@ wkenv : Γ ⊇ Ψ → Δ ⊇ Ξ → ⟦ Γ ⟧ˣ × R ^ ⟦ Δ ⟧ˣ̃ → ⟦ �
 wkenv π ρ = map₁ ⟦ π ⟧ʷ ； map₂ ([ R ]^ ⟦ ρ ⟧ʷ̃)
 
 mutual
+
   wk-cmd-coh : (π : Γ ⊇ Ψ) (ρ : Δ ⊇ Ξ) (C : Ψ ⊢ Ξ) → ⟦ wk-cmd π ρ C ⟧ᶜ ≡ (wkenv π ρ ； ⟦ C ⟧ᶜ)
   wk-cmd-coh π ρ (cut X M K) rewrite wk-tm-coh π ρ M | wk-cotm-coh π ρ K = refl
 
@@ -78,6 +84,7 @@ mutual
   wk-val-coh π ρ (inl V) rewrite wk-val-coh π ρ V = refl
   wk-val-coh π ρ (inr W) rewrite wk-val-coh π ρ W = refl
   wk-val-coh π ρ (cont K) rewrite wk-cotm-coh π ρ K = refl
+  wk-val-coh π ρ (param t) = funext λ e → wk-p-coh π t (proj₁ e)
 
   wk-tm-coh : (π : Γ ⊇ Ψ) (ρ : Δ ⊇ Ξ) (M : Ψ ⊢ᵗ X ∣ Ξ) → ⟦ wk-tm π ρ M ⟧ᵗ ≡ (wkenv π ρ ； ⟦ M ⟧ᵗ)
   wk-tm-coh π ρ (ret V) rewrite wk-val-coh π ρ V = refl
@@ -133,10 +140,15 @@ cosub-id-coh {Γ} {Δ = Δ ∙ X} = funext λ
                     (funext λ { (inj₁ _) → refl ; (inj₂ _) → refl }) }
 {-# REWRITE cosub-id-coh #-}
 
+toP-coh : (V : Γ ⊢ᵛ `𝓅 ∣ Δ) (γ : ⟦ Γ ⟧ˣ) (k : R ^ ⟦ Δ ⟧ˣ̃) → ⟦ toP V ⟧ᵖ γ ≡ ⟦ V ⟧ᵛ (γ , k)
+toP-coh (var i)   γ k = refl
+toP-coh (param t) γ k = refl
+
 subenv : Γ ⊢ Ψ ∣ Δ → Γ ∣ Ξ ⊢ Δ → ⟦ Γ ⟧ˣ × R ^ ⟦ Δ ⟧ˣ̃ → ⟦ Ψ ⟧ˣ × R ^ ⟦ Ξ ⟧ˣ̃
 subenv θ φ = < ⟦ θ ⟧ˢ , ⟦ φ ⟧ˢ̃ >
 
 mutual
+
   sub-cmd-coh : (θ : Γ ⊢ Ψ ∣ Δ) (φ : Γ ∣ Ξ ⊢ Δ) (C : Ψ ⊢ Ξ) → ⟦ sub-cmd θ φ C ⟧ᶜ ≡ (subenv θ φ ； ⟦ C ⟧ᶜ)
   sub-cmd-coh θ φ (cut X M K) rewrite sub-tm-coh θ φ M | sub-cotm-coh θ φ K = refl
 
@@ -148,6 +160,7 @@ mutual
   sub-val-coh θ φ (inl V) rewrite sub-val-coh θ φ V = refl
   sub-val-coh θ φ (inr W) rewrite sub-val-coh θ φ W = refl
   sub-val-coh θ φ (cont K) rewrite sub-cotm-coh θ φ K = refl
+  sub-val-coh θ φ (param t) = funext λ { (γ , k) → sub-p-coh toP θ (λ γ′ → ⟦ θ ⟧ˢ (γ′ , k)) (λ i γ′ → toP-coh (sub-mem θ i) γ′ k) t γ }
 
   sub-tm-coh : (θ : Γ ⊢ Ψ ∣ Δ) (φ : Γ ∣ Ξ ⊢ Δ) (M : Ψ ⊢ᵗ X ∣ Ξ) → ⟦ sub-tm θ φ M ⟧ᵗ ≡ (subenv θ φ ； ⟦ M ⟧ᵗ)
   sub-tm-coh θ φ (ret V) rewrite sub-val-coh θ φ V = refl
@@ -171,6 +184,7 @@ mutual
 -- soundness of the equational theory
 
 mutual
+
   eqVal : Γ ⊢ᵛ V₁ ≈ V₂ ∶ X ∣ Δ → ⟦ V₁ ⟧ᵛ ≡ ⟦ V₂ ⟧ᵛ
   eqVal ≈-refl = refl
   eqVal (≈-sym p) = sym (eqVal p)
@@ -180,6 +194,8 @@ mutual
   eqVal (inl-cong p) = cong (_； inj₁) (eqVal p)
   eqVal (inr-cong p) = cong (_； inj₂) (eqVal p)
   eqVal (cont-cong p) = eqCoTm p
+  eqVal (param-cong p) = funext λ e → ≈ᵖ-sound p (proj₁ e)
+  eqVal (param-var i) = refl
   eqVal (unit-eta V) = refl
   eqVal (lam-eta V) = refl
   eqVal (cont-eta V) = refl

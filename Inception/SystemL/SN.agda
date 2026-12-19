@@ -1,9 +1,11 @@
-module Inception.SystemL.SN where
+open import Inception.Param.Theory using (Theory)
+
+module Inception.SystemL.SN (𝕋 : Theory) where
 
 open import Inception.Prelude
 open ≡-Reasoning
 open import Inception.Rewriting
-open import Inception.SystemL.Syntax
+open import Inception.SystemL.Syntax 𝕋
 
 --------------------------------------------------------------------------
 -- step relation on commands
@@ -133,6 +135,8 @@ Ortho {`𝟙} {V = var i} {K = μ̃ C} rv rk = Ortho-μ̃ rv rk
 Ortho {`𝟙} {V = unit} {K = covar i} rv rk = sn λ ()
 Ortho {`𝟙} {V = unit} {K = μ̃ C} rv rk = Ortho-μ̃ rv rk
 Ortho {`𝓅} {V = var i} {K = μ̃ C} rv rk = Ortho-μ̃ rv rk
+Ortho {`𝓅} {V = param t} {K = covar i} rv rk = sn λ ()
+Ortho {`𝓅} {V = param t} {K = μ̃ C} rv rk = Ortho-μ̃ rv rk
 Ortho {¬ X} {V = var i} {K = pass W} rv rk = sn λ ()
 Ortho {¬ X} {V = var i} {K = μ̃ C} rv rk = Ortho-μ̃ rv rk
 Ortho {¬ X} {V = cont K} {K = covar i} rv rk = sn λ ()
@@ -205,6 +209,7 @@ Fundamental-val θ φ rθ rφ (pair V W) = Fundamental-val θ φ rθ rφ V , Fun
 Fundamental-val θ φ rθ rφ (inl V)    = Fundamental-val θ φ rθ rφ V
 Fundamental-val θ φ rθ rφ (inr W)    = Fundamental-val θ φ rθ rφ W
 Fundamental-val θ φ rθ rφ (cont K)   = Fundamental-cotm θ φ rθ rφ K
+Fundamental-val θ φ rθ rφ (param t)  = tt
 
 Fundamental-tm θ φ rθ rφ (ret V) rk = Ortho (Fundamental-val θ φ rθ rφ V) rk
 Fundamental-tm θ φ rθ rφ (μ C)   {K} rk =
@@ -253,6 +258,9 @@ step? (cut (X `× Y) (ret (var i)) (snd K)) = done (λ ())
 step? (cut (X `+ Y) (ret (var i)) (case K L)) = done (λ ())
 step? (cut (X `⇒ Y) (ret (var i)) (app V K))  = done (λ ())
 step? (cut (¬ X) (ret (var i)) (pass V))      = done (λ ())
+
+step? (cut `𝓅 (ret (param t)) (covar j)) = done (λ ())
+step? (cut `𝓅 (ret (param t)) (μ̃ C))     = next μ̃-step
 
 step? (cut `𝟙 (ret unit) (covar j)) = done (λ ())
 step? (cut `𝟙 (ret unit) (μ̃ C))     = next μ̃-step
@@ -326,6 +334,14 @@ catch-red θ φ M N K = μ-step ◅ μ̃-step ◅ ε
 throw-red : (θ : Γ ⊢ Ψ ∣ Δ) (φ : Γ ∣ Ξ ⊢ Δ) (V : Ψ ⊢ᵛ ¬ X ∣ Ξ) (W : Ψ ⊢ᵛ X ∣ Ξ) (K : Γ ∣ Y ⊢ᵏ Δ)
           → cut Y (sub-tm θ φ (throw V W)) K ↦* cut (¬ X) (ret (sub-val θ φ V)) (pass (sub-val θ φ W))
 throw-red θ φ V W K = μ-step ◅ ε
+
+-- ⟨ (casev V M N)[θ,φ] ∣ K ⟩ ↦* ⟨ V[θ,φ] ∣ case (μ̃x. ⟨ M[θ↑,φ] ∣ K ⟩) (μ̃y. ⟨ N[θ↑,φ] ∣ K ⟩) ⟩
+casev-red : (θ : Γ ⊢ Ψ ∣ Δ) (φ : Γ ∣ Ξ ⊢ Δ) (V : Ψ ⊢ᵛ (X `+ Y) ∣ Ξ) (M : (Ψ ∙ X) ⊢ᵗ Z ∣ Ξ) (N : (Ψ ∙ Y) ⊢ᵗ Z ∣ Ξ) (K : Γ ∣ Z ⊢ᵏ Δ)
+          → cut Z (sub-tm θ φ (casev V M N)) K
+            ↦* cut (X `+ Y) (ret (sub-val θ φ V))
+                 (case (μ̃ (cut Z (sub-tm (sub-lift θ) (cosub-wk (wk-wk wk-id) wk-id φ) M) (wkᵏ K)))
+                       (μ̃ (cut Z (sub-tm (sub-lift θ) (cosub-wk (wk-wk wk-id) wk-id φ) N) (wkᵏ K))))
+casev-red θ φ V M N K = μ-step ◅ ε
 
 --------------------------------------------------------------------------
 -- soundness of reduction

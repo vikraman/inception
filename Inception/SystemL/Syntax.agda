@@ -1,4 +1,6 @@
-module Inception.SystemL.Syntax where
+open import Inception.Param.Theory using (Theory)
+
+module Inception.SystemL.Syntax (𝕋 : Theory) where
 
 open import Inception.Prelude
 open ≡-Reasoning
@@ -14,6 +16,7 @@ data Ty : Set where
   _`×_ _`⇒_ _`+_ : (X : Ty) → (Y : Ty) → Ty
 
 open import Inception.Ctx Ty public
+open import Inception.Param Ty `𝓅 𝕋 public
 
 syntax Cmd Γ Δ = Γ ⊢ Δ
 
@@ -67,6 +70,10 @@ data Val where
        -------------------
        → Γ ⊢ᵛ ¬ X ∣ Δ
 
+  param : (t : Γ ⊢ᵖ)
+        ------------------
+        → Γ ⊢ᵛ `𝓅 ∣ Δ
+
 data Tm where
 
   ret : (V : Γ ⊢ᵛ X ∣ Δ)
@@ -110,6 +117,10 @@ data CoTm where
        -------------------
        → Γ ∣ ¬ X ⊢ᵏ Δ
 
+toP : Γ ⊢ᵛ `𝓅 ∣ Δ → Γ ⊢ᵖ
+toP (var i)   = pvar i
+toP (param t) = t
+
 mutual
   wk-cmd : Γ ⊇ Ψ → Δ ⊇ Ξ → Ψ ⊢ Ξ → Γ ⊢ Δ
   wk-cmd π ρ (cut X M K) = cut X (wk-tm π ρ M) (wk-cotm π ρ K)
@@ -122,6 +133,7 @@ mutual
   wk-val π ρ (inl V)    = inl (wk-val π ρ V)
   wk-val π ρ (inr W)    = inr (wk-val π ρ W)
   wk-val π ρ (cont K)   = cont (wk-cotm π ρ K)
+  wk-val π ρ (param t)  = param (wk-p π t)
 
   wk-tm : Γ ⊇ Ψ → Δ ⊇ Ξ → Ψ ⊢ᵗ X ∣ Ξ → Γ ⊢ᵗ X ∣ Δ
   wk-tm π ρ (ret V) = ret (wk-val π ρ V)
@@ -183,6 +195,7 @@ cosub-id {Δ = ε} = sub-ε
 cosub-id {Δ = Δ ∙ X} = sub-ex (cosub-wk wk-id (wk-wk wk-id) cosub-id) (covar here)
 
 mutual
+
   sub-cmd : Γ ⊢ Ψ ∣ Δ → Γ ∣ Ξ ⊢ Δ → Ψ ⊢ Ξ → Γ ⊢ Δ
   sub-cmd θ φ (cut X M K) = cut X (sub-tm θ φ M) (sub-cotm θ φ K)
 
@@ -194,6 +207,7 @@ mutual
   sub-val θ φ (inl V)    = inl (sub-val θ φ V)
   sub-val θ φ (inr W)    = inr (sub-val θ φ W)
   sub-val θ φ (cont K)   = cont (sub-cotm θ φ K)
+  sub-val θ φ (param t)  = param (sub-p toP θ t)
 
   sub-tm : Γ ⊢ Ψ ∣ Δ → Γ ∣ Ξ ⊢ Δ → Ψ ⊢ᵗ X ∣ Ξ → Γ ⊢ᵗ X ∣ Δ
   sub-tm θ φ (ret V) = ret (sub-val θ φ V)
@@ -317,6 +331,15 @@ data EqVal Γ Δ where
   cont-cong : Γ ∣ K₁ ≈ K₂ ∶ X ⊢ᵏ Δ
             -----------------------------------
             → Γ ⊢ᵛ cont K₁ ≈ cont K₂ ∶ ¬ X ∣ Δ
+
+  -- parameter rules
+  param-cong : {t u : Γ ⊢ᵖ} → Γ ⊢ᵖ t ≈ u
+             -------------------------------
+             → Γ ⊢ᵛ param t ≈ param u ∶ `𝓅 ∣ Δ
+
+  param-var : (i : Γ ∋ `𝓅)
+            -------------------------------
+            → Γ ⊢ᵛ param (pvar i) ≈ var i ∶ `𝓅 ∣ Δ
 
   -- eta rules
 
@@ -488,7 +511,16 @@ module ≈ᶜ-Reasoning {Γ Δ} = Equational (EqCmd Γ Δ) ≈-refl ≈-sym ≈-
 --------------------------------------------------------------------------
 -- weakening lemmas
 
+toP-wk-η : (π : Γ ⊇ Ψ) (ρ : Δ ⊇ Ξ) (V : Ψ ⊢ᵛ `𝓅 ∣ Ξ) → wk-p π (toP V) ≡ toP (wk-val π ρ V)
+toP-wk-η π ρ (var i)   = refl
+toP-wk-η π ρ (param t) = refl
+
+toP-sub-η : (θ : Γ ⊢ Ψ ∣ Δ) (φ : Γ ∣ Ξ ⊢ Δ) (V : Ψ ⊢ᵛ `𝓅 ∣ Ξ) → sub-p toP θ (toP V) ≡ toP (sub-val θ φ V)
+toP-sub-η θ φ (var i)   = refl
+toP-sub-η θ φ (param t) = refl
+
 mutual
+
   wk-cmd-id-β : (C : Γ ⊢ Δ) → wk-cmd wk-id wk-id C ≡ C
   wk-cmd-id-β (cut X M K) = cong₂ (cut X) (wk-tm-id-β M) (wk-cotm-id-β K)
 
@@ -500,6 +532,7 @@ mutual
   wk-val-id-β (inl V)    = cong inl (wk-val-id-β V)
   wk-val-id-β (inr W)    = cong inr (wk-val-id-β W)
   wk-val-id-β (cont K)   = cong cont (wk-cotm-id-β K)
+  wk-val-id-β (param t)  = refl
 
   wk-tm-id-β : (M : Γ ⊢ᵗ X ∣ Δ) → wk-tm wk-id wk-id M ≡ M
   wk-tm-id-β (ret V) = cong ret (wk-val-id-β V)
@@ -532,6 +565,7 @@ wk-cotm-id-η π ρ K = cong₂ (λ δ σ → wk-cotm δ σ K) (wk-id-η π) (wk
 {-# REWRITE wk-cmd-id-η wk-val-id-η wk-tm-id-η wk-cotm-id-η #-}
 
 mutual
+
   wk-cmd-wk-η : (C : Γ ⊢ Δ) (π : Ψ ⊇ Γ₁) (δ : Γ₁ ⊇ Γ) (ρ : Ψ₁ ⊇ Ξ) (σ : Ξ ⊇ Δ)
                → wk-cmd π ρ (wk-cmd δ σ C) ≡ wk-cmd (wk-trans π δ) (wk-trans ρ σ) C
   wk-cmd-wk-η (cut X M K) π δ ρ σ = cong₂ (cut X) (wk-tm-wk-η M π δ ρ σ) (wk-cotm-wk-η K π δ ρ σ)
@@ -545,6 +579,7 @@ mutual
   wk-val-wk-η (inl V) π δ ρ σ    = cong inl (wk-val-wk-η V π δ ρ σ)
   wk-val-wk-η (inr W) π δ ρ σ    = cong inr (wk-val-wk-η W π δ ρ σ)
   wk-val-wk-η (cont K) π δ ρ σ   = cong cont (wk-cotm-wk-η K π δ ρ σ)
+  wk-val-wk-η (param t) π δ ρ σ  = refl
 
   wk-tm-wk-η : (M : Γ ⊢ᵗ X ∣ Δ) (π : Ψ ⊇ Γ₁) (δ : Γ₁ ⊇ Γ) (ρ : Ψ₁ ⊇ Ξ) (σ : Ξ ⊇ Δ)
               → wk-tm π ρ (wk-tm δ σ M) ≡ wk-tm (wk-trans π δ) (wk-trans ρ σ) M
@@ -585,7 +620,11 @@ cosub-wk-id-Γ-η : (π : Ψ ⊇ Γ) (ρ : Δ ⊇ Δ) → sub-map (wk-cotm π ρ
 cosub-wk-id-Γ-η π ρ = cong (λ σ → cosub-wk π σ cosub-id) (wk-id-η ρ)
 {-# REWRITE cosub-wk-id-Γ-η #-}
 
+param-wk-sub-η : (π : Γ₁ ⊇ Γ) (ρ : Ξ ⊇ Δ) (θ : Γ ⊢ Ψ ∣ Δ) (t : Ψ ⊢ᵖ) → wk-p π (sub-p toP θ t) ≡ sub-p toP (sub-wk π ρ θ) t
+param-wk-sub-η π ρ θ t = trans (wk-p-sub-η π toP θ t) (trans (sub-p-ext (toP-wk-η π ρ) θ t) (sym (sub-p-map-η toP (wk-val π ρ) θ t)))
+
 mutual
+
   wk-cmd-sub-η : (π : Γ₁ ⊇ Γ) (ρ : Ξ ⊇ Δ) (θ : Γ ⊢ Ψ ∣ Δ) (φ : Γ ∣ Ψ₁ ⊢ Δ) (C : Ψ ⊢ Ψ₁)
              → wk-cmd π ρ (sub-cmd θ φ C) ≡ sub-cmd (sub-wk π ρ θ) (cosub-wk π ρ φ) C
   wk-cmd-sub-η π ρ θ φ (cut X M K) = cong₂ (cut X) (wk-tm-sub-η π ρ θ φ M) (wk-cotm-sub-η π ρ θ φ K)
@@ -600,6 +639,7 @@ mutual
   wk-val-sub-η π ρ θ φ (inl V)    = cong inl (wk-val-sub-η π ρ θ φ V)
   wk-val-sub-η π ρ θ φ (inr W)    = cong inr (wk-val-sub-η π ρ θ φ W)
   wk-val-sub-η π ρ θ φ (cont K)   = cong cont (wk-cotm-sub-η π ρ θ φ K)
+  wk-val-sub-η π ρ θ φ (param t)  = cong param (param-wk-sub-η π ρ θ t)
 
   wk-tm-sub-η : (π : Γ₁ ⊇ Γ) (ρ : Ξ ⊇ Δ) (θ : Γ ⊢ Ψ ∣ Δ) (φ : Γ ∣ Ψ₁ ⊢ Δ) (M : Ψ ⊢ᵗ X ∣ Ψ₁)
             → wk-tm π ρ (sub-tm θ φ M) ≡ sub-tm (sub-wk π ρ θ) (cosub-wk π ρ φ) M
@@ -636,7 +676,12 @@ cosub-pre-idl-β (wk-cong ρ) = cong (λ φ → sub-ex (cosub-wk wk-id (wk-wk wk
 cosub-pre-idl-β (wk-wk ρ)   = cong (cosub-wk wk-id (wk-wk wk-id)) (cosub-pre-idl-β ρ)
 {-# REWRITE cosub-pre-idl-β #-}
 
+param-sub-wk-η : (θ : Ψ ⊢ Γ ∣ Γ₁) (π : Γ ⊇ Ψ₁) (t : Ψ₁ ⊢ᵖ) → sub-p toP θ (wk-p π t) ≡ sub-p toP (sub-pre θ π) t
+param-sub-wk-η θ π t = sub-p-wk-η toP θ π t
+{-# REWRITE param-sub-wk-η #-}
+
 mutual
+
   sub-val-wk-η : (θ : Ψ ⊢ Γ ∣ Γ₁) (φ : Ψ ∣ Δ ⊢ Γ₁) (π : Γ ⊇ Ψ₁) (ρ : Δ ⊇ Ξ) (V : Ψ₁ ⊢ᵛ X ∣ Ξ)
                  → sub-val θ φ (wk-val π ρ V) ≡ sub-val (sub-pre θ π) (sub-pre φ ρ) V
   sub-val-wk-η θ φ π ρ (var i)    = refl
@@ -647,6 +692,7 @@ mutual
   sub-val-wk-η θ φ π ρ (inl V)    = cong inl (sub-val-wk-η θ φ π ρ V)
   sub-val-wk-η θ φ π ρ (inr W)    = cong inr (sub-val-wk-η θ φ π ρ W)
   sub-val-wk-η θ φ π ρ (cont K)   = cong cont (sub-cotm-wk-η θ φ π ρ K)
+  sub-val-wk-η θ φ π ρ (param t)  = refl
 
   sub-tm-wk-η : (θ : Ψ ⊢ Γ ∣ Γ₁) (φ : Ψ ∣ Δ ⊢ Γ₁) (π : Γ ⊇ Ψ₁) (ρ : Δ ⊇ Ξ) (M : Ψ₁ ⊢ᵗ X ∣ Ξ)
                 → sub-tm θ φ (wk-tm π ρ M) ≡ sub-tm (sub-pre θ π) (sub-pre φ ρ) M
@@ -681,7 +727,12 @@ sub-∘ θ φ = sub-map (sub-val θ φ)
 cosub-∘ : Γ ⊢ Γ₁ ∣ Δ → Γ ∣ Ξ ⊢ Δ → Γ₁ ∣ Ψ ⊢ Ξ → Γ ∣ Ψ ⊢ Δ
 cosub-∘ θ φ = sub-map (sub-cotm θ φ)
 
+param-sub-sub-η : (θ₁ : Γ ⊢ Γ₁ ∣ Δ) (φ₁ : Γ ∣ Ξ ⊢ Δ) (θ₂ : Γ₁ ⊢ Ψ ∣ Ξ) (t : Ψ ⊢ᵖ)
+                → sub-p toP θ₁ (sub-p toP θ₂ t) ≡ sub-p toP (sub-∘ θ₁ φ₁ θ₂) t
+param-sub-sub-η θ₁ φ₁ θ₂ t = trans (sub-p-sub-η toP θ₁ toP θ₂ t) (trans (sub-p-ext (toP-sub-η θ₁ φ₁) θ₂ t) (sym (sub-p-map-η toP (sub-val θ₁ φ₁) θ₂ t)))
+
 mutual
+
   sub-cmd-sub-η : (θ₁ : Γ ⊢ Γ₁ ∣ Δ) (φ₁ : Γ ∣ Ξ ⊢ Δ) (θ₂ : Γ₁ ⊢ Ψ ∣ Ξ) (φ₂ : Γ₁ ∣ Ψ₁ ⊢ Ξ) (C : Ψ ⊢ Ψ₁)
               → sub-cmd θ₁ φ₁ (sub-cmd θ₂ φ₂ C) ≡ sub-cmd (sub-∘ θ₁ φ₁ θ₂) (cosub-∘ θ₁ φ₁ φ₂) C
   sub-cmd-sub-η θ₁ φ₁ θ₂ φ₂ (cut X M K) = cong₂ (cut X) (sub-tm-sub-η θ₁ φ₁ θ₂ φ₂ M) (sub-cotm-sub-η θ₁ φ₁ θ₂ φ₂ K)
@@ -697,6 +748,7 @@ mutual
   sub-val-sub-η θ₁ φ₁ θ₂ φ₂ (inl V)    = cong inl (sub-val-sub-η θ₁ φ₁ θ₂ φ₂ V)
   sub-val-sub-η θ₁ φ₁ θ₂ φ₂ (inr W)    = cong inr (sub-val-sub-η θ₁ φ₁ θ₂ φ₂ W)
   sub-val-sub-η θ₁ φ₁ θ₂ φ₂ (cont K)   = cong cont (sub-cotm-sub-η θ₁ φ₁ θ₂ φ₂ K)
+  sub-val-sub-η θ₁ φ₁ θ₂ φ₂ (param t)  = cong param (param-sub-sub-η θ₁ φ₁ θ₂ t)
 
   sub-tm-sub-η : (θ₁ : Γ ⊢ Γ₁ ∣ Δ) (φ₁ : Γ ∣ Ξ ⊢ Δ) (θ₂ : Γ₁ ⊢ Ψ ∣ Ξ) (φ₂ : Γ₁ ∣ Ψ₁ ⊢ Ξ) (M : Ψ ⊢ᵗ X ∣ Ψ₁)
              → sub-tm θ₁ φ₁ (sub-tm θ₂ φ₂ M) ≡ sub-tm (sub-∘ θ₁ φ₁ θ₂) (cosub-∘ θ₁ φ₁ φ₂) M
@@ -733,7 +785,11 @@ cosub-mem-id-β here      = refl
 cosub-mem-id-β (there i) = cong (wk-cotm wk-id (wk-wk wk-id)) (cosub-mem-id-β i)
 {-# REWRITE cosub-mem-id-β #-}
 
+param-sub-ren-β : (π : Γ ⊇ Ψ) {ρ₁ : Δ ⊇ Δ₁} (t : Ψ ⊢ᵖ) → sub-p toP (sub-wk π ρ₁ sub-id) t ≡ wk-p π t
+param-sub-ren-β π {ρ₁} t = sub-p-ren-β π toP (sub-wk π ρ₁ sub-id) (λ i → refl) t
+
 mutual
+
   sub-cmd-ren-β : (π : Γ ⊇ Ψ) {ρ₁ : Δ ⊇ Δ₁} {π₁ : Γ ⊇ Γ₁} (ρ : Δ ⊇ Ξ) (C : Ψ ⊢ Ξ)
               → sub-cmd (sub-wk π ρ₁ sub-id) (cosub-wk π₁ ρ cosub-id) C ≡ wk-cmd π ρ C
   sub-cmd-ren-β π {ρ₁} {π₁} ρ (cut X M K) = cong₂ (cut X) (sub-tm-ren-β π {ρ₁} {π₁} ρ M) (sub-cotm-ren-β π {ρ₁} {π₁} ρ K)
@@ -747,6 +803,7 @@ mutual
   sub-val-ren-β π {ρ₁} {π₁} ρ (inl V)    = cong inl (sub-val-ren-β π {ρ₁} {π₁} ρ V)
   sub-val-ren-β π {ρ₁} {π₁} ρ (inr W)    = cong inr (sub-val-ren-β π {ρ₁} {π₁} ρ W)
   sub-val-ren-β π {ρ₁} {π₁} ρ (cont K)   = cong cont (sub-cotm-ren-β π {ρ₁} {π₁} ρ K)
+  sub-val-ren-β π {ρ₁} {π₁} ρ (param t)  = cong param (param-sub-ren-β π {ρ₁} t)
 
   sub-tm-ren-β : (π : Γ ⊇ Ψ) {ρ₁ : Δ ⊇ Δ₁} {π₁ : Γ ⊇ Γ₁} (ρ : Δ ⊇ Ξ) (M : Ψ ⊢ᵗ X ∣ Ξ)
              → sub-tm (sub-wk π ρ₁ sub-id) (cosub-wk π₁ ρ cosub-id) M ≡ wk-tm π ρ M
@@ -807,7 +864,6 @@ sub-cotm-id-β : (K : Γ ∣ X ⊢ᵏ Δ) → sub-cotm sub-id cosub-id K ≡ K
 sub-cotm-id-β = sub-cotm-ren-β wk-id {wk-id} {wk-id} wk-id
 
 {-# REWRITE sub-cmd-id-β sub-val-id-β sub-tm-id-β sub-cotm-id-β #-}
-
 
 sub-∘-idr-β : (θ : Γ ⊢ Ψ ∣ Δ) (φ : Γ ∣ Ξ ⊢ Δ) → sub-map (sub-val θ φ) sub-id ≡ θ
 sub-∘-idr-β sub-ε        φ = refl

@@ -1,5 +1,8 @@
-module Inception.LamLamBar.Syntax where
+open import Inception.Param.Theory using (Theory)
 
+module Inception.LamLamBar.Syntax (𝕋 : Theory) where
+
+open import Data.Nat using (ℕ; zero; suc)
 open import Inception.Prelude
 open import Inception.Reasoning using (module Equational)
 
@@ -12,11 +15,12 @@ infixr 35 _`+_
 infixr 25 _`⇒_
 
 data Ty : Set where
-  `𝟙 : Ty
+  `𝟙 `𝓅 : Ty
   _̃ : Ty → Ty
   _`×_ _`⇒_ _`+_ : Ty → Ty → Ty
 
 open import Inception.Ctx Ty public
+open import Inception.Param Ty `𝓅 𝕋 public
 
 --------------------------------------------------------------------------
 -- values and computations
@@ -55,6 +59,10 @@ data Val where
       ---------------
       → Γ ⊢ᵛ X `+ Y
 
+  param : (t : Γ ⊢ᵖ)
+        -----------
+        → Γ ⊢ᵛ `𝓅
+
 data Comp where
 
   return : Γ ⊢ᵛ X
@@ -88,7 +96,12 @@ data Comp where
 --------------------------------------------------------------------------
 -- weakenings
 
+toP : Γ ⊢ᵛ `𝓅 → Γ ⊢ᵖ
+toP (var i)   = pvar i
+toP (param t) = t
+
 mutual
+
   wk-val : Γ ⊇ Δ → Δ ⊢ᵛ X → Γ ⊢ᵛ X
   wk-val π (var i)    = var (wk-mem π i)
   wk-val π (lam M)    = lam (wk-comp (wk-cong π) M)
@@ -96,6 +109,7 @@ mutual
   wk-val π unit       = unit
   wk-val π (inl V)    = inl (wk-val π V)
   wk-val π (inr V)    = inr (wk-val π V)
+  wk-val π (param t)  = param (wk-p π t)
 
   wk-comp : Γ ⊇ Δ → Δ ⊢ᶜ X → Γ ⊢ᶜ X
   wk-comp π (return V)   = return (wk-val π V)
@@ -125,6 +139,7 @@ sub-id {Γ = ε} = sub-ε
 sub-id {Γ = Γ ∙ X} = sub-ex (sub-wk (wk-wk wk-id) sub-id) (var here)
 
 mutual
+
   sub-val : Γ ⊢ Δ → Δ ⊢ᵛ X → Γ ⊢ᵛ X
   sub-val θ (var i)    = sub-mem θ i
   sub-val θ (lam M)    = lam (sub-comp (sub-ex (sub-wk (wk-wk wk-id) θ) (var here)) M)
@@ -132,6 +147,7 @@ mutual
   sub-val θ unit       = unit
   sub-val θ (inl V)    = inl (sub-val θ V)
   sub-val θ (inr V)    = inr (sub-val θ V)
+  sub-val θ (param t)  = param (sub-p toP θ t)
 
   sub-comp : Γ ⊢ Δ → Δ ⊢ᶜ X → Γ ⊢ᶜ X
   sub-comp θ (return V)   = return (sub-val θ V)
@@ -145,7 +161,16 @@ mutual
 --------------------------------------------------------------------------
 -- weakening lemmas
 
+toP-wk-η : (π : Γ ⊇ Δ) (V : Δ ⊢ᵛ `𝓅) → wk-p π (toP V) ≡ toP (wk-val π V)
+toP-wk-η π (var i)   = refl
+toP-wk-η π (param t) = refl
+
+toP-sub-η : (θ : Γ ⊢ Δ) (V : Δ ⊢ᵛ `𝓅) → sub-p toP θ (toP V) ≡ toP (sub-val θ V)
+toP-sub-η θ (var i)   = refl
+toP-sub-η θ (param t) = refl
+
 mutual
+
   wk-val-id-β : (V : Γ ⊢ᵛ X) → wk-val wk-id V ≡ V
   wk-val-id-β (var i)    = refl
   wk-val-id-β (lam M)    = cong lam (wk-comp-id-β M)
@@ -153,6 +178,7 @@ mutual
   wk-val-id-β unit       = refl
   wk-val-id-β (inl V)    = cong inl (wk-val-id-β V)
   wk-val-id-β (inr V)    = cong inr (wk-val-id-β V)
+  wk-val-id-β (param t)  = refl
 
   wk-comp-id-β : (M : Γ ⊢ᶜ X) → wk-comp wk-id M ≡ M
   wk-comp-id-β (return V)   = cong return (wk-val-id-β V)
@@ -174,6 +200,7 @@ wk-comp-id-η π M = cong (λ δ → wk-comp δ M) (wk-id-η π)
 {-# REWRITE wk-val-id-η wk-comp-id-η #-}
 
 mutual
+
   wk-val-wk-η : (V : Γ ⊢ᵛ X) → (π : Ψ ⊇ Δ) → (δ : Δ ⊇ Γ) → wk-val π (wk-val δ V) ≡ wk-val (wk-trans π δ) V
   wk-val-wk-η (var i) π δ    = refl
   wk-val-wk-η (lam M) π δ    = cong lam (wk-comp-wk-η M (wk-cong π) (wk-cong δ))
@@ -181,6 +208,7 @@ mutual
   wk-val-wk-η unit π δ       = refl
   wk-val-wk-η (inl V) π δ    = cong inl (wk-val-wk-η V π δ)
   wk-val-wk-η (inr V) π δ    = cong inr (wk-val-wk-η V π δ)
+  wk-val-wk-η (param t) π δ  = refl
 
   wk-comp-wk-η : (M : Γ ⊢ᶜ X) → (π : Ψ ⊇ Δ) → (δ : Δ ⊇ Γ) → wk-comp π (wk-comp δ M) ≡ wk-comp (wk-trans π δ) M
   wk-comp-wk-η (return V) π δ   = cong return (wk-val-wk-η V π δ)
@@ -196,7 +224,12 @@ mutual
 --------------------------------------------------------------------------
 -- weakening/substitution
 
+param-wk-sub-η : (π : Ψ ⊇ Γ) (θ : Γ ⊢ Δ) (t : Δ ⊢ᵖ) → wk-p π (sub-p toP θ t) ≡ sub-p toP (sub-wk π θ) t
+param-wk-sub-η π θ t = trans (wk-p-sub-η π toP θ t) (trans (sub-p-ext (toP-wk-η π) θ t) (sym (sub-p-map-η toP (wk-val π) θ t)))
+{-# REWRITE param-wk-sub-η #-}
+
 mutual
+
   wk-val-sub-η : (π : Ψ ⊇ Γ) (θ : Γ ⊢ Δ) (V : Δ ⊢ᵛ X) → wk-val π (sub-val θ V) ≡ sub-val (sub-wk π θ) V
   wk-val-sub-η π θ (var i)    = refl
   wk-val-sub-η π θ (lam M)    = cong lam (wk-comp-sub-η (wk-cong π) (sub-ex (sub-wk (wk-wk wk-id) θ) (var here)) M)
@@ -204,6 +237,7 @@ mutual
   wk-val-sub-η π θ unit       = refl
   wk-val-sub-η π θ (inl V)    = cong inl (wk-val-sub-η π θ V)
   wk-val-sub-η π θ (inr V)    = cong inr (wk-val-sub-η π θ V)
+  wk-val-sub-η π θ (param t)  = refl
 
   wk-comp-sub-η : (π : Ψ ⊇ Γ) (θ : Γ ⊢ Δ) (M : Δ ⊢ᶜ X) → wk-comp π (sub-comp θ M) ≡ sub-comp (sub-wk π θ) M
   wk-comp-sub-η π θ (return V)   = cong return (wk-val-sub-η π θ V)
@@ -225,7 +259,12 @@ sub-pre-idl-β (wk-cong π) = cong (λ θ → sub-ex (sub-wk (wk-wk wk-id) θ) (
 sub-pre-idl-β (wk-wk π)   = cong (sub-wk (wk-wk wk-id)) (sub-pre-idl-β π)
 {-# REWRITE sub-pre-idl-β #-}
 
+param-sub-wk-η : (θ : Γ ⊢ Ψ) (π : Ψ ⊇ Δ) (t : Δ ⊢ᵖ) → sub-p toP θ (wk-p π t) ≡ sub-p toP (sub-pre θ π) t
+param-sub-wk-η θ π t = sub-p-wk-η toP θ π t
+{-# REWRITE param-sub-wk-η #-}
+
 mutual
+
   sub-val-wk-η : (θ : Γ ⊢ Ψ) (π : Ψ ⊇ Δ) (V : Δ ⊢ᵛ X) → sub-val θ (wk-val π V) ≡ sub-val (sub-pre θ π) V
   sub-val-wk-η θ π (var i)    = refl
   sub-val-wk-η θ π (lam M)    = cong lam (sub-comp-wk-η (sub-ex (sub-wk (wk-wk wk-id) θ) (var here)) (wk-cong π) M)
@@ -233,6 +272,7 @@ mutual
   sub-val-wk-η θ π unit       = refl
   sub-val-wk-η θ π (inl V)    = cong inl (sub-val-wk-η θ π V)
   sub-val-wk-η θ π (inr V)    = cong inr (sub-val-wk-η θ π V)
+  sub-val-wk-η θ π (param t)  = refl
 
   sub-comp-wk-η : (θ : Γ ⊢ Ψ) (π : Ψ ⊇ Δ) (M : Δ ⊢ᶜ X) → sub-comp θ (wk-comp π M) ≡ sub-comp (sub-pre θ π) M
   sub-comp-wk-η θ π (return V)   = cong return (sub-val-wk-η θ π V)
@@ -251,7 +291,12 @@ mutual
 sub-∘ : Γ ⊢ Δ → Δ ⊢ Ψ → Γ ⊢ Ψ
 sub-∘ θ = sub-map (sub-val θ)
 
+param-sub-sub-η : (θ : Γ ⊢ Δ) (φ : Δ ⊢ Ψ) (t : Ψ ⊢ᵖ) → sub-p toP θ (sub-p toP φ t) ≡ sub-p toP (sub-∘ θ φ) t
+param-sub-sub-η θ φ t = trans (sub-p-sub-η toP θ toP φ t) (trans (sub-p-ext (toP-sub-η θ) φ t) (sym (sub-p-map-η toP (sub-val θ) φ t)))
+{-# REWRITE param-sub-sub-η #-}
+
 mutual
+
   sub-val-sub-η : (θ : Γ ⊢ Δ) (φ : Δ ⊢ Ψ) (V : Ψ ⊢ᵛ X) → sub-val θ (sub-val φ V) ≡ sub-val (sub-∘ θ φ) V
   sub-val-sub-η θ φ (var i)    = refl
   sub-val-sub-η θ φ (lam M)    = cong lam (sub-comp-sub-η (sub-ex (sub-wk (wk-wk wk-id) θ) (var here)) (sub-ex (sub-wk (wk-wk wk-id) φ) (var here)) M)
@@ -259,6 +304,7 @@ mutual
   sub-val-sub-η θ φ unit       = refl
   sub-val-sub-η θ φ (inl V)    = cong inl (sub-val-sub-η θ φ V)
   sub-val-sub-η θ φ (inr V)    = cong inr (sub-val-sub-η θ φ V)
+  sub-val-sub-η θ φ (param t)  = refl
 
   sub-comp-sub-η : (θ : Γ ⊢ Δ) (φ : Δ ⊢ Ψ) (M : Ψ ⊢ᶜ X) → sub-comp θ (sub-comp φ M) ≡ sub-comp (sub-∘ θ φ) M
   sub-comp-sub-η θ φ (return V)   = cong return (sub-val-sub-η θ φ V)
@@ -279,7 +325,12 @@ sub-mem-id-β here      = refl
 sub-mem-id-β (there i) = cong (wk-val (wk-wk wk-id)) (sub-mem-id-β i)
 {-# REWRITE sub-mem-id-β #-}
 
+param-sub-ren-β : (π : Γ ⊇ Δ) (t : Δ ⊢ᵖ) → sub-p toP (sub-wk π sub-id) t ≡ wk-p π t
+param-sub-ren-β π t = sub-p-ren-β π toP (sub-wk π sub-id) (λ i → refl) t
+{-# REWRITE param-sub-ren-β #-}
+
 mutual
+
   sub-val-ren-β : (π : Γ ⊇ Δ) (V : Δ ⊢ᵛ X) → sub-val (sub-wk π sub-id) V ≡ wk-val π V
   sub-val-ren-β π (var i)    = refl
   sub-val-ren-β π (lam M)    = cong lam (sub-comp-ren-β (wk-cong π) M)
@@ -287,6 +338,7 @@ mutual
   sub-val-ren-β π unit       = refl
   sub-val-ren-β π (inl V)    = cong inl (sub-val-ren-β π V)
   sub-val-ren-β π (inr V)    = cong inr (sub-val-ren-β π V)
+  sub-val-ren-β π (param t)  = refl
 
   sub-comp-ren-β : (π : Γ ⊇ Δ) (M : Δ ⊢ᶜ X) → sub-comp (sub-wk π sub-id) M ≡ wk-comp π M
   sub-comp-ren-β π (return V)   = cong return (sub-val-ren-β π V)
@@ -376,6 +428,15 @@ data EqVal Γ where
   inr-cong : Γ ⊢ᵛ V₁ ≈ V₂ ∶ Y
            ---------------------------------
            → Γ ⊢ᵛ inr V₁ ≈ inr V₂ ∶ X `+ Y
+
+  -- parameter rules
+  param-cong : {t u : Γ ⊢ᵖ} → Γ ⊢ᵖ t ≈ u
+             -----------------------------
+             → Γ ⊢ᵛ param t ≈ param u ∶ `𝓅
+
+  param-var : (i : Γ ∋ `𝓅)
+            -----------------------------
+            → Γ ⊢ᵛ param (pvar i) ≈ var i ∶ `𝓅
 
   -- beta/eta rules
 

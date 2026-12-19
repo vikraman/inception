@@ -1,10 +1,15 @@
-open import Inception.SystemL.Syntax
+open import Inception.Param.Theory using (Theory; Model)
 
-module Inception.Translation.LamLamBar.SystemL where
+module Inception.Translation.LamLamBar.SystemL (𝕋 : Theory) where
 
+open import Data.Nat using (ℕ)
+open import Data.Vec using (Vec; []; _∷_)
 import Inception.LamLamBar.CPS
-import Inception.LamLamBar.Syntax as I
+import Inception.LamLamBar.Syntax 𝕋 as I
+import Inception.Param.Map
+import Inception.Param.Sem
 open import Inception.Prelude
+open import Inception.SystemL.Syntax 𝕋
 open ≡-Reasoning
 import Inception.SystemL.CBV
 
@@ -13,12 +18,14 @@ import Inception.SystemL.CBV
 
 ⟦_⟧ : I.Ty → Ty
 ⟦ I.`𝟙 ⟧     = `𝟙
+⟦ I.`𝓅 ⟧     = `𝓅
 ⟦ X I.̃ ⟧     = ¬ ⟦ X ⟧
 ⟦ X I.`× Y ⟧ = ⟦ X ⟧ `× ⟦ Y ⟧
 ⟦ X I.`⇒ Y ⟧ = ⟦ X ⟧ `⇒ ⟦ Y ⟧
 ⟦ X I.`+ Y ⟧ = ⟦ X ⟧ `+ ⟦ Y ⟧
 
 open import Inception.Ctx.Map ⟦_⟧ public
+open Inception.Param.Map ⟦_⟧ I.`𝓅 𝕋 public using (tr-p; tr-ps)
 
 module _ {Δ : Ctx} where
 
@@ -33,6 +40,7 @@ module _ {Δ : Ctx} where
     ⟦ I.unit ⟧ᵛ     = unit
     ⟦ I.inl V ⟧ᵛ    = inl ⟦ V ⟧ᵛ
     ⟦ I.inr V ⟧ᵛ    = inr ⟦ V ⟧ᵛ
+    ⟦ I.param t ⟧ᵛ  = param (tr-p t)
 
     ⟦_⟧ᶜ : I.Γ I.⊢ᶜ I.X → ⟦ I.Γ ⟧ˣ ⊢ᵗ ⟦ I.X ⟧ ∣ Δ
     ⟦ I.return V ⟧ᶜ   = ret ⟦ V ⟧ᵛ
@@ -58,6 +66,7 @@ module _ {Δ : Ctx} where
     ⟦-⟧ᵛ-wk-η π I.unit       = refl
     ⟦-⟧ᵛ-wk-η π (I.inl V)    = cong inl (⟦-⟧ᵛ-wk-η π V)
     ⟦-⟧ᵛ-wk-η π (I.inr V)    = cong inr (⟦-⟧ᵛ-wk-η π V)
+    ⟦-⟧ᵛ-wk-η π (I.param t)  = refl
 
     ⟦-⟧ᶜ-wk-η : (π : I.Γ I.⊇ I.Δ) (M : I.Δ I.⊢ᶜ I.X) → ⟦ I.wk-comp π M ⟧ᶜ ≡ wk-tm ⟦ π ⟧ʷ wk-id ⟦ M ⟧ᶜ
     ⟦-⟧ᶜ-wk-η π (I.return V)   = cong ret (⟦-⟧ᵛ-wk-η π V)
@@ -73,11 +82,11 @@ module _ {Δ : Ctx} where
 --------------------------------------------------------------------------
 -- semantics
 
-module _ (P R : Set) where
+module _ (𝔐 : Model 𝕋) (R : Set) where
 
   private
-    module LC = Inception.SystemL.CBV P R
-    module IC = Inception.LamLamBar.CPS R
+    module LC = Inception.SystemL.CBV 𝕋 𝔐 R
+    module IC = Inception.LamLamBar.CPS 𝕋 𝔐 R
     module LS = Sem LC.⟦_⟧
     module IS = I.Sem IC.⟦_⟧
 
@@ -86,6 +95,7 @@ module _ (P R : Set) where
 
   ⟦-⟧-coh : LC.⟦ ⟦ I.X ⟧ ⟧ ≡ IC.⟦ I.X ⟧
   ⟦-⟧-coh {I.`𝟙}     = refl
+  ⟦-⟧-coh {I.`𝓅}     = refl
   ⟦-⟧-coh {X I.̃}     = cong (R ^_) (⟦-⟧-coh {X})
   ⟦-⟧-coh {X I.`× Y} = cong₂ _×_ (⟦-⟧-coh {X}) (⟦-⟧-coh {Y})
   ⟦-⟧-coh {X I.`⇒ Y} = cong₂ (λ A B → A → IC.K B) (⟦-⟧-coh {X}) (⟦-⟧-coh {Y})
@@ -103,6 +113,22 @@ module _ (P R : Set) where
   {-# REWRITE ⟦_⟧ⁱ-coh #-}
 
   ------------------------------------------------------------------------
+  -- parameters
+
+  private
+    module LP = Inception.Param.Sem Ty `𝓅 𝕋 LC.⟦_⟧ 𝔐 (λ x → x)
+    module IP = Inception.Param.Sem I.Ty I.`𝓅 𝕋 IC.⟦_⟧ 𝔐 (λ x → x)
+
+  mutual
+    tr-p-coh : (t : I.Γ I.⊢ᵖ) (γ : IS.⟦ I.Γ ⟧ˣ) → LP.⟦ tr-p t ⟧ᵖ γ ≡ IP.⟦ t ⟧ᵖ γ
+    tr-p-coh (I.pvar i) γ   = cong-app ⟦ i ⟧ⁱ-coh γ
+    tr-p-coh (I.pop o ts) γ = cong (Model.⟦_⟧ᵒ 𝔐 o) (tr-ps-coh ts γ)
+
+    tr-ps-coh : {n : ℕ} (ts : Vec (I.Γ I.⊢ᵖ) n) (γ : IS.⟦ I.Γ ⟧ˣ) → LP.⟦ tr-ps ts ⟧ᵖˢ γ ≡ IP.⟦ ts ⟧ᵖˢ γ
+    tr-ps-coh [] γ       = refl
+    tr-ps-coh (t ∷ ts) γ = cong₂ _∷_ (tr-p-coh t γ) (tr-ps-coh ts γ)
+
+  ------------------------------------------------------------------------
   -- values and computations
 
   mutual
@@ -114,6 +140,7 @@ module _ (P R : Set) where
     ⟦ I.unit ⟧ᵛ-coh γ κ     = refl
     ⟦ I.inl V ⟧ᵛ-coh γ κ    = cong inj₁ (⟦ V ⟧ᵛ-coh γ κ)
     ⟦ I.inr V ⟧ᵛ-coh γ κ    = cong inj₂ (⟦ V ⟧ᵛ-coh γ κ)
+    ⟦ I.param t ⟧ᵛ-coh γ κ  = tr-p-coh t γ
 
     ⟦_⟧ᶜ-coh : (M : I.Γ I.⊢ᶜ I.X) (γ : IS.⟦ I.Γ ⟧ˣ) (κ : R ^ LS.⟦ Δ ⟧ˣ̃) (k : R ^ IC.⟦ I.X ⟧)
              → LC.⟦ ⟦ M ⟧ᶜ ⟧ᵗ (γ , κ) k ≡ IC.⟦ M ⟧ᶜ γ k
