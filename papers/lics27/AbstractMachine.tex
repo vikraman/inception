@@ -161,7 +161,7 @@
         \stackJudge{\glsi{Stack}}{\glsi{Type}}
       }
       {
-        \gls{rec-trans} \; : \; \STATE{ \glsi{MEnv} }{ \tmRec{\glsi{Pure}}{\glsii{Pure}} }{ \glsi{Stack} } \mtrans \STATE{ \glsii{MEnv} } { \glsi{Comp} }{ {\glsi{Stack}}_1 }
+        \gls{rec-trans} \; : \; \STATE{ \glsi{MEnv} }{ \tmRec{\glsi{Pure}}{\glsii{Pure}} }{ \glsi{Stack} } \mtrans \STATE{ \glsii{MEnv} \menvCons \evalFunc{\glsi{MEnv}}{\glsii{Pure}} } { \glsi{Comp} }{ {\glsi{Stack}}_1 }
       }
       \sidecond{
         where\newline
