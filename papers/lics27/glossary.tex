@@ -94,12 +94,8 @@
 
 \glsxtrnewsymbol[type=theme-typing, description={Typing judgement for computations},user1={\ensuremath{\vdash^c}}]{CompJudge}{\ensuremath{\Gamma \vdash^c M : X}}
 
-% TODO: remove
-\glsxtrnewsymbol[type=theme-typing, description={Type of a machine environment for context $\Gamma$}, user1={{\textsf{MEnv}}_{\mathscr{R}}}]{MEnvType}{\ensuremath{{\textsf{MEnv}}_{\mathscr{R}}\;\Gamma}}
 \glsxtrnewsymbol[type=theme-typing, description={Typing judgement for machine environments}, user1={\ensuremath{{\vdash^e}}}]{MEnvJudge}{\ensuremath{\Gamma {\vdash^e}_{\mathscr{R}} \gamma}}
 
-% TODO: remove
-\glsxtrnewsymbol[type=theme-typing, description={Type of stack with a computation in $\Gamma$ on top}, user1={{\textsf{Stack}}_{\mathscr{R}}}]{StackType}{\ensuremath{{\textsf{Stack}}_{\mathscr{R}}\;\Gamma}}
 \glsxtrnewsymbol[type=theme-typing, description={Typing judgement for a stack}, user1={\ensuremath{{\vdash^s}}}]{StackJudge}{\ensuremath{{\vdash^s}_{\mathscr{R}} K : X}}
 
 \glsxtrnewsymbol[type=theme-typing, description={Typing judgement for a machine value}, user1={\ensuremath{{\vdash^m}}}]{MValJudge}{\ensuremath{{\vdash^m}_{\mathscr{R}} V : X}}
@@ -144,9 +140,6 @@
 \newcommand\STATE[3]{\ensuremath{\langle #1\,|\,#2\,|\,#3 \rangle}}
 \newcommand\STATEV[2]{\ensuremath{\langle #1\,|\,#2 \rangle}}
 
-%TODO: remove
-\newcommand\STACK[3]{\ensuremath{[ #1, #2 ] :: #3}}
-
 \glsxtrnewsymbol[type=theme-machine, description={Machine value},user1={\ensuremath{\mathbf{V}}},user2={\ensuremath{\mathbf{W}}}]{MVal}{\ensuremath{\mathbf{V}, \mathbf{W}}}
 
 \glsxtrnewsymbol[type=theme-machine, description={TODO}]{eval-trans}{\ensuremath{\xrightarrow{\textsf{eval}}}}
@@ -159,8 +152,32 @@
 \glsxtrnewsymbol[type=theme-machine, description={TODO}]{app-trans}{\ensuremath{\xrightarrow{\textsf{app}}}}
 \glsxtrnewsymbol[type=theme-machine, description={TODO}]{mtrans}{\ensuremath{\rightarrow}}
 
-%TODO: remove
-\glsxtrnewsymbol[type=theme-machine, description={TODO: remove}]{trans}{\ensuremath{\rightarrow}}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Theme: Optimised machine
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newglossary[ilg]{theme-optimised}{opi}{opo}{Machine}
+
+\glsxtrnewsymbol[type=theme-optimised, description={Pair of open machine values},user1={\ensuremath{(}},user2={\ensuremath{)}}]{OMValPairOp}{\ensuremath{(\mathbf{V}, \mathbf{W})}}
+\glsxtrnewsymbol[type=theme-optimised, description={Lambda open machine value},user1={\ensuremath{\textbf{lam}}}]{OMValLamOp}{\ensuremath{\textbf{lam}(\gamma, M)}}
+\glsxtrnewsymbol[type=theme-optimised, description={Left injection open machine value},user1={\ensuremath{\textbf{inl}}}]{OMValInlOp}{\ensuremath{\textbf{inl}\, \mathbf{V}}}
+\glsxtrnewsymbol[type=theme-optimised, description={Right injection open machine value},user1={\ensuremath{\textbf{inr}}}]{OMValInrOp}{\ensuremath{\textbf{inr}\, \mathbf{V}}}
+\glsxtrnewsymbol[type=theme-optimised, description={Unit open machine value},user1={\ensuremath{\mathbf{()}}}]{OMValUnit}{\ensuremath{\mathbf{()}}}
+
+\glsxtrnewsymbol[type=theme-optimised, description={Symbol for context weakening},user1={\ensuremath{\pi}}]{wkSymb}{\ensuremath{\pi}}
+\glsxtrnewsymbol[type=theme-optimised, description={Symbol for context extension},user1={\ensuremath{\pi}}]{wkextSymb}{\ensuremath{\pi}}
+
+\glsxtrnewsymbol[type=theme-optimised, description={TODO},user1={\ensuremath{\cdot}}]{OMEnvCons}{\ensuremath{\cdot}}
+\glsxtrnewsymbol[type=theme-optimised, description={TODO},user1={\ensuremath{\cdot}},user2={\ensuremath{[}},user3={\ensuremath{]}}]{OMEnvLCons}{\ensuremath{\cdot[\dots,\dots,\dots]}}
+
+\glsxtrnewsymbol[type=theme-optimised, description={Typing judgement for machine environments}, user1={\ensuremath{{\vdash^e}}}]{OMEnvJudge}{\ensuremath{\Gamma {\vdash^e}_{\mathscr{R}} \gamma}}
+
+\glsxtrnewsymbol[type=theme-optimised, description={Typing judgement for a stack}, user1={\ensuremath{{\vdash^s}}}]{OStackJudge}{\ensuremath{{\vdash^s}_{\mathscr{R}} K : X}}
+
+\glsxtrnewsymbol[type=theme-optimised, description={Typing judgement for a machine value}, user1={\ensuremath{{\vdash^m}}}]{OMValJudge}{\ensuremath{{\vdash^m}_{\mathscr{R}} V : X}}
+
+\glsxtrnewsymbol[type=theme-optimised, description={Open machine value},user1={\ensuremath{\mathbf{V}}},user2={\ensuremath{\mathbf{W}}}]{OMVal}{\ensuremath{\mathbf{V}, \mathbf{W}}}
+
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Symbol definitions

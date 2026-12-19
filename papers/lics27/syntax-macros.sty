@@ -45,6 +45,7 @@
 \NewDocumentCommand{\mvalInl}{o m}{{\glsi{MValInlOp}}\IfValueT{#1}{_{#1}}\,#2}
 \NewDocumentCommand{\mvalInr}{o m}{{\glsi{MValInrOp}}\IfValueT{#1}{_{#1}}\,#2}
 \newcommand{\mvalDat}[1]{#1}
+\newcommand{\mvalUnit}{\gls{MValUnit}}
 
 \newcommand{\emptyStack}{\glsi{EmptyStack}}
 \newcommand{\emptyMEnv}{\glsi{EmptyMEnv}}
@@ -52,6 +53,36 @@
 \newcommand{\stateJudge}[1]{\vdash\; #1}
 \newcommand{\datJudge}[1]{#1 : \gls{Data}}
 \newcommand{\opJudge}[1]{#1 : \gls{Ops}}
+
+% optimised machine
+
+\newcommand{\omvalPair}[2]{\glsi{OMValPairOp}#1, #2\glsii{OMValPairOp}}
+\newcommand{\omvalLam}[1]{\glsi{OMValLamOp}(#1)}
+\NewDocumentCommand{\omvalInl}{o m}{{\glsi{OMValInlOp}}\IfValueT{#1}{_{#1}}\,#2}
+\NewDocumentCommand{\omvalInr}{o m}{{\glsi{OMValInrOp}}\IfValueT{#1}{_{#1}}\,#2}
+\newcommand{\omvalDat}[1]{#1}
+\newcommand{\omvalVar}[1]{#1}
+\newcommand{\omvalUnit}{\gls{OMValUnit}}
+
+\NewDocumentCommand{\omvalJudge}{O{{\glsi{ResultType}}} m m m}{#2 \ensuremath{\mathop{{\glsi{OMValJudge}}}\IfValueT{#1}{_{#1}} #3 : #4}}
+\NewDocumentCommand{\omenvJudge}{O{{\glsi{ResultType}}} m m}{\ensuremath{#2 \mathop{{\glsi{OMEnvJudge}}}\IfValueT{#1}{_{#1}} #3}}
+\NewDocumentCommand{\ostackJudge}{O{{\glsi{ResultType}}} m m m}{#2 \ensuremath{\mathop{{\glsi{OStackJudge}}}\IfValueT{#1}{_{#1}} #3 : #4}}
+\newcommand{\memJudge}[3]{\ensuremath{#1 : #2 \ni #3}}
+\newcommand{\wkextJudge}[2]{\ensuremath{#1 : #2}}
+\newcommand{\ostateJudge}[1]{\vdash\; #1}
+
+\newcommand\ostackPush[4]{\ensuremath{[ #1.#2 , #3 ] :: #4}}
+
+\newcommand{\omenvCons}{\ensuremath{\mathbin{\glsi{OMEnvCons}}}}
+\newcommand{\omenvLCons}[3]{\ensuremath{\mathbin{\glsi{OMEnvLCons}}\glsii{OMEnvLCons}#1,#2,#3\glsiii{OMEnvLCons}}}
+
+\newcommand\OSTATE[4]{\ensuremath{\langle #1\,|\,#2\,|\,#3\,|\,#4 \rangle}}
+\newcommand\OSTATEV[4]{\ensuremath{\langle #1\,|\,#2\,|\,#3\,|\,#4 \rangle^v}}
+
+%TODO: glossary entries
+\newcommand{\wk}[2]{#1 \supseteq #2}
+\newcommand{\wkext}[2]{#1 \supset #2}
+%\NewDocumentCommand{\wkwk}{o m}{\ensuremath{#2 \uparrow\IfValueT{#1}{_{#1}}}}
 
 % signature
 \newcommand{\opArity}[1]{\glsi{arity}#1\glsi{arity}}
