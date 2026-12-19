@@ -143,3 +143,31 @@
 \caption{Introduction rules for open machine values, machine environments and continuation stacks of the optimised machine}
 \label{fig:omachine-data}
 \end{figure}
+
+%%%%%
+
+\begin{figure}[!ht]
+  \begin{mathpar}
+    % value-state
+    \inferrule
+      {
+        \omenvJudge{\glsi{Ctx}}{\glsi{MEnv}}\\
+        \omvalJudge{\glsi{Ctx}}{\glsi{OMVal}}{\glsi{Type}}\\
+        \wkextJudge{\glsi{wkextSymb}}{\wkext{\glsi{Ctx}}{\glsii{Ctx}}}\\
+        \ostackJudge{\glsii{Ctx}}{\glsi{Stack}}{\glsi{Type}}
+      }
+      { \ostateJudge{\OSTATEV{\glsi{MEnv}}{\glsi{OMVal}}{\glsi{wkextSymb}}{\glsi{Stack}}} }
+
+    % term-state
+    \inferrule
+      {
+        \omenvJudge{\glsi{Ctx}}{\glsi{MEnv}}\\
+        \cJudge{\glsi{Ctx}}{\glsi{Comp}}{\glsi{Type}}\\
+        \wkextJudge{\glsi{wkextSymb}}{\wkext{\glsi{Ctx}}{\glsii{Ctx}}}\\
+        \ostackJudge{\glsii{Ctx}}{\glsi{Stack}}{\glsi{Type}}
+      }
+      { \ostateJudge{\OSTATE{\glsi{MEnv}}{\glsi{Comp}}{\glsi{wkextSymb}}{\glsi{Stack}}} }
+  \end{mathpar}
+  \caption{Introduction rules for machine states of the optimised machine}
+  \label{fig:ocstate-intro}
+\end{figure}
