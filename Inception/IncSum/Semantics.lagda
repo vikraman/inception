@@ -5,6 +5,7 @@ open import Inception.Param.Theory using (Theory; Model)
 
 module Inception.IncSum.Semantics (𝕋 : Theory) (𝔐 : Model 𝕋) (R : Set) where
 
+import Inception.Inc.Alg as A
 open import Inception.IncSum.Syntax 𝕋
 open import Inception.Prelude
 open import Inception.Rewriting
@@ -71,10 +72,10 @@ open import Inception.Param.Sem Ty `𝓅 𝕋 ⟦_⟧ 𝔐 (λ x → x)
 \begin{code}
 
 recK : {X : Set} → R ^ 𝒟 × 𝒟 → K X
-recK (k , p) _ = k p
+recK {X} = A.Alg[_,_].rec (A.K[ R ]-Alg 𝒟 X)
 
 incK : {X : Set} → (R ^ 𝒟 → K X) × (𝒟 → K X) → K X
-incK (f , g) k = f (λ p → g p k) k
+incK {X} = A.Alg[_,_].inc (A.K[ R ]-Alg 𝒟 X)
 
 mutual
 
@@ -213,6 +214,96 @@ wk-sem-trans (wk-wk {X = X} π) (wk-cong {X = Y} δ) γ =
       ≡⟨ refl ⟩
        ⟦ wk-wk {X = X} (wk-trans π (wk-cong δ)) ⟧ʷ γ ∎
 wk-sem-trans (wk-wk π) (wk-wk δ) γ = wk-sem-trans π (wk-wk δ) (proj₁ γ)
+
+⟦_⟧ˢ : Γ ⊢ Δ → ⟦ Γ ⟧ˣ → ⟦ Δ ⟧ˣ
+⟦ sub-ε ⟧ˢ = const tt
+⟦ sub-ex θ V ⟧ˢ = < ⟦ θ ⟧ˢ , ⟦ V ⟧ᵛ >
+
+sub-mem-coh : (θ : Γ ⊢ Δ) (i : Δ ∋ X) → ⟦ sub-mem θ i ⟧ᵛ ≡ (⟦ θ ⟧ˢ ； ⟦ i ⟧ᵐ)
+sub-mem-coh (sub-ex θ V) here = refl
+sub-mem-coh (sub-ex θ V) (there i) rewrite sub-mem-coh θ i = refl
+{-# REWRITE sub-mem-coh #-}
+
+sub-wk-coh : (π : Γ ⊇ Δ) (θ : Δ ⊢ Ψ) → ⟦ sub-wk π θ ⟧ˢ ≡ (⟦ π ⟧ʷ ； ⟦ θ ⟧ˢ)
+sub-wk-coh π sub-ε = refl
+sub-wk-coh π (sub-ex θ V) rewrite sub-wk-coh π θ = refl
+{-# REWRITE sub-wk-coh #-}
+
+sub-id-coh : ⟦ sub-id {Γ} ⟧ˢ ≡ id
+sub-id-coh {ε} = refl
+sub-id-coh {Γ ∙ X} = funext λ { (γ , a) → cong₂ _,_ (happly (sub-id-coh {Γ}) γ) refl }
+{-# REWRITE sub-id-coh #-}
+
+toP-coh : (V : Γ ⊢ᵛ `𝓅) → ⟦ toP V ⟧ᵖ ≡ ⟦ V ⟧ᵛ
+toP-coh (var i) = refl
+toP-coh (param t) = refl
+
+mutual
+  sub-val-coh : (θ : Γ ⊢ Δ) (V : Δ ⊢ᵛ X) → ⟦ sub-val θ V ⟧ᵛ ≡ (⟦ θ ⟧ˢ ； ⟦ V ⟧ᵛ)
+  sub-val-coh θ (var i) = refl
+  sub-val-coh θ (lam M) rewrite sub-comp-coh (sub-ex (sub-wk (wk-wk wk-id) θ) (var here)) M = refl
+  sub-val-coh θ (pair V W) rewrite sub-val-coh θ V | sub-val-coh θ W = refl
+  sub-val-coh θ (inl V) rewrite sub-val-coh θ V = refl
+  sub-val-coh θ (inr V) rewrite sub-val-coh θ V = refl
+  sub-val-coh θ unit = refl
+  sub-val-coh θ (param t) = funext (sub-p-coh toP θ ⟦ θ ⟧ˢ (λ i γ → happly (toP-coh (sub-mem θ i)) γ) t)
+
+  sub-comp-coh : (θ : Γ ⊢ Δ) (M : Δ ⊢ᶜ X) → ⟦ sub-comp θ M ⟧ᶜ ≡ (⟦ θ ⟧ˢ ； ⟦ M ⟧ᶜ)
+  sub-comp-coh θ (return V) rewrite sub-val-coh θ V = refl
+  sub-comp-coh θ (pm V M) rewrite sub-val-coh θ V | sub-comp-coh (sub-ex (sub-ex (sub-wk (wk-wk (wk-wk wk-id)) θ) (var (there here))) (var here)) M = refl
+  sub-comp-coh θ (case V M N) rewrite sub-val-coh θ V | sub-comp-coh (sub-ex (sub-wk (wk-wk wk-id) θ) (var here)) M | sub-comp-coh (sub-ex (sub-wk (wk-wk wk-id) θ) (var here)) N =
+    funext λ γ → sym (distl-nat ⟦ θ ⟧ˢ ⟦ M ⟧ᶜ ⟦ N ⟧ᶜ γ (⟦ V ⟧ᵛ (⟦ θ ⟧ˢ γ)))
+  sub-comp-coh θ (push M N) rewrite sub-comp-coh θ M | sub-comp-coh (sub-ex (sub-wk (wk-wk wk-id) θ) (var here)) N = refl
+  sub-comp-coh θ (app V W) rewrite sub-val-coh θ V | sub-val-coh θ W = refl
+  sub-comp-coh θ (rec V W) rewrite sub-val-coh θ V | sub-val-coh θ W = refl
+  sub-comp-coh θ (inc M N) rewrite sub-comp-coh (sub-ex (sub-wk (wk-wk wk-id) θ) (var here)) M | sub-comp-coh (sub-ex (sub-wk (wk-wk wk-id) θ) (var here)) N = refl
+
+{-# REWRITE sub-val-coh #-}
+{-# REWRITE sub-comp-coh #-}
+
+--------------------------------------------------------------------------
+-- soundness
+
+mutual
+  eqVal : Γ ⊢ᵛ V ≈ W ∶ X → ⟦ V ⟧ᵛ ≡ ⟦ W ⟧ᵛ
+  eqVal ≈-refl = refl
+  eqVal (≈-sym p) = sym (eqVal p)
+  eqVal (≈-trans p q) = trans (eqVal p) (eqVal q)
+  eqVal (lam-cong p) = cong curry (eqComp p)
+  eqVal (pair-cong p q) = cong₂ <_,_> (eqVal p) (eqVal q)
+  eqVal (inl-cong p) rewrite eqVal p = refl
+  eqVal (inr-cong p) rewrite eqVal p = refl
+  eqVal (param-cong p) = funext (≈ᵖ-sound p)
+  eqVal (param-var i) = refl
+  eqVal (unit-eta _) = refl
+  eqVal (lam-eta _) = refl
+
+  eqComp : Γ ⊢ᶜ M ≈ N ∶ X → ⟦ M ⟧ᶜ ≡ ⟦ N ⟧ᶜ
+  eqComp ≈-refl = refl
+  eqComp (≈-sym p) = sym (eqComp p)
+  eqComp (≈-trans p q) = trans (eqComp p) (eqComp q)
+  eqComp (return-cong p) rewrite eqVal p = refl
+  eqComp (pm-cong p q) rewrite eqVal p | eqComp q = refl
+  eqComp (case-cong p q r) rewrite eqVal p | eqComp q | eqComp r = refl
+  eqComp (push-cong p q) rewrite eqComp p | eqComp q = refl
+  eqComp (app-cong p q) rewrite eqVal p | eqVal q = refl
+  eqComp (rec-cong p q) rewrite eqVal p | eqVal q = refl
+  eqComp (inc-cong p q) rewrite eqComp p | eqComp q = refl
+  eqComp (pm-beta _ _ _) = refl
+  eqComp (pm-eta V M) = refl
+  eqComp (return-beta V M) = refl
+  eqComp (return-eta _) = refl
+  eqComp (push-eta M N P) = refl
+  eqComp (lam-beta M V) = refl
+  eqComp (case-inl-beta V M N) = refl
+  eqComp (case-inr-beta V M N) = refl
+  eqComp (case-eta V M) = funext λ γ → distl-η ⟦ M ⟧ᶜ γ (⟦ V ⟧ᵛ γ)
+  eqComp (inc-weak _ N) = refl
+  eqComp (inc-subst _ _) = refl
+  eqComp (inc-ext M V) = refl
+  eqComp (inc-assoc M N P) = refl
+  eqComp (rec-push V W M) = refl
+  eqComp (inc-push M N P) = refl
 
 module TopLevel {ℛ : Ty} {k₀ : ⟦ ℛ ⟧ → R} where
 

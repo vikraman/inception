@@ -225,6 +225,147 @@ mutual
   sub-comp θ (rec V W) = rec (sub-val θ V) (sub-val θ W)
   sub-comp θ (inc M N) = inc (sub-comp (sub-ex (sub-wk (wk-wk wk-id) θ) (var here)) M) (sub-comp (sub-ex (sub-wk (wk-wk wk-id) θ) (var here)) N)
 
+--------------------------------------------------------------------------
+-- substitution metatheory
+
+sub-lift : Γ ⊢ Δ → (Γ ∙ X) ⊢ (Δ ∙ X)
+sub-lift θ = sub-ex (sub-wk (wk-wk wk-id) θ) (var here)
+
+sub-lift² : Γ ⊢ Δ → (Γ ∙ X ∙ Y) ⊢ (Δ ∙ X ∙ Y)
+sub-lift² θ = sub-ex (sub-ex (sub-wk (wk-wk (wk-wk wk-id)) θ) (var (there here))) (var here)
+
+toP-wk-η : (π : Γ ⊇ Δ) (V : Δ ⊢ᵛ `𝓅) → wk-p π (toP V) ≡ toP (wk-val π V)
+toP-wk-η π (var i)   = refl
+toP-wk-η π (param t) = refl
+
+toP-sub-η : (θ : Γ ⊢ Δ) (V : Δ ⊢ᵛ `𝓅) → sub-p toP θ (toP V) ≡ toP (sub-val θ V)
+toP-sub-η θ (var i)   = refl
+toP-sub-η θ (param t) = refl
+
+param-wk-sub-η : (π : Ψ ⊇ Γ) (θ : Γ ⊢ Δ) (t : Δ ⊢ᵖ) → wk-p π (sub-p toP θ t) ≡ sub-p toP (sub-wk π θ) t
+param-wk-sub-η π θ t = trans (wk-p-sub-η π toP θ t) (trans (sub-p-ext (toP-wk-η π) θ t) (sym (sub-p-map-η toP (wk-val π) θ t)))
+{-# REWRITE param-wk-sub-η #-}
+
+mutual
+  wk-val-sub-η : (π : Ψ ⊇ Γ) (θ : Γ ⊢ Δ) (V : Δ ⊢ᵛ X) → wk-val π (sub-val θ V) ≡ sub-val (sub-wk π θ) V
+  wk-val-sub-η π θ (var i)    = refl
+  wk-val-sub-η π θ (lam M)    = cong lam (wk-comp-sub-η (wk-cong π) (sub-lift θ) M)
+  wk-val-sub-η π θ (pair V W) = cong₂ pair (wk-val-sub-η π θ V) (wk-val-sub-η π θ W)
+  wk-val-sub-η π θ (inl V)    = cong inl (wk-val-sub-η π θ V)
+  wk-val-sub-η π θ (inr V)    = cong inr (wk-val-sub-η π θ V)
+  wk-val-sub-η π θ unit       = refl
+  wk-val-sub-η π θ (param t)  = refl
+
+  wk-comp-sub-η : (π : Ψ ⊇ Γ) (θ : Γ ⊢ Δ) (M : Δ ⊢ᶜ X) → wk-comp π (sub-comp θ M) ≡ sub-comp (sub-wk π θ) M
+  wk-comp-sub-η π θ (return V)   = cong return (wk-val-sub-η π θ V)
+  wk-comp-sub-η π θ (pm V M)     = cong₂ pm (wk-val-sub-η π θ V) (wk-comp-sub-η (wk-cong (wk-cong π)) (sub-lift² θ) M)
+  wk-comp-sub-η π θ (case V M N) = cong₃ case (wk-val-sub-η π θ V) (wk-comp-sub-η (wk-cong π) (sub-lift θ) M) (wk-comp-sub-η (wk-cong π) (sub-lift θ) N)
+  wk-comp-sub-η π θ (push M N)   = cong₂ push (wk-comp-sub-η π θ M) (wk-comp-sub-η (wk-cong π) (sub-lift θ) N)
+  wk-comp-sub-η π θ (app V W)    = cong₂ app (wk-val-sub-η π θ V) (wk-val-sub-η π θ W)
+  wk-comp-sub-η π θ (rec V W)    = cong₂ rec (wk-val-sub-η π θ V) (wk-val-sub-η π θ W)
+  wk-comp-sub-η π θ (inc M N)    = cong₂ inc (wk-comp-sub-η (wk-cong π) (sub-lift θ) M) (wk-comp-sub-η (wk-cong π) (sub-lift θ) N)
+
+{-# REWRITE wk-val-sub-η wk-comp-sub-η #-}
+
+sub-pre-idl-β : (π : Γ ⊇ Ψ) → sub-pre (sub-id {Γ}) π ≡ sub-wk π (sub-id {Ψ})
+sub-pre-idl-β wk-ε        = refl
+sub-pre-idl-β (wk-cong π) = cong (λ θ → sub-ex (sub-wk (wk-wk wk-id) θ) (var here)) (sub-pre-idl-β π)
+sub-pre-idl-β (wk-wk π)   = cong (sub-wk (wk-wk wk-id)) (sub-pre-idl-β π)
+{-# REWRITE sub-pre-idl-β #-}
+
+param-sub-wk-η : (θ : Γ ⊢ Δ) (π : Δ ⊇ Ψ) (t : Ψ ⊢ᵖ) → sub-p toP θ (wk-p π t) ≡ sub-p toP (sub-pre θ π) t
+param-sub-wk-η θ π t = sub-p-wk-η toP θ π t
+{-# REWRITE param-sub-wk-η #-}
+
+mutual
+  sub-val-wk-η : (θ : Γ ⊢ Δ) (π : Δ ⊇ Ψ) (V : Ψ ⊢ᵛ X) → sub-val θ (wk-val π V) ≡ sub-val (sub-pre θ π) V
+  sub-val-wk-η θ π (var i)    = refl
+  sub-val-wk-η θ π (lam M)    = cong lam (sub-comp-wk-η (sub-lift θ) (wk-cong π) M)
+  sub-val-wk-η θ π (pair V W) = cong₂ pair (sub-val-wk-η θ π V) (sub-val-wk-η θ π W)
+  sub-val-wk-η θ π (inl V)    = cong inl (sub-val-wk-η θ π V)
+  sub-val-wk-η θ π (inr V)    = cong inr (sub-val-wk-η θ π V)
+  sub-val-wk-η θ π unit       = refl
+  sub-val-wk-η θ π (param t)  = refl
+
+  sub-comp-wk-η : (θ : Γ ⊢ Δ) (π : Δ ⊇ Ψ) (M : Ψ ⊢ᶜ X) → sub-comp θ (wk-comp π M) ≡ sub-comp (sub-pre θ π) M
+  sub-comp-wk-η θ π (return V)   = cong return (sub-val-wk-η θ π V)
+  sub-comp-wk-η θ π (pm V M)     = cong₂ pm (sub-val-wk-η θ π V) (sub-comp-wk-η (sub-lift² θ) (wk-cong (wk-cong π)) M)
+  sub-comp-wk-η θ π (case V M N) = cong₃ case (sub-val-wk-η θ π V) (sub-comp-wk-η (sub-lift θ) (wk-cong π) M) (sub-comp-wk-η (sub-lift θ) (wk-cong π) N)
+  sub-comp-wk-η θ π (push M N)   = cong₂ push (sub-comp-wk-η θ π M) (sub-comp-wk-η (sub-lift θ) (wk-cong π) N)
+  sub-comp-wk-η θ π (app V W)    = cong₂ app (sub-val-wk-η θ π V) (sub-val-wk-η θ π W)
+  sub-comp-wk-η θ π (rec V W)    = cong₂ rec (sub-val-wk-η θ π V) (sub-val-wk-η θ π W)
+  sub-comp-wk-η θ π (inc M N)    = cong₂ inc (sub-comp-wk-η (sub-lift θ) (wk-cong π) M) (sub-comp-wk-η (sub-lift θ) (wk-cong π) N)
+
+{-# REWRITE sub-val-wk-η sub-comp-wk-η #-}
+
+param-sub-sub-η : (θ₁ : Γ ⊢ Δ) (θ₂ : Δ ⊢ Ψ) (t : Ψ ⊢ᵖ) → sub-p toP θ₁ (sub-p toP θ₂ t) ≡ sub-p toP (sub-map (sub-val θ₁) θ₂) t
+param-sub-sub-η θ₁ θ₂ t = trans (sub-p-sub-η toP θ₁ toP θ₂ t) (trans (sub-p-ext (toP-sub-η θ₁) θ₂ t) (sym (sub-p-map-η toP (sub-val θ₁) θ₂ t)))
+{-# REWRITE param-sub-sub-η #-}
+
+mutual
+  sub-val-sub-η : (θ₁ : Γ ⊢ Δ) (θ₂ : Δ ⊢ Ψ) (V : Ψ ⊢ᵛ X) → sub-val θ₁ (sub-val θ₂ V) ≡ sub-val (sub-map (sub-val θ₁) θ₂) V
+  sub-val-sub-η θ₁ θ₂ (var i)    = refl
+  sub-val-sub-η θ₁ θ₂ (lam M)    = cong lam (sub-comp-sub-η (sub-lift θ₁) (sub-lift θ₂) M)
+  sub-val-sub-η θ₁ θ₂ (pair V W) = cong₂ pair (sub-val-sub-η θ₁ θ₂ V) (sub-val-sub-η θ₁ θ₂ W)
+  sub-val-sub-η θ₁ θ₂ (inl V)    = cong inl (sub-val-sub-η θ₁ θ₂ V)
+  sub-val-sub-η θ₁ θ₂ (inr V)    = cong inr (sub-val-sub-η θ₁ θ₂ V)
+  sub-val-sub-η θ₁ θ₂ unit       = refl
+  sub-val-sub-η θ₁ θ₂ (param t)  = refl
+
+  sub-comp-sub-η : (θ₁ : Γ ⊢ Δ) (θ₂ : Δ ⊢ Ψ) (M : Ψ ⊢ᶜ X) → sub-comp θ₁ (sub-comp θ₂ M) ≡ sub-comp (sub-map (sub-val θ₁) θ₂) M
+  sub-comp-sub-η θ₁ θ₂ (return V)   = cong return (sub-val-sub-η θ₁ θ₂ V)
+  sub-comp-sub-η θ₁ θ₂ (pm V M)     = cong₂ pm (sub-val-sub-η θ₁ θ₂ V) (sub-comp-sub-η (sub-lift² θ₁) (sub-lift² θ₂) M)
+  sub-comp-sub-η θ₁ θ₂ (case V M N) = cong₃ case (sub-val-sub-η θ₁ θ₂ V) (sub-comp-sub-η (sub-lift θ₁) (sub-lift θ₂) M) (sub-comp-sub-η (sub-lift θ₁) (sub-lift θ₂) N)
+  sub-comp-sub-η θ₁ θ₂ (push M N)   = cong₂ push (sub-comp-sub-η θ₁ θ₂ M) (sub-comp-sub-η (sub-lift θ₁) (sub-lift θ₂) N)
+  sub-comp-sub-η θ₁ θ₂ (app V W)    = cong₂ app (sub-val-sub-η θ₁ θ₂ V) (sub-val-sub-η θ₁ θ₂ W)
+  sub-comp-sub-η θ₁ θ₂ (rec V W)    = cong₂ rec (sub-val-sub-η θ₁ θ₂ V) (sub-val-sub-η θ₁ θ₂ W)
+  sub-comp-sub-η θ₁ θ₂ (inc M N)    = cong₂ inc (sub-comp-sub-η (sub-lift θ₁) (sub-lift θ₂) M) (sub-comp-sub-η (sub-lift θ₁) (sub-lift θ₂) N)
+
+{-# REWRITE sub-val-sub-η sub-comp-sub-η #-}
+
+sub-mem-id-β : (i : Γ ∋ X) → sub-mem (sub-id {Γ}) i ≡ var i
+sub-mem-id-β here      = refl
+sub-mem-id-β (there i) = cong (wk-val (wk-wk wk-id)) (sub-mem-id-β i)
+{-# REWRITE sub-mem-id-β #-}
+
+param-sub-ren-β : (π : Γ ⊇ Δ) (t : Δ ⊢ᵖ) → sub-p toP (sub-wk π sub-id) t ≡ wk-p π t
+param-sub-ren-β π t = sub-p-ren-β π toP (sub-wk π sub-id) (λ i → refl) t
+{-# REWRITE param-sub-ren-β #-}
+
+mutual
+  sub-val-ren-β : (π : Γ ⊇ Δ) (V : Δ ⊢ᵛ X) → sub-val (sub-wk π sub-id) V ≡ wk-val π V
+  sub-val-ren-β π (var i)    = refl
+  sub-val-ren-β π (lam M)    = cong lam (sub-comp-ren-β (wk-cong π) M)
+  sub-val-ren-β π (pair V W) = cong₂ pair (sub-val-ren-β π V) (sub-val-ren-β π W)
+  sub-val-ren-β π (inl V)    = cong inl (sub-val-ren-β π V)
+  sub-val-ren-β π (inr V)    = cong inr (sub-val-ren-β π V)
+  sub-val-ren-β π unit       = refl
+  sub-val-ren-β π (param t)  = refl
+
+  sub-comp-ren-β : (π : Γ ⊇ Δ) (M : Δ ⊢ᶜ X) → sub-comp (sub-wk π sub-id) M ≡ wk-comp π M
+  sub-comp-ren-β π (return V)   = cong return (sub-val-ren-β π V)
+  sub-comp-ren-β π (pm V M)     = cong₂ pm (sub-val-ren-β π V) (sub-comp-ren-β (wk-cong (wk-cong π)) M)
+  sub-comp-ren-β π (case V M N) = cong₃ case (sub-val-ren-β π V) (sub-comp-ren-β (wk-cong π) M) (sub-comp-ren-β (wk-cong π) N)
+  sub-comp-ren-β π (push M N)   = cong₂ push (sub-comp-ren-β π M) (sub-comp-ren-β (wk-cong π) N)
+  sub-comp-ren-β π (app V W)    = cong₂ app (sub-val-ren-β π V) (sub-val-ren-β π W)
+  sub-comp-ren-β π (rec V W)    = cong₂ rec (sub-val-ren-β π V) (sub-val-ren-β π W)
+  sub-comp-ren-β π (inc M N)    = cong₂ inc (sub-comp-ren-β (wk-cong π) M) (sub-comp-ren-β (wk-cong π) N)
+
+{-# REWRITE sub-val-ren-β sub-comp-ren-β #-}
+
+sub-val-id-β : (V : Γ ⊢ᵛ X) → sub-val sub-id V ≡ V
+sub-val-id-β = sub-val-ren-β wk-id
+
+sub-comp-id-β : (M : Γ ⊢ᶜ X) → sub-comp sub-id M ≡ M
+sub-comp-id-β = sub-comp-ren-β wk-id
+
+{-# REWRITE sub-val-id-β sub-comp-id-β #-}
+
+sub-∘-idr-β : (θ : Γ ⊢ Δ) → sub-map (sub-val θ) sub-id ≡ θ
+sub-∘-idr-β sub-ε        = refl
+sub-∘-idr-β (sub-ex θ V) = cong₂ sub-ex (sub-∘-idr-β θ) refl
+{-# REWRITE sub-∘-idr-β #-}
+
 -- syntactic sugar
 
 letv : Γ ⊢ᵛ X → (Γ ∙ X) ⊢ᵛ Y
