@@ -59,6 +59,8 @@ import Inception.Translation.IncSum.Triangle
 -- Bisim.Src.Tgt relates Src's machine to Tgt's
 import Inception.Bisim.Sub.SystemL
 import Inception.Bisim.Sub.Triangle
+import Inception.Bisim.IncSum.SystemL
+import Inception.Bisim.IncSum.Triangle
 
 -- all modules
 import Inception.Everything
