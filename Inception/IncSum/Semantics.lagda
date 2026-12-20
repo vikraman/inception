@@ -410,9 +410,9 @@ module TopLevel {ℛ : Ty} {k₀ : ⟦ ℛ ⟧ → R} where
   eval-proj₂-eq : (W : Γ ⊢ᵛ (X `× Y)) → (γ : M.MEnv Γ) → (proj₂ (⟦ W ⟧ᵛ ⟦ γ ⟧ᴱ)) ≡ ⟦ proj₂-val (M.eval W γ) ⟧ⱽ
   eval-proj₂-eq W γ = trans (cong proj₂ (eval-correct W γ)) (proj₂-val-eq (M.eval W γ))
 
-  eval-case₀-eq : (𝐕 : M.MVal (X `+ Y)) → (M : (Γ ∙ X) ⊢ᶜ Z) → (N : (Γ ∙ Y) ⊢ᶜ Z) → (γ : M.MEnv Γ) → (K₁ : M.CStack Z) → (Data.Sum.[_,_] {C = λ _ → K ⟦ Z ⟧} ⟦ M ⟧ᶜ ⟦ N ⟧ᶜ) (distl (⟦ γ ⟧ᴱ , ⟦ 𝐕 ⟧ⱽ)) ⟦ K₁ ⟧ᴷ ≡ ⟦ M.eval-case₀ 𝐕 M N γ K₁ ⟧ᶜꟴ
-  eval-case₀-eq (inlᵛ 𝐕) M N γ K₁ = refl
-  eval-case₀-eq (inrᵛ 𝐕) M N γ K₁ = refl
+  eval-case₀-eq : (𝐕 : M.MVal (X `+ Y)) → (M : (Γ ∙ X) ⊢ᶜ Z) → (N : (Γ ∙ Y) ⊢ᶜ Z) → (γ : M.MEnv Γ) → (L : M.CStack Z) → (Data.Sum.[_,_] {C = λ _ → K ⟦ Z ⟧} ⟦ M ⟧ᶜ ⟦ N ⟧ᶜ) (distl (⟦ γ ⟧ᴱ , ⟦ 𝐕 ⟧ⱽ)) ⟦ L ⟧ᴷ ≡ ⟦ M.eval-case₀ 𝐕 M N γ L ⟧ᶜꟴ
+  eval-case₀-eq (inlᵛ 𝐕) M N γ L = refl
+  eval-case₀-eq (inrᵛ 𝐕) M N γ L = refl
 
   compstate-eq : {σ σ₁ : M.CState} → σ →ᴹ σ₁ → ⟦ σ ⟧ᶜꟴ ≡ ⟦ σ₁ ⟧ᶜꟴ
   compstate-eq (eval→ {W = W} {γ = γ} {K = K}) =

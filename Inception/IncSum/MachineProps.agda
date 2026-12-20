@@ -215,7 +215,7 @@ eval-val-wk (inr V) (wk-menv-cong x ϖ) = wk-inrᵛ (eval-val-wk V (wk-menv-cong
 eval-val-wk (inr V) (wk-menv-wk 𝐖 ϖ) = wk-inrᵛ (eval-val-wk V (wk-menv-wk 𝐖 ϖ))
 eval-val-wk {γ = γ} {δ = δ} {π = π} (param t) ϖ = subst (λ x → WkMVal (paramᵛ (sub-p unparam (menv-sub γ) (wk-p π t))) (paramᵛ x)) (eval-p-wk t ϖ) wk-paramᵛ
 
-jump-wk-aux : {𝐉₁ 𝐉₂ : MVal `ℓ} {𝐖₁ 𝐖₂ : MVal `𝓅} → WkMVal 𝐉₁ 𝐉₂ → WkMVal 𝐖₁ 𝐖₂ → jump-to-state 𝐉₁ 𝐖₁ ≈ᴹ jump-to-state 𝐉₂ 𝐖₂
+jump-wk-aux : {𝐕₁ 𝐕₂ : MVal `ℓ} {𝐖₁ 𝐖₂ : MVal `𝓅} → WkMVal 𝐕₁ 𝐕₂ → WkMVal 𝐖₁ 𝐖₂ → jump-to-state 𝐕₁ 𝐖₁ ≈ᴹ jump-to-state 𝐕₂ 𝐖₂
 jump-wk-aux (wk-jumpᵛ π refl x₁ x₂) w = ≈ᴹ-bc (≈-wk₂ (wk-cstate-comp (Wk.wk-cong π) refl (wk-menv-cong w x₁) x₂))
 
 jump-wk : {Γ Δ : Ctx} {γ : MEnv Γ} {δ : MEnv Δ} {π : Γ ⊇ Δ} → (i : Δ ∋ `ℓ) → (WkMEnv π γ δ) → (V : Δ ⊢ᵛ `𝓅) → eval-jump (var (wk-mem π i)) (wk-val π V) γ ≈ᴹ eval-jump (var i) V δ

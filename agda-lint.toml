@@ -94,7 +94,7 @@ letters = "ΓΔΨΞ"
 
 [[sorts]]
 heads = ["Ty", "Syntax.Ty", "I.Ty"]
-letters = "XYZUSTℛ𝒫"
+letters = "XYZUSTℛ𝒫𝓅"
 reserved = true
 
 # ignored findings

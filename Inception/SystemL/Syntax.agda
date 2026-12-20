@@ -727,9 +727,9 @@ sub-∘ θ φ = sub-map (sub-val θ φ)
 cosub-∘ : Γ ⊢ Γ₁ ∣ Δ → Γ ∣ Ξ ⊢ Δ → Γ₁ ∣ Ψ ⊢ Ξ → Γ ∣ Ψ ⊢ Δ
 cosub-∘ θ φ = sub-map (sub-cotm θ φ)
 
-param-sub-sub-η : (θ₁ : Γ ⊢ Γ₁ ∣ Δ) (φ₁ : Γ ∣ Ξ ⊢ Δ) (θ₂ : Γ₁ ⊢ Ψ ∣ Ξ) (t : Ψ ⊢ᵖ)
-                → sub-p toP θ₁ (sub-p toP θ₂ t) ≡ sub-p toP (sub-∘ θ₁ φ₁ θ₂) t
-param-sub-sub-η θ₁ φ₁ θ₂ t = trans (sub-p-sub-η toP θ₁ toP θ₂ t) (trans (sub-p-ext (toP-sub-η θ₁ φ₁) θ₂ t) (sym (sub-p-map-η toP (sub-val θ₁ φ₁) θ₂ t)))
+param-sub-sub-η : (θ₁ : Γ ⊢ Γ₁ ∣ Δ) (φ : Γ ∣ Ξ ⊢ Δ) (θ₂ : Γ₁ ⊢ Ψ ∣ Ξ) (t : Ψ ⊢ᵖ)
+                → sub-p toP θ₁ (sub-p toP θ₂ t) ≡ sub-p toP (sub-∘ θ₁ φ θ₂) t
+param-sub-sub-η θ₁ φ θ₂ t = trans (sub-p-sub-η toP θ₁ toP θ₂ t) (trans (sub-p-ext (toP-sub-η θ₁ φ) θ₂ t) (sym (sub-p-map-η toP (sub-val θ₁ φ) θ₂ t)))
 
 mutual
 
@@ -785,8 +785,8 @@ cosub-mem-id-β here      = refl
 cosub-mem-id-β (there i) = cong (wk-cotm wk-id (wk-wk wk-id)) (cosub-mem-id-β i)
 {-# REWRITE cosub-mem-id-β #-}
 
-param-sub-ren-β : (π : Γ ⊇ Ψ) {ρ₁ : Δ ⊇ Δ₁} (t : Ψ ⊢ᵖ) → sub-p toP (sub-wk π ρ₁ sub-id) t ≡ wk-p π t
-param-sub-ren-β π {ρ₁} t = sub-p-ren-β π toP (sub-wk π ρ₁ sub-id) (λ i → refl) t
+param-sub-ren-β : (π : Γ ⊇ Ψ) {ρ : Δ ⊇ Δ₁} (t : Ψ ⊢ᵖ) → sub-p toP (sub-wk π ρ sub-id) t ≡ wk-p π t
+param-sub-ren-β π {ρ} t = sub-p-ren-β π toP (sub-wk π ρ sub-id) (λ i → refl) t
 
 mutual
 
