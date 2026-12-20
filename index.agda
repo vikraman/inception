@@ -51,6 +51,7 @@ import Inception.Translation.Inc.LamLamBar
 import Inception.Translation.LamLamBar.SystemL
 import Inception.Translation.Sub.Triangle
 import Inception.Translation.Inc.Triangle
+import Inception.Translation.IncSum.LamLamBar
 
 -- bisimulations
 -- Bisim.Src.Tgt relates Src's machine to Tgt's
