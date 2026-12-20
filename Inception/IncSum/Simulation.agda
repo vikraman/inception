@@ -108,3 +108,20 @@ execᴳ M =
     eq = proj₁ (proj₂ (proj₂ exec₂))
   in
   proj₁ exec₁ , subst (λ x → Normalᴳ x) eq n , proj₂ exec₁
+
+--------------------------------------------------------------------------
+-- strong normalisation
+
+private
+  module RG = Reduction _→ᴳ_
+
+gc-sim : Sim _→ᴳ_ _→ᴹ_ (λ σ σᴹ → σᴹ ≈ᴹ gcmcstate-to-mcstate σ)
+simulate gc-sim eqv s =
+  let
+    (τ , t , e) = gcmstep-to-mstep s
+    (τ₁ , t₁ , e₁) = mstep-eqv (≈ᴹ-sym eqv) t
+  in
+  τ₁ , t₁ , ≈ᴹ-trans (≈ᴹ-sym e₁) e
+
+SN-theoremᴳ : (M : ε ⊢ᶜ ℛ) → RG.SN GCM.⟨ ⋄ ╎ M ╎ wkext-id ╎ GCM.◻ ⟩
+SN-theoremᴳ M = SN-sim gc-sim (≈ᴹ-bc (≈-wk₂ (wk-cstate-comp wk-ε refl wk-menv-ε wk-cstack-empty))) (M.SN-theorem M)
