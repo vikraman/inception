@@ -16,6 +16,13 @@ import Inception.LamPm.CBV
 import Inception.LamPm.CK
 import Inception.LamPm.CEK
 
+-- parameter theories
+import Inception.Param.Theory
+import Inception.Param
+import Inception.Param.Sem
+import Inception.Param.Map
+import Inception.Param.Examples
+
 -- system L
 import Inception.SystemL.Syntax
 import Inception.SystemL.Equations
@@ -36,6 +43,14 @@ import Inception.Inc.CPS
 -- inception calculus with values
 import Inception.IncV.Syntax
 import Inception.IncV.Machine
+
+-- inception calculus with values and sums
+import Inception.IncSum.Syntax
+import Inception.IncSum.Machine
+import Inception.IncSum.Semantics
+import Inception.IncSum.Simulation
+import Inception.IncSum.Examples
+import Inception.IncSum.Equations
 
 -- lambda-lambda-bar calculus
 import Inception.LamLamBar.Syntax
