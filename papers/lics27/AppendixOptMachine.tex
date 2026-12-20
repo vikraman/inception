@@ -174,7 +174,6 @@
 
 %%%%%
 \clearpage
-\gf{TO BE CHECKED FOR TYPOS:}
 
 \begin{figure}[!ht]
 
@@ -203,17 +202,17 @@
     \inferrule
       {
         \omenvJudge{\glsi{Ctx}}{\glsi{OMEnv}} \\
-        \omvalJudge{\glsi{Ctx}}{\glsi{OMVal}}{\glsi{Type}} \\
-        \wkextJudge{\glsi{wkextSymb}}{\wkext{\glsi{Ctx}}{\glsii{Ctx}}} \\
+        \wkextJudge{{\glsi{wkextSymb}}_1}{\wkext{\glsi{Ctx}}{\glsii{Ctx}}} \\
         \cJudge{\glsii{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}{\glsii{Comp}}{\glsii{Type}} \\
-        \wkextJudge{{\glsi{wkextSymb}}_1}{\wkext{\glsii{Ctx}}{\glsiii{Ctx}}} \\
+        \omvalJudge{\glsi{Ctx}}{\glsi{OMVal}}{\glsi{Type}} \\
+        \wkextJudge{{\glsi{wkextSymb}}_2}{\wkext{\glsii{Ctx}}{\glsiii{Ctx}}} \\
         \ostackJudge{\glsiii{Ctx}}{\glsi{OStack}}{\glsii{Type}}
       }
       {
         \gls{o-return-trans} \; : \;
-        \OSTATEV{\glsi{OMEnv}}{\glsi{OMVal}}{\glsi{wkextSymb}}{\ostackPush{\glsi{Var}}{\glsii{Comp}}{{\glsi{wkextSymb}}_1}{\glsi{OStack}}}
+        \OSTATEV{\glsi{OMEnv}}{\glsi{OMVal}}{{\glsi{wkextSymb}}_1}{\ostackPush{\glsi{Var}}{\glsii{Comp}}{{\glsi{wkextSymb}}_2}{\glsi{OStack}}}
         \; \omtrans \;
-        \OSTATE{\glsi{OMEnv} \omenvCons \glsi{OMVal}}{\glsii{Comp}}{\wkwkext[\glsi{Type}]{\wkextTrans{\glsi{wkextSymb}}{{\glsi{wkextSymb}}_1}}}{\glsi{OStack}}
+        \OSTATE{\glsi{OMEnv} \omenvCons \glsi{OMVal}}{\glsii{Comp}}{\wkwkext[\glsi{Type}]{\wkextTrans{{\glsi{wkextSymb}}_1}{{\glsi{wkextSymb}}_2}}}{\glsi{OStack}}
       }
 
     % push
@@ -261,54 +260,53 @@
         \gls{o-rec-trans} \; : \;
         \OSTATE{\glsi{OMEnv}}{\tmRec{\glsi{Pure}}{\glsii{Pure}}}{\glsi{wkextSymb}}{\glsi{OStack}}
         \; \omtrans \;
-        \OSTATE{\glsii{OMEnv} \omenvCons \glsii{OMVal}}{\glsi{Comp}}{\wkwkext[\gls{ParamType}]{{\glsi{wkextSymb}}_1}}{{\glsi{OStack}}_1}
+        \OSTATE{\glsii{OMEnv} \omenvCons \evalFunc{\glsi{OMEnv}}{\glsii{Pure}}}{\glsi{Comp}}{\wkwkext[\gls{ParamType}]{{\glsi{wkextSymb}}_1}}{{\glsi{OStack}}_1}
       }
-      \sidecond{
+      \sidecond[c][3cm]{
         where\newline
-        $\lookupFunc{\glsi{OMEnv}}{\evalFunc{\glsi{OMEnv}}{\glsi{Pure}}}
-          = \glsii{OMEnv} \omenvLCons{\glsi{Comp}}{{\glsi{wkextSymb}}_1}{{\glsi{OStack}}_1}$\newline
-        $\glsii{OMVal} = \evalFunc{\glsi{OMEnv}}{\glsii{Pure}}$
+        $\lookupFunc{\glsi{OMEnv}}{\evalFunc{\glsi{OMEnv}}{\glsi{Pure}}}$\newline
+        $= \glsii{OMEnv} \omenvLCons{\glsi{Comp}}{{\glsi{wkextSymb}}_1}{{\glsi{OStack}}_1}$
       }
 
     % pm
     \inferrule
       {
         \omenvJudge{\glsi{Ctx}}{\glsi{OMEnv}} \\
-        \pJudge{\glsi{Ctx}}{\glsii{Pure}}{\tyProd{\glsi{Type}}{\glsii{Type}}} \\
+        \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\tyProd{\glsi{Type}}{\glsii{Type}}} \\\\
         \cJudge{\glsi{Ctx} \ctxCons {\glsi{Var}} : {\glsi{Type}} \ctxCons {\glsii{Var}} : {\glsii{Type}}}{\glsi{Comp}}{\glsiii{Type}} \\
         \wkextJudge{\glsi{wkextSymb}}{\wkext{\glsi{Ctx}}{\glsii{Ctx}}} \\
         \ostackJudge{\glsii{Ctx}}{\glsi{OStack}}{\glsiii{Type}}
       }
       {
         \gls{o-pm-trans} \; : \;
-        \OSTATE{\glsi{OMEnv}}{\tmPm{\glsii{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}}}{\glsi{wkextSymb}}{\glsi{OStack}}
+        \OSTATE{\glsi{OMEnv}}{\tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}}}{\glsi{wkextSymb}}{\glsi{OStack}}
         \; \omtrans \;
         \OSTATE{\glsi{OMEnv} \omenvCons {\glsi{OMVal}}_1 \omenvCons {\glsi{OMVal}}_2}{\glsi{Comp}}{\wkwkext[\glsii{Type}]{\wkwkext[\glsi{Type}]{\glsi{wkextSymb}}}}{\glsi{OStack}}
       }
-      \sidecond{
+      \sidecond[c][3cm]{
         where\newline
-        $\evalFunc{\glsi{OMEnv}}{\glsii{Pure}} = \omvalPair{{\glsi{OMVal}}_1}{{\glsi{OMVal}}_2}$
+        $\evalFunc{\glsi{OMEnv}}{\glsi{Pure}} = \omvalPair{{\glsi{OMVal}}_1}{{\glsi{OMVal}}_2}$
       }
 
     % case
     \inferrule
       {
-        \hbox{$\begin{gathered}
-          \omenvJudge{\glsi{Ctx}}{\glsi{OMEnv}} \qquad
+          \omenvJudge{\glsi{Ctx}}{\glsi{OMEnv}} \\
           \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\tySum{{\glsi{Type}}_1}{{\glsi{Type}}_2}} \\
-          \cJudge{\glsi{Ctx} \ctxCons {\glsi{Var}}_1 : {\glsi{Type}}_1}{{\glsi{Comp}}_1}{\glsii{Type}} \qquad
+          \cJudge{\glsi{Ctx} \ctxCons {\glsi{Var}}_1 : {\glsi{Type}}_1}{{\glsi{Comp}}_1}{\glsii{Type}} \\\\
           \cJudge{\glsi{Ctx} \ctxCons {\glsi{Var}}_2 : {\glsi{Type}}_2}{{\glsi{Comp}}_2}{\glsii{Type}} \\
-          \wkextJudge{\glsi{wkextSymb}}{\wkext{\glsi{Ctx}}{\glsii{Ctx}}} \qquad
+          \wkextJudge{\glsi{wkextSymb}}{\wkext{\glsi{Ctx}}{\glsii{Ctx}}} \\
           \ostackJudge{\glsii{Ctx}}{\glsi{OStack}}{\glsii{Type}}
-        \end{gathered}$}
       }
       {
-        \gls{o-case-trans} \; : \;
-        \OSTATE{\glsi{OMEnv}}{\tmCase{\glsi{Pure}}{{\glsi{Var}}_1}{{\glsi{Comp}}_1}{{\glsi{Var}}_2}{{\glsi{Comp}}_2}}{\glsi{wkextSymb}}{\glsi{OStack}}
-        \; \omtrans \;
+        \makebox[9cm]{$\begin{gathered}
+          \hspace{-1cm}\gls{o-case-trans} \; : \;
+          \OSTATE{\glsi{OMEnv}}{\tmCase{\glsi{Pure}}{{\glsi{Var}}_1}{{\glsi{Comp}}_1}{{\glsi{Var}}_2}{{\glsi{Comp}}_2}}{\glsi{wkextSymb}}{\glsi{OStack}}
+          \\\hspace{5cm} \omtrans \;
         \OSTATE{\glsi{OMEnv} \omenvCons \glsi{OMVal}}{\glsii{Comp}}{\wkwkext[\glsiii{Type}]{\glsi{wkextSymb}}}{\glsi{OStack}}
+        \end{gathered}$}
       }
-      \sidecond[b]{
+      \sidecond[c][3.5cm]{
         where\newline
         $\glsii{OMVal} = \evalFunc{\glsi{OMEnv}}{\glsi{Pure}}$\vspace{2pt}\newline
         $\glsii{Comp} = \left\{
@@ -327,7 +325,7 @@
     \inferrule
       {
         \omenvJudge{\glsi{Ctx}}{\glsi{OMEnv}} \\
-        \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\tyArrow{\glsi{Type}}{\glsii{Type}}} \\
+        \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\tyArrow{\glsi{Type}}{\glsii{Type}}} \\\\
         \pJudge{\glsi{Ctx}}{\glsii{Pure}}{\glsi{Type}} \\
         \wkextJudge{\glsi{wkextSymb}}{\wkext{\glsi{Ctx}}{\glsii{Ctx}}} \\
         \ostackJudge{\glsii{Ctx}}{\glsi{OStack}}{\glsii{Type}}
@@ -338,7 +336,7 @@
         \; \omtrans \;
         \OSTATE{\glsii{OMEnv} \omenvCons \glsii{OMVal}}{\glsi{Comp}}{\wkwkext[\glsi{Type}]{{\glsi{wkextSymb}}_3}}{\glsi{OStack}}
       }
-      \sidecond{
+      \sidecond[b][5cm]{
         where\newline
         $\evalGcFunc{\glsi{OMEnv}}{\glsi{wkextSymb}}{\glsi{Pure}}
           = ({\glsiii{OMEnv}}_1, \omvalLam{\glsi{Comp}}, {\glsi{wkextSymb}}_1)$\newline
