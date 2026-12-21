@@ -73,7 +73,7 @@ data ValTerm : Γ ⊢ᵛ X → Set where
 
   is-param : {c : Γ ⊢ᵖ} → ValTerm {Γ = Γ} (param c)
 
-  is-pair : (V : Γ ⊢ᵛ X) → (W : Val Γ Y) → ValTerm (pair V W)
+  is-pair : (V : Γ ⊢ᵛ X) → (W : Γ ⊢ᵛ Y) → ValTerm (pair V W)
 
   is-inl : (V : Γ ⊢ᵛ X) → ValTerm (inl {Y = Y} V)
 
