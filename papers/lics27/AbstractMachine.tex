@@ -161,12 +161,11 @@
         \stackJudge{\glsi{Stack}}{\glsi{Type}}
       }
       {
-        \gls{rec-trans} \; : \; \STATE{ \glsi{MEnv} }{ \tmRec{\glsi{Pure}}{\glsii{Pure}} }{ \glsi{Stack} } \mtrans \STATE{ \glsii{MEnv} } { \glsi{Comp} }{ {\glsi{Stack}}_1 }
+        \gls{rec-trans} \; : \; \STATE{ \glsi{MEnv} }{ \tmRec{\glsi{Pure}}{\glsii{Pure}} }{ \glsi{Stack} } \mtrans \STATE{ \glsii{MEnv} \menvCons \evalFunc{\glsi{MEnv}}{\glsii{Pure}} } { \glsi{Comp} }{ {\glsi{Stack}}_1 }
       }
-      \sidecond{
+      \sidecond[c][5cm]{
         where\newline
-        $\lookupFunc{\glsi{MEnv}}{\evalFunc{\glsi{MEnv}}{\glsi{Pure}}}$\newline
-        $ = \jumpMVal{\glsii{MEnv}}{\glsi{Comp}}{{\glsi{Stack}}_1}$
+        $\lookupFunc{\glsi{MEnv}}{\evalFunc{\glsi{MEnv}}{\glsi{Pure}}} = \jumpMVal{\glsii{MEnv}}{\glsi{Comp}}{{\glsi{Stack}}_1}$
       }
 
     \inferrule
@@ -179,7 +178,7 @@
       {
         \gls{pm-trans} \; : \; \STATE{ \glsi{MEnv} }{ \tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}} }{ \glsi{Stack} } \mtrans \STATE{ \glsi{MEnv} \menvCons {\glsi{MVal}}_1 \menvCons {\glsi{MVal}}_2 }{ \glsi{Comp} }{ \glsi{Stack} }
       }
-      \sidecond{
+      \sidecond[c][3cm]{
         where\newline
         $\evalFunc{\glsi{MEnv}}{\glsi{Pure}} = \mvalPair{{\glsi{MVal}}_1}{{\glsi{MVal}}_2}$
       }
