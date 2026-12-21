@@ -25,9 +25,9 @@ menvext-to-wkext {π = wk-cong π} {γ = γ · x} {δ = δ · _} (menv-id γ₁)
 menvext-to-wkext {π = wk-cong π} {γ = γ · x} {δ = δ ·﹝ x₁ ╎ x₂ ╎ x₃ ﹞} ()
 menvext-to-wkext {π = wk-cong π} {γ = γ ·﹝ x ╎ x₁ ╎ x₂ ﹞} {δ = δ · x₃} ()
 menvext-to-wkext {π = wk-cong π} {γ = γ ·﹝ x ╎ x₁ ╎ x₂ ﹞} {δ = δ ·﹝ _ ╎ _ ╎ _ ﹞} (menv-id γ₁) = wkext-id
-menvext-to-wkext {π = wk-wk π} {γ = γ · x} {δ = ⋄} (menv-wk-omval mx 𝐖) = wkext-wk (menvext-to-wkext mx)
-menvext-to-wkext {π = wk-wk π} {γ = γ · x} {δ = δ · x₁} (menv-wk-omval mx 𝐖) = wkext-wk (menvext-to-wkext mx)
-menvext-to-wkext {π = wk-wk π} {γ = γ · x} {δ = δ ·﹝ x₁ ╎ x₂ ╎ x₃ ﹞} (menv-wk-omval mx 𝐖) = wkext-wk (menvext-to-wkext mx)
+menvext-to-wkext {π = wk-wk π} {γ = γ · x} {δ = ⋄} (menv-wk-omval mx W) = wkext-wk (menvext-to-wkext mx)
+menvext-to-wkext {π = wk-wk π} {γ = γ · x} {δ = δ · x₁} (menv-wk-omval mx W) = wkext-wk (menvext-to-wkext mx)
+menvext-to-wkext {π = wk-wk π} {γ = γ · x} {δ = δ ·﹝ x₁ ╎ x₂ ╎ x₃ ﹞} (menv-wk-omval mx W) = wkext-wk (menvext-to-wkext mx)
 menvext-to-wkext {π = wk-wk π} {γ = γ ·﹝ x ╎ x₁ ╎ x₂ ﹞} {δ = ⋄} (menv-wk-jump mx M r K) = wkext-wk (menvext-to-wkext mx)
 menvext-to-wkext {π = wk-wk π} {γ = γ ·﹝ x ╎ x₁ ╎ x₂ ﹞} {δ = δ · x₃} (menv-wk-jump mx M r K) = wkext-wk (menvext-to-wkext mx)
 menvext-to-wkext {π = wk-wk π} {γ = γ ·﹝ x ╎ x₁ ╎ x₂ ﹞} {δ = δ ·﹝ x₃ ╎ x₄ ╎ x₅ ﹞} (menv-wk-jump mx M r K) = wkext-wk (menvext-to-wkext mx)
@@ -54,15 +54,15 @@ gc-wkext-id (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) = refl
 
 gc-menvext-l : (γ : GCM.MEnv Γ) → (δ : GCM.MEnv Δ) → {π₁ : Γ ⊇ Ψ} → (p₁ : WkExt π₁) → {π₂ : Ψ ⊇ Δ} → (p₂ : WkExt π₂) → {π₃ : Γ ⊇ Δ} → (MEnvExt π₃ γ δ) → MEnvExt π₂ (proj₁ (gc γ p₁)) δ
 gc-menvext-l γ δ {π₁ = π₁} wkext-id wkext-id (menv-id γ₁) rewrite gc-wkext-id γ = menv-id γ
-gc-menvext-l γ δ {π₁ = π₁} wkext-id wkext-id (menv-wk-omval {π = π} mx 𝐖) rewrite gc-wkext-id γ = ql (wk-absurd wk-id π) _
+gc-menvext-l γ δ {π₁ = π₁} wkext-id wkext-id (menv-wk-omval {π = π} mx W) rewrite gc-wkext-id γ = ql (wk-absurd wk-id π) _
 gc-menvext-l γ δ {π₁ = π₁} wkext-id wkext-id (menv-wk-jump {π = π} mx M r K) rewrite gc-wkext-id γ = ql (wk-absurd wk-id π) _
 gc-menvext-l γ δ {π₁ = π₁} wkext-id {π₂ = wk-wk π₂} (wkext-wk p₂) (menv-id γ₁) = ql (wk-absurd wk-id π₂) _
-gc-menvext-l (γ · 𝐖) δ {π₁ = π₁} wkext-id {π₂ = wk-wk π₂} (wkext-wk p₂) (menv-wk-omval {π = π₃} mx 𝐖) rewrite gc-wkext-id (γ · 𝐖) =
+gc-menvext-l (γ · W) δ {π₁ = π₁} wkext-id {π₂ = wk-wk π₂} (wkext-wk p₂) (menv-wk-omval {π = π₃} mx W) rewrite gc-wkext-id (γ · W) =
   let
     m : MEnvExt π₂ γ δ
     m = subst (λ x → MEnvExt x γ δ) (wkext-π-uniq (menvext-to-wkext mx) p₂) mx
   in
-  menv-wk-omval m 𝐖
+  menv-wk-omval m W
 gc-menvext-l (γ ·﹝ M ╎ r ╎ K ﹞) δ {π₁ = π₁} wkext-id {π₂ = wk-wk π₂} (wkext-wk p₂) (menv-wk-jump {π = π₃} mx M r K) rewrite gc-wkext-id (γ ·﹝ M ╎ r ╎ K ﹞) =
   let
     m : MEnvExt π₂ γ δ
@@ -70,15 +70,15 @@ gc-menvext-l (γ ·﹝ M ╎ r ╎ K ﹞) δ {π₁ = π₁} wkext-id {π₂ = w
   in
   menv-wk-jump m M r K
 gc-menvext-l γ δ {π₁ = wk-wk π₁} (wkext-wk p₁) {π₂ = π₂} p₂ {π₃ = π₃} (menv-id γ₁) = ql (wk-absurd wk-id (wk-trans π₁ π₂)) _
-gc-menvext-l γ δ (wkext-wk p₁) p₂ (menv-wk-omval mx 𝐖) = gc-menvext-l _ δ p₁ p₂ mx
+gc-menvext-l γ δ (wkext-wk p₁) p₂ (menv-wk-omval mx W) = gc-menvext-l _ δ p₁ p₂ mx
 gc-menvext-l γ δ (wkext-wk p₁) p₂ (menv-wk-jump mx M r K) = gc-menvext-l _ δ p₁ p₂ mx
 
-lookup-ctx-wk : (γ : GCM.MEnv Γ) → (i : Γ ∋ X) → (𝐖 : Γ ⊢ᵛ Y) → (Ψ-gc (lookup-gc (γ · 𝐖) wkext-id (there i))) ⊇ (Ψ-gc (lookup-gc γ wkext-id i))
-lookup-ctx-wk ⋄ () 𝐖
-lookup-ctx-wk (γ · x) here 𝐖 = Wk.wk-wk wk-id
-lookup-ctx-wk (γ · x) (there i) 𝐖 = Wk.wk-wk wk-id
-lookup-ctx-wk (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) here 𝐖 = Wk.wk-wk wk-id
-lookup-ctx-wk (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) (there i) 𝐖 = Wk.wk-wk wk-id
+lookup-ctx-wk : (γ : GCM.MEnv Γ) → (i : Γ ∋ X) → (W : Γ ⊢ᵛ Y) → (Ψ-gc (lookup-gc (γ · W) wkext-id (there i))) ⊇ (Ψ-gc (lookup-gc γ wkext-id i))
+lookup-ctx-wk ⋄ () W
+lookup-ctx-wk (γ · x) here W = Wk.wk-wk wk-id
+lookup-ctx-wk (γ · x) (there i) W = Wk.wk-wk wk-id
+lookup-ctx-wk (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) here W = Wk.wk-wk wk-id
+lookup-ctx-wk (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) (there i) W = Wk.wk-wk wk-id
 
 lookup-ctx-label-wk : (γ : GCM.MEnv Γ) → (i : Γ ∋ X) → (M : (Γ ∙ `𝓅) ⊢ᶜ Y) → {ρ : Γ ⊇ Δ} → (r : WkExt ρ) → (K : GCM.CStack Δ Y)
                       → (Ψ-gc (lookup-gc (γ ·﹝ M ╎ r ╎ K ﹞) wkext-id (there i))) ⊇ (Ψ-gc (lookup-gc γ wkext-id i))
@@ -88,19 +88,19 @@ lookup-ctx-label-wk (γ · x) (there i) M r K = Wk.wk-wk wk-id
 lookup-ctx-label-wk (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) here M r K = Wk.wk-wk wk-id
 lookup-ctx-label-wk (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) (there i) M r K = Wk.wk-wk wk-id
 
-lookup-there-eq : (γ : GCM.MEnv Γ) → (i : Γ ∋ X) → (𝐖 : Γ ⊢ᵛ Y) → wk-val (lookup-ctx-wk γ i 𝐖) (result (lookup-gc γ wkext-id i)) ≡ (result (lookup-gc (γ · 𝐖) wkext-id (there i)))
-lookup-there-eq ⋄ () 𝐖
-lookup-there-eq (γ · x) here 𝐖 = refl
-lookup-there-eq (γ · x) (there i) 𝐖 = refl
-lookup-there-eq (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) here 𝐖 = refl
-lookup-there-eq (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) (there i) 𝐖 = refl
+lookup-there-eq : (γ : GCM.MEnv Γ) → (i : Γ ∋ X) → (W : Γ ⊢ᵛ Y) → wk-val (lookup-ctx-wk γ i W) (result (lookup-gc γ wkext-id i)) ≡ (result (lookup-gc (γ · W) wkext-id (there i)))
+lookup-there-eq ⋄ () W
+lookup-there-eq (γ · x) here W = refl
+lookup-there-eq (γ · x) (there i) W = refl
+lookup-there-eq (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) here W = refl
+lookup-there-eq (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) (there i) W = refl
 
-lookup-gc-menvext : (γ : GCM.MEnv Γ) → (i : Γ ∋ X) → (𝐖 : Γ ⊢ᵛ Y) → MEnvExt (lookup-ctx-wk γ i 𝐖) (γ · 𝐖) (ψ-gc (lookup-gc γ wkext-id i))
-lookup-gc-menvext ⋄ () 𝐖
-lookup-gc-menvext (γ · x) here 𝐖 = menv-wk-omval (menv-id (γ · x)) 𝐖
-lookup-gc-menvext (γ · x) (there i) 𝐖 = menv-wk-omval (menv-id (γ · x)) 𝐖
-lookup-gc-menvext (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) here 𝐖 = menv-wk-omval (menv-id (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞)) 𝐖
-lookup-gc-menvext (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) (there i) 𝐖 = menv-wk-omval (menv-id (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞)) 𝐖
+lookup-gc-menvext : (γ : GCM.MEnv Γ) → (i : Γ ∋ X) → (W : Γ ⊢ᵛ Y) → MEnvExt (lookup-ctx-wk γ i W) (γ · W) (ψ-gc (lookup-gc γ wkext-id i))
+lookup-gc-menvext ⋄ () W
+lookup-gc-menvext (γ · x) here W = menv-wk-omval (menv-id (γ · x)) W
+lookup-gc-menvext (γ · x) (there i) W = menv-wk-omval (menv-id (γ · x)) W
+lookup-gc-menvext (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) here W = menv-wk-omval (menv-id (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞)) W
+lookup-gc-menvext (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) (there i) W = menv-wk-omval (menv-id (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞)) W
 
 lookup-gc-label-menvext : (γ : GCM.MEnv Γ) → (i : Γ ∋ X) → (M : (Γ ∙ `𝓅) ⊢ᶜ Y) → {ρ : Γ ⊇ Δ} → (r : WkExt ρ) → (K : GCM.CStack Δ Y) → MEnvExt (lookup-ctx-label-wk γ i M r K) (γ ·﹝ M ╎ r ╎ K ﹞) (ψ-gc (lookup-gc γ wkext-id i))
 lookup-gc-label-menvext ⋄ () M r K
@@ -108,25 +108,6 @@ lookup-gc-label-menvext (γ · x) here M r K = menv-wk-jump (menv-id (γ · x)) 
 lookup-gc-label-menvext (γ · x) (there i) M r K = menv-wk-jump (menv-id (γ · x)) M r K
 lookup-gc-label-menvext (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) here M r K = menv-wk-jump (menv-id (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞)) M r K
 lookup-gc-label-menvext (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) (there i) M r K = menv-wk-jump (menv-id (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞)) M r K
-
-{-
-str-param-id : (γ : GCM.MEnv Γ) → (𝐖 : OMVal Γ `𝓅) → (str-param 𝐖 WkExt.wkext-id γ) ≡ 𝐖
-str-param-id ⋄ (param c) = refl
-str-param-id (γ · x) (var here) = refl
-str-param-id (γ · x) (var (there i)) = refl
-str-param-id (γ · x) (param c) = refl
-str-param-id (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) (var (there i)) = refl
-str-param-id (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) (param c) = refl
-
-wk-omval-wk-η : (M : OMVal Γ X) → (π : Ψ ⊇ Δ) → (δ : Δ ⊇ Γ) → wk-omval π (wk-omval δ M) ≡ wk-omval (wk-trans π δ) M
-wk-omval-wk-η unit π δ = refl
-wk-omval-wk-η (pair M N) π δ = cong₂ pair (wk-omval-wk-η M π δ) (wk-omval-wk-η N π δ)
-wk-omval-wk-η (lam M) π δ = refl
-wk-omval-wk-η (inl V) π δ = cong inl (wk-omval-wk-η V π δ)
-wk-omval-wk-η (inr V) π δ = cong inr (wk-omval-wk-η V π δ)
-wk-omval-wk-η (var i) π δ = refl
-wk-omval-wk-η (param c) π δ = refl
--}
 
 
 proj₁-wk : (𝐕 𝐖 : M.MVal (X `× Y)) → WkMVal 𝐕 𝐖 → WkMVal (M.proj₁-val 𝐕) (M.proj₁-val 𝐖)
@@ -145,12 +126,12 @@ eval-gc-wkextid-eq (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) (Syntax.var (there i)) = r
 eval-gc-wkextid-eq (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) (Syntax.lam x₃) = refl
 
 
-lookup-gc-id-next : (γ : GCM.MEnv Γ)→ (𝐖 : Γ ⊢ᵛ X)  → (i : Γ ∋ Y) → (EvalGC.Ψ-gc (lookup-gc (γ · 𝐖) wkext-id (there i))) ⊇ (EvalGC.Ψ-gc (lookup-gc γ wkext-id i))
-lookup-gc-id-next ⋄ 𝐖 ()
-lookup-gc-id-next (γ · x) 𝐖 here = Wk.wk-wk wk-id
-lookup-gc-id-next (γ · x) 𝐖 (there i) = Wk.wk-wk wk-id
-lookup-gc-id-next (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) 𝐖 here = Wk.wk-wk wk-id
-lookup-gc-id-next (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) 𝐖 (there i) = Wk.wk-wk wk-id
+lookup-gc-id-next : (γ : GCM.MEnv Γ)→ (W : Γ ⊢ᵛ X)  → (i : Γ ∋ Y) → (EvalGC.Ψ-gc (lookup-gc (γ · W) wkext-id (there i))) ⊇ (EvalGC.Ψ-gc (lookup-gc γ wkext-id i))
+lookup-gc-id-next ⋄ W ()
+lookup-gc-id-next (γ · x) W here = Wk.wk-wk wk-id
+lookup-gc-id-next (γ · x) W (there i) = Wk.wk-wk wk-id
+lookup-gc-id-next (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) W here = Wk.wk-wk wk-id
+lookup-gc-id-next (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) W (there i) = Wk.wk-wk wk-id
 
 
 lookup-gc-l-next : (γ : GCM.MEnv Γ) → (M : (Γ ∙ `𝓅) ⊢ᶜ X) → {ρ : Γ ⊇ Δ} → (r : WkExt ρ) → (K : GCM.CStack Δ X) → (i : Γ ∋ Y) → (EvalGC.Ψ-gc (lookup-gc (γ ·﹝ M ╎ r ╎ K ﹞) wkext-id (there i))) ⊇ (EvalGC.Ψ-gc (lookup-gc γ wkext-id i))
@@ -170,19 +151,19 @@ lam-to-comp-id : (γ : GCM.MEnv Γ) → (i : Γ ∋ (X `⇒ Y)) → wk-comp (wk-
 lam-to-comp-id γ i = wk-comp-id-β (lam-to-comp γ (GCM.lookup i γ))
 
 
-lam-to-comp-wk₁ : (γ : GCM.MEnv Γ) → (𝐕 : Γ ⊢ᵛ Z) → (π : Γ ⊇ Δ) → (𝐖 : Δ ⊢ᵛ (X `⇒ Y)) → wk-comp (wk-cong (wk-wk wk-id)) (lam-to-comp γ (wk-val π 𝐖)) ≡ (lam-to-comp (γ · 𝐕) (wk-val (Wk.wk-wk π) 𝐖))
-lam-to-comp-wk₁ ⋄ 𝐕 wk-ε (lam M) = refl
-lam-to-comp-wk₁ (γ · x) 𝐕 (wk-cong π) (lam M) = refl
-lam-to-comp-wk₁ (γ · x) 𝐕 (wk-cong π) (var here) = refl
-lam-to-comp-wk₁ (γ · x) 𝐕 (wk-cong π) (var (there i)) = refl
-lam-to-comp-wk₁ (γ · x) 𝐕 (wk-wk π) (lam M) = refl
-lam-to-comp-wk₁ (γ · x) 𝐕 (wk-wk π) (var i) = refl
-lam-to-comp-wk₁ (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) 𝐕 (wk-cong π) (lam M) = refl
-lam-to-comp-wk₁ (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) 𝐕 (wk-cong π) (var i) = refl
-lam-to-comp-wk₁ (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) 𝐕 (wk-wk π) (lam M) = refl
-lam-to-comp-wk₁ (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) 𝐕 (wk-wk π) (var i) = refl
+lam-to-comp-wk₁ : (γ : GCM.MEnv Γ) → (V : Γ ⊢ᵛ Z) → (π : Γ ⊇ Δ) → (W : Δ ⊢ᵛ (X `⇒ Y)) → wk-comp (wk-cong (wk-wk wk-id)) (lam-to-comp γ (wk-val π W)) ≡ (lam-to-comp (γ · V) (wk-val (Wk.wk-wk π) W))
+lam-to-comp-wk₁ ⋄ V wk-ε (lam M) = refl
+lam-to-comp-wk₁ (γ · x) V (wk-cong π) (lam M) = refl
+lam-to-comp-wk₁ (γ · x) V (wk-cong π) (var here) = refl
+lam-to-comp-wk₁ (γ · x) V (wk-cong π) (var (there i)) = refl
+lam-to-comp-wk₁ (γ · x) V (wk-wk π) (lam M) = refl
+lam-to-comp-wk₁ (γ · x) V (wk-wk π) (var i) = refl
+lam-to-comp-wk₁ (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) V (wk-cong π) (lam M) = refl
+lam-to-comp-wk₁ (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) V (wk-cong π) (var i) = refl
+lam-to-comp-wk₁ (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) V (wk-wk π) (lam M) = refl
+lam-to-comp-wk₁ (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) V (wk-wk π) (var i) = refl
 
-lam-to-comp-wk₂ : (γ : GCM.MEnv Γ) → (M : (Γ ∙ `𝓅) ⊢ᶜ Z) → {ρ : Γ ⊇ Ψ} → (r : WkExt ρ) → (K : GCM.CStack Ψ Z) → (π : Γ ⊇ Δ) → (𝐖 : Δ ⊢ᵛ (X `⇒ Y)) → wk-comp (wk-cong (wk-wk wk-id)) (lam-to-comp γ (wk-val π 𝐖)) ≡ (lam-to-comp (γ ·﹝ M ╎ r ╎ K ﹞) (wk-val (Wk.wk-wk π) 𝐖))
+lam-to-comp-wk₂ : (γ : GCM.MEnv Γ) → (M : (Γ ∙ `𝓅) ⊢ᶜ Z) → {ρ : Γ ⊇ Ψ} → (r : WkExt ρ) → (K : GCM.CStack Ψ Z) → (π : Γ ⊇ Δ) → (W : Δ ⊢ᵛ (X `⇒ Y)) → wk-comp (wk-cong (wk-wk wk-id)) (lam-to-comp γ (wk-val π W)) ≡ (lam-to-comp (γ ·﹝ M ╎ r ╎ K ﹞) (wk-val (Wk.wk-wk π) W))
 lam-to-comp-wk₂ ⋄ M r K wk-ε (lam M₁) = refl
 lam-to-comp-wk₂ (γ · x) M r K (wk-cong π) (lam M₁) = refl
 lam-to-comp-wk₂ (γ · x) M r K (wk-cong π) (var i) = refl
@@ -196,16 +177,16 @@ lam-to-comp-wk₂ (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) M r K (wk-wk π) (var i) = 
 
 lam-to-comp-comm : (γ : GCM.MEnv Γ) → (δ : GCM.MEnv Δ) → (i : Δ ∋ (X `⇒ Y)) → {π : Γ ⊇ Δ} → (MEnvExt π γ δ) → wk-comp (wk-cong π) (lam-to-comp δ (GCM.lookup i δ)) ≡ lam-to-comp γ (wk-val π (GCM.lookup i δ))
 lam-to-comp-comm γ δ i (menv-id γ₁) rewrite wk-val-id-β (GCM.lookup i γ) = lam-to-comp-id γ i
-lam-to-comp-comm (γ · 𝐕) δ i (menv-wk-omval {π = π} mx 𝐕) =
+lam-to-comp-comm (γ · V) δ i (menv-wk-omval {π = π} mx V) =
   let
     ρ : wk-trans (wk-cong (wk-wk wk-id)) (wk-cong π) ≡ (wk-cong (wk-wk π))
     ρ = wk-trans-idr-β (Wk.wk-cong (wk-trans (wk-wk wk-id) π))
     IH = lam-to-comp-comm γ δ i {π = π} mx
-    eq : wk-comp (wk-cong (wk-wk wk-id)) (lam-to-comp γ (wk-val π (GCM.lookup i δ))) ≡ lam-to-comp (γ · 𝐕) (wk-val (Wk.wk-wk π) (GCM.lookup i δ))
-    eq = lam-to-comp-wk₁ γ 𝐕 π (GCM.lookup i δ)
+    eq : wk-comp (wk-cong (wk-wk wk-id)) (lam-to-comp γ (wk-val π (GCM.lookup i δ))) ≡ lam-to-comp (γ · V) (wk-val (Wk.wk-wk π) (GCM.lookup i δ))
+    eq = lam-to-comp-wk₁ γ V π (GCM.lookup i δ)
     goal₀ : wk-comp (wk-trans (Wk.wk-cong (wk-wk wk-id)) (Wk.wk-cong π)) (lam-to-comp δ (GCM.lookup i δ)) ≡ wk-comp (wk-cong (wk-wk wk-id)) (lam-to-comp γ (wk-val π (GCM.lookup i δ)))
     goal₀ = cong (wk-comp (wk-cong (wk-wk wk-id))) IH
-    goal : wk-comp (wk-cong (Wk.wk-wk π)) (lam-to-comp δ (GCM.lookup i δ)) ≡ lam-to-comp (γ · 𝐕) (wk-val (Wk.wk-wk π) (GCM.lookup i δ))
+    goal : wk-comp (wk-cong (Wk.wk-wk π)) (lam-to-comp δ (GCM.lookup i δ)) ≡ lam-to-comp (γ · V) (wk-val (Wk.wk-wk π) (GCM.lookup i δ))
     goal = trans (subst (λ x → wk-comp x (lam-to-comp δ (GCM.lookup i δ)) ≡ wk-comp (wk-cong (wk-wk wk-id)) (lam-to-comp γ (wk-val π (GCM.lookup i δ)))) ρ goal₀) eq
   in
   goal
@@ -238,43 +219,16 @@ lam-to-comp-lookup (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) (there i) =
   goal
 
 
-
 merge-gc-eq : {Γ Ψ₁ Ψ₂ Δ : Ctx} {γ : GCM.MEnv Γ} {ψ₁ : GCM.MEnv Ψ₁} {ψ₂ : GCM.MEnv Ψ₂} {δ : GCM.MEnv Δ} → (DS : MEnvDiamondSplit γ ψ₁ ψ₂ δ) → (MEnvDiamondSplit.ψ-merge DS) ≡ (proj₁ (gc γ (MEnvExtSplit.p-part₂ (MEnvDiamondSplit.mid-split DS))))
 merge-gc-eq {γ = ⋄} {ψ₁ = ψ₁} {ψ₂ = ψ₂} {δ = δ} record { Ψ-merge = Ψ-merge ; ψ-merge = ⋄ ; lhs-split = lhs-split ; mid-split = record { π-part₁ = π-part₁ ; π-part₂ = π-part₂ ; p-part₁ = p-part₁ ; p-part₂ = wkext-id ; m-part₁ = m-part₁ ; m-part₂ = m-part₂ } ; rhs-split = rhs-split } = refl
-merge-gc-eq {γ = γ · x} {ψ₁ = ψ₁} {ψ₂ = ψ₂} {δ = δ} record { Ψ-merge = Ψ-merge ; ψ-merge = ⋄ ; lhs-split = lhs-split ; mid-split = record { π-part₁ = π-part₁ ; π-part₂ = (wk-wk π-part₂) ; p-part₁ = p-part₁ ; p-part₂ = (wkext-wk p-part₂) ; m-part₁ = m-part₁ ; m-part₂ = (menv-wk-omval m-part₂ 𝐖) } ; rhs-split = rhs-split } = merge-gc-eq {γ = γ} (record { Ψ-merge = ε ; ψ-merge = ⋄ ; lhs-split = lhs-split ; mid-split = record { π-part₁ = π-part₁ ; π-part₂ = π-part₂ ; p-part₁ = p-part₁ ; p-part₂ = p-part₂ ; m-part₁ = m-part₁ ; m-part₂ = m-part₂} ; rhs-split = lhs-split})
+merge-gc-eq {γ = γ · x} {ψ₁ = ψ₁} {ψ₂ = ψ₂} {δ = δ} record { Ψ-merge = Ψ-merge ; ψ-merge = ⋄ ; lhs-split = lhs-split ; mid-split = record { π-part₁ = π-part₁ ; π-part₂ = (wk-wk π-part₂) ; p-part₁ = p-part₁ ; p-part₂ = (wkext-wk p-part₂) ; m-part₁ = m-part₁ ; m-part₂ = (menv-wk-omval m-part₂ W) } ; rhs-split = rhs-split } = merge-gc-eq {γ = γ} (record { Ψ-merge = ε ; ψ-merge = ⋄ ; lhs-split = lhs-split ; mid-split = record { π-part₁ = π-part₁ ; π-part₂ = π-part₂ ; p-part₁ = p-part₁ ; p-part₂ = p-part₂ ; m-part₁ = m-part₁ ; m-part₂ = m-part₂} ; rhs-split = lhs-split})
 merge-gc-eq {γ = γ ·﹝ x ╎ x₁ ╎ x₂ ﹞} {ψ₁ = ψ₁} {ψ₂ = ψ₂} {δ = δ} record { Ψ-merge = Ψ-merge ; ψ-merge = ⋄ ; lhs-split = lhs-split ; mid-split = record { π-part₁ = π-part₁ ; π-part₂ = (wk-wk π-part₂) ; p-part₁ = p-part₁ ; p-part₂ = (wkext-wk p-part₂) ; m-part₁ = m-part₁ ; m-part₂ = (menv-wk-jump m-part₂ M r K) } ; rhs-split = rhs-split } = merge-gc-eq {γ = γ} (record { Ψ-merge = ε ; ψ-merge = ⋄ ; lhs-split = lhs-split ; mid-split = record { π-part₁ = π-part₁ ; π-part₂ = π-part₂ ; p-part₁ = p-part₁ ; p-part₂ = p-part₂ ; m-part₁ = m-part₁ ; m-part₂ = m-part₂} ; rhs-split = lhs-split})
 
-merge-gc-eq {γ = γ · 𝐖} {ψ₁ = ψ₁} {ψ₂ = ψ₂} {δ = δ} record { Ψ-merge = Ψ-merge ; ψ-merge = (ψ-merge · 𝐖) ; lhs-split = lhs-split ; mid-split = record { π-part₁ = π-part₁ ; π-part₂ = π-part₂ ; p-part₁ = p-part₁ ; p-part₂ = wkext-id ; m-part₁ = m-part₁ ; m-part₂ = (menv-id γ₁) } ; rhs-split = rhs-split } = refl
-merge-gc-eq {γ = γ · 𝐖} {ψ₁ = ψ₁} {ψ₂ = ψ₂} {δ = δ} record { Ψ-merge = Ψ-merge ; ψ-merge = (ψ-merge · 𝐕) ; lhs-split = lhs-split ; mid-split = record { π-part₁ = π-part₁ ; π-part₂ = (wk-wk π-part₂) ; p-part₁ = p-part₁ ; p-part₂ = (wkext-wk p-part₂) ; m-part₁ = m-part₁ ; m-part₂ = (menv-wk-omval m-part₂ 𝐖₁) } ; rhs-split = rhs-split } = merge-gc-eq {γ = γ} (record { ψ-merge = ψ-merge · 𝐕 ; lhs-split = lhs-split ; mid-split = record { π-part₁ = π-part₁ ; π-part₂ = π-part₂ ; p-part₁ = p-part₁ ; p-part₂ = p-part₂ ; m-part₁ = m-part₁ ; m-part₂ = m-part₂} ; rhs-split = lhs-split})
-merge-gc-eq {γ = γ ·﹝ M ╎ p ╎ K ﹞} {ψ₁ = ψ₁} {ψ₂ = ψ₂} {δ = δ} record { Ψ-merge = Ψ-merge ; ψ-merge = (ψ-merge · 𝐕) ; lhs-split = lhs-split ; mid-split = record { π-part₁ = π-part₁ ; π-part₂ = (wk-wk π-part₂) ; p-part₁ = p-part₁ ; p-part₂ = (wkext-wk p-part₂) ; m-part₁ = m-part₁ ; m-part₂ = (menv-wk-jump m-part₂ M₁ r K₁) } ; rhs-split = rhs-split } = merge-gc-eq {γ = γ} (record { ψ-merge = ψ-merge · 𝐕 ; lhs-split = lhs-split ; mid-split = record { π-part₁ = π-part₁ ; π-part₂ = π-part₂ ; p-part₁ = p-part₁ ; p-part₂ = p-part₂ ; m-part₁ = m-part₁ ; m-part₂ = m-part₂} ; rhs-split = lhs-split})
+merge-gc-eq {γ = γ · W} {ψ₁ = ψ₁} {ψ₂ = ψ₂} {δ = δ} record { Ψ-merge = Ψ-merge ; ψ-merge = (ψ-merge · W) ; lhs-split = lhs-split ; mid-split = record { π-part₁ = π-part₁ ; π-part₂ = π-part₂ ; p-part₁ = p-part₁ ; p-part₂ = wkext-id ; m-part₁ = m-part₁ ; m-part₂ = (menv-id γ₁) } ; rhs-split = rhs-split } = refl
+merge-gc-eq {γ = γ · W} {ψ₁ = ψ₁} {ψ₂ = ψ₂} {δ = δ} record { Ψ-merge = Ψ-merge ; ψ-merge = (ψ-merge · V) ; lhs-split = lhs-split ; mid-split = record { π-part₁ = π-part₁ ; π-part₂ = (wk-wk π-part₂) ; p-part₁ = p-part₁ ; p-part₂ = (wkext-wk p-part₂) ; m-part₁ = m-part₁ ; m-part₂ = (menv-wk-omval m-part₂ W₁) } ; rhs-split = rhs-split } = merge-gc-eq {γ = γ} (record { ψ-merge = ψ-merge · V ; lhs-split = lhs-split ; mid-split = record { π-part₁ = π-part₁ ; π-part₂ = π-part₂ ; p-part₁ = p-part₁ ; p-part₂ = p-part₂ ; m-part₁ = m-part₁ ; m-part₂ = m-part₂} ; rhs-split = lhs-split})
+merge-gc-eq {γ = γ ·﹝ M ╎ p ╎ K ﹞} {ψ₁ = ψ₁} {ψ₂ = ψ₂} {δ = δ} record { Ψ-merge = Ψ-merge ; ψ-merge = (ψ-merge · V) ; lhs-split = lhs-split ; mid-split = record { π-part₁ = π-part₁ ; π-part₂ = (wk-wk π-part₂) ; p-part₁ = p-part₁ ; p-part₂ = (wkext-wk p-part₂) ; m-part₁ = m-part₁ ; m-part₂ = (menv-wk-jump m-part₂ M₁ r K₁) } ; rhs-split = rhs-split } = merge-gc-eq {γ = γ} (record { ψ-merge = ψ-merge · V ; lhs-split = lhs-split ; mid-split = record { π-part₁ = π-part₁ ; π-part₂ = π-part₂ ; p-part₁ = p-part₁ ; p-part₂ = p-part₂ ; m-part₁ = m-part₁ ; m-part₂ = m-part₂} ; rhs-split = lhs-split})
 
-merge-gc-eq {γ = γ · 𝐖} {ψ₁ = ψ₁} {ψ₂ = ψ₂} {δ = δ} record { Ψ-merge = Ψ-merge ; ψ-merge = (ψ-merge ·﹝ M ╎ p ╎ K ﹞) ; lhs-split = lhs-split ; mid-split = record { π-part₁ = π-part₁ ; π-part₂ = (wk-wk π-part₂) ; p-part₁ = p-part₁ ; p-part₂ = (wkext-wk p-part₂) ; m-part₁ = m-part₁ ; m-part₂ = (menv-wk-omval m-part₂ 𝐖₁) } ; rhs-split = rhs-split } = merge-gc-eq {γ = γ} (record { ψ-merge = ψ-merge ·﹝ M ╎ p ╎ K ﹞ ; lhs-split = lhs-split ; mid-split = record { π-part₁ = π-part₁ ; π-part₂ = π-part₂ ; p-part₁ = p-part₁ ; p-part₂ = p-part₂ ; m-part₁ = m-part₁ ; m-part₂ = m-part₂} ; rhs-split = lhs-split})
+merge-gc-eq {γ = γ · W} {ψ₁ = ψ₁} {ψ₂ = ψ₂} {δ = δ} record { Ψ-merge = Ψ-merge ; ψ-merge = (ψ-merge ·﹝ M ╎ p ╎ K ﹞) ; lhs-split = lhs-split ; mid-split = record { π-part₁ = π-part₁ ; π-part₂ = (wk-wk π-part₂) ; p-part₁ = p-part₁ ; p-part₂ = (wkext-wk p-part₂) ; m-part₁ = m-part₁ ; m-part₂ = (menv-wk-omval m-part₂ W₁) } ; rhs-split = rhs-split } = merge-gc-eq {γ = γ} (record { ψ-merge = ψ-merge ·﹝ M ╎ p ╎ K ﹞ ; lhs-split = lhs-split ; mid-split = record { π-part₁ = π-part₁ ; π-part₂ = π-part₂ ; p-part₁ = p-part₁ ; p-part₂ = p-part₂ ; m-part₁ = m-part₁ ; m-part₂ = m-part₂} ; rhs-split = lhs-split})
 
 merge-gc-eq {γ = γ ·﹝ M ╎ p ╎ K ﹞} {ψ₁ = ψ₁} {ψ₂ = ψ₂} {δ = δ} record { Ψ-merge = Ψ-merge ; ψ-merge = (ψ-merge ·﹝ M₁ ╎ p₁ ╎ K₁ ﹞) ; lhs-split = lhs-split ; mid-split = record { π-part₁ = π-part₁ ; π-part₂ = (wk-cong π-part₃) ; p-part₁ = p-part₁ ; p-part₂ = wkext-id ; m-part₁ = m-part₁ ; m-part₂ = (menv-id γ₁) } ; rhs-split = rhs-split } = refl
 merge-gc-eq {γ = γ ·﹝ M ╎ p ╎ K ﹞} {ψ₁ = ψ₁} {ψ₂ = ψ₂} {δ = δ} record { Ψ-merge = Ψ-merge ; ψ-merge = (ψ-merge ·﹝ M₁ ╎ p₁ ╎ K₁ ﹞) ; lhs-split = lhs-split ; mid-split = record { π-part₁ = π-part₁ ; π-part₂ = (wk-wk π-part₂) ; p-part₁ = p-part₁ ; p-part₂ = (wkext-wk p-part₂) ; m-part₁ = m-part₁ ; m-part₂ = (menv-wk-jump m-part₂ M₂ r K₂) } ; rhs-split = rhs-split } = merge-gc-eq {γ = γ} (record { ψ-merge = ψ-merge ·﹝ M₁ ╎ p₁ ╎ K₁ ﹞ ; lhs-split = lhs-split ; mid-split = record { π-part₁ = π-part₁ ; π-part₂ = π-part₂ ; p-part₁ = p-part₁ ; p-part₂ = p-part₂ ; m-part₁ = m-part₁ ; m-part₂ = m-part₂} ; rhs-split = lhs-split})
-
-
---not used
-{-
-merge₁-wk : {Γ Ψ₁ Ψ₂ Δ : Ctx} → (split₁ : WkExtSplit Γ Ψ₁ Δ) → (split₂ : WkExtSplit Γ Ψ₂ Δ) → (DiamondSplit.Ψ-merge (squash split₁ split₂)) ⊇ Ψ₁
-merge₁-wk record { π-part₁ = π-part₃ ; π-part₂ = π-part₄ ; p-part₁ = wkext-id ; p-part₂ = wkext-id } record { π-part₁ = π-part₅ ; π-part₂ = π-part₆ ; p-part₁ = wkext-id ; p-part₂ = wkext-id } = π-part₃
-merge₁-wk record { π-part₁ = π-part₃ ; π-part₂ = π-part₄ ; p-part₁ = wkext-id ; p-part₂ = wkext-id } record { π-part₁ = π-part₅ ; π-part₂ = π-part₆ ; p-part₁ = wkext-id ; p-part₂ = (wkext-wk p-part₆) } = π-part₃
-merge₁-wk record { π-part₁ = π-part₃ ; π-part₂ = π-part₄ ; p-part₁ = wkext-id ; p-part₂ = wkext-id } record { π-part₁ = π-part₅ ; π-part₂ = π-part₆ ; p-part₁ = (wkext-wk p-part₅) ; p-part₂ = wkext-id } = π-part₃
-merge₁-wk record { π-part₁ = π-part₃ ; π-part₂ = π-part₄ ; p-part₁ = wkext-id ; p-part₂ = wkext-id } record { π-part₁ = wk-wk π₁ ; π-part₂ = wk-wk π₂ ; p-part₁ = (wkext-wk p-part₅) ; p-part₂ = (wkext-wk p-part₆) } = ql (wk-absurd wk-id (wk-trans π₁ (wk-wk π₂))) _
-merge₁-wk record { π-part₁ = π-part₃ ; π-part₂ = π-part₄ ; p-part₁ = wkext-id ; p-part₂ = (wkext-wk p-part₄) } record { π-part₁ = π-part₅ ; π-part₂ = π-part₆ ; p-part₁ = wkext-id ; p-part₂ = wkext-id } = π-part₃
-merge₁-wk record { π-part₁ = π-part₃ ; π-part₂ = π-part₄ ; p-part₁ = wkext-id ; p-part₂ = (wkext-wk p-part₄) } record { π-part₁ = π-part₅ ; π-part₂ = π-part₆ ; p-part₁ = wkext-id ; p-part₂ = (wkext-wk p-part₆) } = π-part₃
-merge₁-wk record { π-part₁ = π-part₃ ; π-part₂ = π-part₄ ; p-part₁ = wkext-id ; p-part₂ = (wkext-wk p-part₄) } record { π-part₁ = wk-wk π-part₅ ; π-part₂ = π-part₆ ; p-part₁ = (wkext-wk p-part₅) ; p-part₂ = wkext-id } = Wk.wk-wk π-part₅
-merge₁-wk record { π-part₁ = π-part₃ ; π-part₂ = π-part₄ ; p-part₁ = wkext-id ; p-part₂ = (wkext-wk p-part₄) } record { π-part₁ = wk-wk π-part₅ ; π-part₂ = π-part₆ ; p-part₁ = (wkext-wk p-part₅) ; p-part₂ = (wkext-wk p-part₆) } = Wk.wk-wk π-part₅
-merge₁-wk record { π-part₁ = π-part₃ ; π-part₂ = π-part₄ ; p-part₁ = (wkext-wk p-part₃) ; p-part₂ = wkext-id } record { π-part₁ = π-part₅ ; π-part₂ = π-part₆ ; p-part₁ = wkext-id ; p-part₂ = wkext-id } = π-part₄
-merge₁-wk record { π-part₁ = π-part₃ ; π-part₂ = π-part₄ ; p-part₁ = (wkext-wk p-part₃) ; p-part₂ = wkext-id } record { π-part₁ = π-part₅ ; π-part₂ = π-part₆ ; p-part₁ = wkext-id ; p-part₂ = (wkext-wk p-part₆) } = π-part₄
-merge₁-wk record { π-part₁ = π-part₃ ; π-part₂ = π-part₄ ; p-part₁ = (wkext-wk p-part₃) ; p-part₂ = wkext-id } record { π-part₁ = π-part₅ ; π-part₂ = π-part₆ ; p-part₁ = (wkext-wk p-part₅) ; p-part₂ = wkext-id } = π-part₄
-merge₁-wk record { π-part₁ = π-part₃ ; π-part₂ = π-part₄ ; p-part₁ = (wkext-wk p-part₃) ; p-part₂ = wkext-id } record { π-part₁ = π-part₅ ; π-part₂ = π-part₆ ; p-part₁ = (wkext-wk p-part₅) ; p-part₂ = (wkext-wk p-part₆) } = π-part₄
-merge₁-wk record { π-part₁ = π-part₃ ; π-part₂ = wk-wk π-part₄ ; p-part₁ = (wkext-wk p-part₃) ; p-part₂ = (wkext-wk p-part₄) } record { π-part₁ = π-part₅ ; π-part₂ = π-part₆ ; p-part₁ = wkext-id ; p-part₂ = wkext-id } = Wk.wk-wk π-part₄
-merge₁-wk {Ψ₁ = Ψ₁ ∙ X} record { π-part₁ = π-part₃ ; π-part₂ = π-part₄ ; p-part₁ = (wkext-wk p-part₃) ; p-part₂ = (wkext-wk p-part₄) } record { π-part₁ = π-part₅ ; π-part₂ = π-part₆ ; p-part₁ = wkext-id ; p-part₂ = (wkext-wk p-part₆) } = wk-id
-merge₁-wk record { π-part₁ = π-part₃ ; π-part₂ = wk-wk π-part₄ ; p-part₁ = (wkext-wk p-part₃) ; p-part₂ = (wkext-wk p-part₄) } record { π-part₁ = wk-wk π-part₅ ; π-part₂ = π-part₆ ; p-part₁ = (wkext-wk p-part₅) ; p-part₂ = wkext-id } = Wk.wk-wk π-part₄
-merge₁-wk record { π-part₁ = π-part₃ ; π-part₂ = π-part₄ ; p-part₁ = (wkext-wk p-part₃) ; p-part₂ = (wkext-wk p-part₄) } record { π-part₁ = π-part₅ ; π-part₂ = π-part₆ ; p-part₁ = (wkext-wk p-part₅) ; p-part₂ = (wkext-wk p-part₆) } =
-  let
-    IH = merge₁-wk record { p-part₁ = (wkext-wk p-part₃) ; p-part₂ = p-part₄ } record { p-part₁ = (wkext-wk p-part₅) ; p-part₂ = p-part₆ }
-  in
-  IH
--}
