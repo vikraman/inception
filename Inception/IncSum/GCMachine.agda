@@ -33,39 +33,6 @@ mutual
                 ------------------------------------
                 → CStack Γ Y
 
-{-
-  data OMVal : Ctx → Ty → Set where
-
-    unit :
-              -------------------
-              OMVal Γ `𝟙
-
-    pair :    (𝐕 : OMVal Γ X) → (𝐖 : OMVal Γ Y)
-              -------------------------------------------------
-              → OMVal Γ (X `× Y)
-
-    inl :     (𝐕 : OMVal Γ X)
-              -------------------------------------------------
-              → OMVal Γ (X `+ Y)
-
-    inr :     (𝐕 : OMVal Γ Y)
-              -------------------------------------------------
-              → OMVal Γ (X `+ Y)
-
-    lam :     (M : (Γ ∙ X) ⊢ᶜ Y)
-              ----------------------------------------------------
-              → OMVal Γ (X `⇒ Y)
-
-    var :     (i : Γ ∋ X)
-              ----------------------------------------------------
-              → OMVal Γ X
-
-    param :   (c : ε ⊢ᵖ)
-              ----------------------------------------------------
-              → OMVal Γ `𝓅
--}
-
-
   data MEnv : Ctx → Set where
 
     ⋄ :
@@ -100,7 +67,7 @@ data TermType : Ty → Set where
 
   is-func-type : TermType (X `⇒ Y)
 
-data ValTerm : Val Γ X → Set where
+data ValTerm : Γ ⊢ᵛ X → Set where
 
   is-unit : ValTerm {Γ = Γ} unit
 
@@ -129,7 +96,7 @@ data MEnvExt : (π : Γ ⊇ Δ) → (γ : MEnv Γ) → (δ : MEnv Δ) → Set wh
 
   menv-id : (γ : MEnv Γ) → MEnvExt wk-id γ γ
 
-  menv-wk-omval : {π : Γ ⊇ Δ} → {γ : MEnv Γ} → {δ : MEnv Δ} → MEnvExt π γ δ → (𝐖 : Val Γ X)
+  menv-wk-omval : {π : Γ ⊇ Δ} → {γ : MEnv Γ} → {δ : MEnv Δ} → MEnvExt π γ δ → (𝐖 : Γ ⊢ᵛ X)
                   → MEnvExt (wk-wk π) (γ · 𝐖) δ
 
   menv-wk-jump : {π : Γ ⊇ Δ} → {γ : MEnv Γ} → {δ : MEnv Δ} → MEnvExt π γ δ
@@ -359,7 +326,7 @@ gc (γ · _) (wkext-wk p) = let IH = gc γ p in proj₁ IH , menv-wk-omval (proj
 gc (γ ·﹝ M ╎ p ╎ K ﹞) wkext-id = γ ·﹝ M ╎ p ╎ K ﹞ , menv-id (γ ·﹝ M ╎ p ╎ K ﹞)
 gc (γ ·﹝ M ╎ p ╎ K ﹞) (wkext-wk p₁) = let IH = gc γ p₁ in proj₁ IH , menv-wk-jump (proj₂ IH) M p K
 
-lookup : Γ ∋ X → MEnv Γ → Val Γ X
+lookup : Γ ∋ X → MEnv Γ → Γ ⊢ᵛ X
 lookup here (γ · 𝐖) = wk-val (wk-wk wk-id) 𝐖
 lookup here (γ ·﹝ 𝐖 ╎ π ╎ K ﹞) = var here
 lookup (there x) (γ · 𝐖) = wk-val (wk-wk wk-id) (lookup x γ)
@@ -379,7 +346,7 @@ record EvalGC {Γ Δ : Ctx} (γ : MEnv Γ) {π : Γ ⊇ Δ} (p : WkExt π) (X : 
     split : MEnvExtSplit γ ψ-gc (proj₁ (gc γ p))
     -- TODO: remove menvext (included in above)
     menvext : MEnvExt (π-part₂ split) γ ψ-gc
-    result : Val Ψ-gc X
+    result : Ψ-gc ⊢ᵛ X
 
 open EvalGC
 
@@ -618,7 +585,7 @@ eval-p : MEnv Γ → Γ ⊢ᵛ `𝓅 → ε ⊢ᵛ `𝓅
 eval-p γ (Syntax.var i) = param (lookup-param γ i)
 eval-p γ (Syntax.param t) = param (close-param γ t)
 
-eval : MEnv Γ → Γ ⊢ᵛ X → Val Γ X
+eval : MEnv Γ → Γ ⊢ᵛ X → Γ ⊢ᵛ X
 eval γ (var i) = lookup i γ
 eval γ (lam M) = lam M
 eval γ (pair V W) = pair (eval γ V) (eval γ W)
@@ -797,7 +764,7 @@ eval-gc {Δ = Δ} (γ ·﹝ M ╎ p ╎ K ﹞) (wkext-wk wx) (param t) =
 
 --------------------------------------------------------------------------
 
-lookup-label : Γ ∋ `ℓ → Val ε `𝓅 → MEnv Γ → CState
+lookup-label : Γ ∋ `ℓ → ε ⊢ᵛ `𝓅 → MEnv Γ → CState
 lookup-label here V (γ · Syntax.var i) = lookup-label i V γ
 lookup-label here V (γ ·﹝ M ╎ p ╎ K ﹞) = ⟨ γ · wk-val wk-emp V ╎ M ╎ wkext-wk p ╎ K ⟩
 lookup-label (there i) V (γ · x) = lookup-label i V γ
@@ -808,7 +775,7 @@ eval-jump (var i) V γ = lookup-label i (eval-p γ V) γ
 
 --------------------------------------------------------------------------
 
-wk-val-term : (π : Γ ⊇ Δ) → {𝐖 : Val Δ X} → (ValTerm 𝐖) → (ValTerm (wk-val π 𝐖))
+wk-val-term : (π : Γ ⊇ Δ) → {𝐖 : Δ ⊢ᵛ X} → (ValTerm 𝐖) → (ValTerm (wk-val π 𝐖))
 wk-val-term wk-ε is-unit = is-unit
 wk-val-term wk-ε (is-inl 𝐕) = is-inl (wk-val Wk.wk-ε 𝐕)
 wk-val-term wk-ε (is-inr 𝐕) = is-inr (wk-val Wk.wk-ε 𝐕)
@@ -828,7 +795,7 @@ wk-val-term (wk-wk π) is-param = is-param
 wk-val-term (wk-wk π) (is-pair 𝐕 𝐖) = is-pair (wk-val (Wk.wk-wk π) 𝐕) (wk-val (Wk.wk-wk π) 𝐖)
 wk-val-term (wk-wk π) (is-lam M) = is-lam (wk-comp (wk-cong (Wk.wk-wk π)) M)
 
-lookup-term : MEnv Γ → Γ ∋ X → TermType X → Σ[ 𝐖 ∈ Val Γ X ] (ValTerm 𝐖)
+lookup-term : MEnv Γ → Γ ∋ X → TermType X → Σ[ 𝐖 ∈ Γ ⊢ᵛ X ] (ValTerm 𝐖)
 lookup-term ⋄ () termtype
 lookup-term (γ · unit) here termtype = unit , is-unit
 lookup-term (γ · (param c)) here termtype = wk-val (wk-wk wk-id) (param c) , is-param
@@ -846,35 +813,35 @@ lookup-term (γ · lam M) (there i) termtype = let IH = lookup-term γ i termtyp
 lookup-term (γ · var _) (there i) termtype = let IH = lookup-term γ i termtype in wk-val (wk-wk wk-id) (proj₁ IH) , wk-val-term (wk-wk wk-id) (proj₂ IH)
 lookup-term (γ ·﹝ M ╎ p ╎ K ﹞) (there i) termtype = let IH = lookup-term γ i termtype in wk-val (wk-wk wk-id) (proj₁ IH) , wk-val-term (wk-wk wk-id) (proj₂ IH)
 
-proj₁-val-term : Σ[ 𝐖 ∈ Val Γ (X `× Y) ] (ValTerm 𝐖) → Val Γ X
+proj₁-val-term : Σ[ 𝐖 ∈ Γ ⊢ᵛ (X `× Y) ] (ValTerm 𝐖) → Γ ⊢ᵛ X
 proj₁-val-term ((pair 𝐕 𝐖) , (is-pair 𝐕 𝐖)) = 𝐕
 proj₁-val-term ((var i) , ())
 
-proj₁-val : MEnv Γ → Val Γ (X `× Y) → Val Γ X
+proj₁-val : MEnv Γ → Γ ⊢ᵛ (X `× Y) → Γ ⊢ᵛ X
 proj₁-val _ (pair 𝐕 𝐖) = 𝐕
 proj₁-val ⋄ (var ())
 proj₁-val (γ · 𝐖) (var here) = wk-val (wk-wk wk-id) (proj₁-val γ 𝐖)
 proj₁-val (γ · _) (var (there i)) = wk-val (wk-wk wk-id) (proj₁-val γ (var i))
 proj₁-val (γ ·﹝ _ ╎ _ ╎ _ ﹞) (var (there i)) = wk-val (wk-wk wk-id) (proj₁-val γ (var i))
 
-proj₂-val-term : Σ[ 𝐖 ∈ Val Γ (X `× Y) ] (ValTerm 𝐖) → Val Γ Y
+proj₂-val-term : Σ[ 𝐖 ∈ Γ ⊢ᵛ (X `× Y) ] (ValTerm 𝐖) → Γ ⊢ᵛ Y
 proj₂-val-term ((pair 𝐕 𝐖) , (is-pair 𝐕 𝐖)) = 𝐖
 proj₂-val-term ((var i) , ())
 
-proj₂-val : MEnv Γ → Val Γ (X `× Y) → Val Γ Y
+proj₂-val : MEnv Γ → Γ ⊢ᵛ (X `× Y) → Γ ⊢ᵛ Y
 proj₂-val _ (pair 𝐕 𝐖) = 𝐖
 proj₂-val ⋄ (var ())
 proj₂-val (γ · 𝐖) (var here) = wk-val (wk-wk wk-id) (proj₂-val γ 𝐖)
 proj₂-val (γ · _) (var (there i)) = wk-val (wk-wk wk-id) (proj₂-val γ (var i))
 proj₂-val (γ ·﹝ _ ╎ _ ╎ _ ﹞) (var (there i)) = wk-val (wk-wk wk-id) (proj₂-val γ (var i))
 
-eval₁ : Γ ⊢ᵛ (X `× Y) → MEnv Γ → Val Γ X
+eval₁ : Γ ⊢ᵛ (X `× Y) → MEnv Γ → Γ ⊢ᵛ X
 eval₁ W γ = proj₁-val γ (eval γ W)
 
-eval₂ : Γ ⊢ᵛ (X `× Y) → MEnv Γ → Val Γ Y
+eval₂ : Γ ⊢ᵛ (X `× Y) → MEnv Γ → Γ ⊢ᵛ Y
 eval₂ W γ = proj₂-val γ (eval γ W)
 
-lam-to-comp :  MEnv Γ → Val Γ (X `⇒ Y) → (Γ ∙ X) ⊢ᶜ Y
+lam-to-comp :  MEnv Γ → Γ ⊢ᵛ (X `⇒ Y) → (Γ ∙ X) ⊢ᶜ Y
 lam-to-comp γ (lam M) = M
 lam-to-comp (γ · 𝐖) (var (there i)) = wk-comp (wk-cong (Wk.wk-wk wk-id)) (lam-to-comp γ (var i))
 lam-to-comp (γ · lam M) (var here) = wk-comp (wk-cong (wk-wk wk-id)) M
@@ -906,11 +873,11 @@ eval→-helper W γ p K =
   in
   ⟨ δ ； 𝐖 ╎ r ╎ K ⟩
 
-eval-case₀ : MEnv Γ → (V : Val Γ (X `+ Y)) → (ValTerm V) → (Γ ∙ X) ⊢ᶜ Z → (Γ ∙ Y) ⊢ᶜ Z → {π : Γ ⊇ Δ} → (p : WkExt π) → CStack Δ Z → CState
+eval-case₀ : MEnv Γ → (V : Γ ⊢ᵛ (X `+ Y)) → (ValTerm V) → (Γ ∙ X) ⊢ᶜ Z → (Γ ∙ Y) ⊢ᶜ Z → {π : Γ ⊇ Δ} → (p : WkExt π) → CStack Δ Z → CState
 eval-case₀ γ (inl 𝐕) (is-inl 𝐕) M N p K = ⟨ γ · 𝐕 ╎ M ╎ wkext-wk p ╎ K ⟩
 eval-case₀ γ (inr 𝐕) (is-inr 𝐕) M N p K = ⟨ γ · 𝐕 ╎ N ╎ wkext-wk p ╎ K ⟩
 
-eval-sum : (γ : MEnv Γ) → (𝐕 : Val Γ (X `+ Y)) → Σ[ Δ ∈ Ctx ] Σ[ π ∈ Γ ⊇ Δ ] Σ[ p ∈ WkExt π ] Σ[ W ∈ Val Δ (X `+ Y) ] (ValTerm W)
+eval-sum : (γ : MEnv Γ) → (𝐕 : Γ ⊢ᵛ (X `+ Y)) → Σ[ Δ ∈ Ctx ] Σ[ π ∈ Γ ⊇ Δ ] Σ[ p ∈ WkExt π ] Σ[ W ∈ Δ ⊢ᵛ (X `+ Y) ] (ValTerm W)
 eval-sum γ (inl 𝐕) = _ , wk-id , wkext-id , inl 𝐕 , is-inl 𝐕
 eval-sum γ (inr 𝐕) = _ , wk-id , wkext-id , inr 𝐕 , is-inr 𝐕
 eval-sum (γ · 𝐕) (var here) =
@@ -945,7 +912,7 @@ data _→ᶜ_ : CState → CState → Set where
              -------------------------------------------
              →  ⟨ γ ╎ return W ╎ p ╎ K ⟩ →ᶜ eval→-helper W γ p K
 
-  return→ :  {𝐖 : Val Γ X} {M : (Δ ∙ X) ⊢ᶜ Y} {γ : MEnv Γ} {Ψ : Ctx} {K : CStack Ψ Y}
+  return→ :  {𝐖 : Γ ⊢ᵛ X} {M : (Δ ∙ X) ⊢ᶜ Y} {γ : MEnv Γ} {Ψ : Ctx} {K : CStack Ψ Y}
              {π : Γ ⊇ Δ} {p : WkExt π} {π₁ : Δ ⊇ Ψ} {p₁ : WkExt π₁}
              --------------------------------------------------------------
              →  ⟨ γ ； 𝐖 ╎ p ╎ < M ； p₁ >∷ K ⟩ →ᶜ ⟨ γ · 𝐖 ╎ wk-comp (wk-cong π) M ╎ wkext-wk (wkext-trans p p₁) ╎ K ⟩
@@ -1003,7 +970,7 @@ progress ⟨ γ ╎ inc M N ╎ p ╎ K ⟩ = next inc→
 
 -- A Normal CState is a halting state and of the form ⟨ γ ； 𝐖 ╎ p ╎ ◻ ⟩.
 halting-state :    (σ : CState) → Normal σ
-                 → Σ[ Γ ∈ Ctx ] Σ[ π ∈ Γ ⊇ ε ] Σ[ p ∈ WkExt π ] Σ[ 𝐖 ∈ Val Γ ℛ ] Σ[ γ ∈ MEnv Γ ] σ ≡ ⟨ γ ； 𝐖 ╎ p ╎ ◻ ⟩
+                 → Σ[ Γ ∈ Ctx ] Σ[ π ∈ Γ ⊇ ε ] Σ[ p ∈ WkExt π ] Σ[ 𝐖 ∈ Γ ⊢ᵛ ℛ ] Σ[ γ ∈ MEnv Γ ] σ ≡ ⟨ γ ； 𝐖 ╎ p ╎ ◻ ⟩
 halting-state ⟨ γ ； 𝐖 ╎ p ╎ ◻ ⟩ normal = _ , _ , p , 𝐖 , γ , refl
 halting-state ⟨ γ ； 𝐖 ╎ p ╎ < _ ； _ >∷ K ⟩ normal = ql (normal return→) _
 halting-state ⟨ γ ╎ return _ ╎ p ╎ K ⟩ normal = ql (normal eval→) _
