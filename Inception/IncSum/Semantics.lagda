@@ -398,16 +398,16 @@ module TopLevel {ℛ : Ty} {k₀ : ⟦ ℛ ⟧ → R} where
   clo-eq : (𝐖 : MVal (X `⇒ Y)) → (w : ⟦ X ⟧) → (γ : ⟦ proj₁ (clo-to-comp 𝐖) ⟧ˣ) → (eq : γ ≡ ⟦ proj₂ (proj₂ (clo-to-comp 𝐖)) ⟧ᴱ) → ⟦ 𝐖 ⟧ⱽ w ≡ ⟦ proj₁ (proj₂ (clo-to-comp 𝐖)) ⟧ᶜ (γ , w)
   clo-eq (cloᵛ M _) w γ eq = cong (λ x → curry ⟦ M ⟧ᶜ x w) (sym eq)
 
-  proj₁-val-eq : (𝐖 : MVal (X `× Y)) → proj₁ ⟦ 𝐖 ⟧ⱽ ≡ ⟦ proj₁-val 𝐖 ⟧ⱽ
+  proj₁-val-eq : (𝐖 : MVal (X `× Y)) → proj₁ ⟦ 𝐖 ⟧ⱽ ≡ ⟦ M.proj₁-val 𝐖 ⟧ⱽ
   proj₁-val-eq (pairᵛ 𝐕 𝐖) = refl
 
-  proj₂-val-eq : (𝐖 : MVal (X `× Y)) → proj₂ ⟦ 𝐖 ⟧ⱽ ≡ ⟦ proj₂-val 𝐖 ⟧ⱽ
+  proj₂-val-eq : (𝐖 : MVal (X `× Y)) → proj₂ ⟦ 𝐖 ⟧ⱽ ≡ ⟦ M.proj₂-val 𝐖 ⟧ⱽ
   proj₂-val-eq (pairᵛ 𝐕 𝐖) = refl
 
-  eval-proj₁-eq : (W : Γ ⊢ᵛ (X `× Y)) → (γ : M.MEnv Γ) → (proj₁ (⟦ W ⟧ᵛ ⟦ γ ⟧ᴱ)) ≡ ⟦ proj₁-val (M.eval W γ) ⟧ⱽ
+  eval-proj₁-eq : (W : Γ ⊢ᵛ (X `× Y)) → (γ : M.MEnv Γ) → (proj₁ (⟦ W ⟧ᵛ ⟦ γ ⟧ᴱ)) ≡ ⟦ M.proj₁-val (M.eval W γ) ⟧ⱽ
   eval-proj₁-eq W γ = trans (cong proj₁ (eval-correct W γ)) (proj₁-val-eq (M.eval W γ))
 
-  eval-proj₂-eq : (W : Γ ⊢ᵛ (X `× Y)) → (γ : M.MEnv Γ) → (proj₂ (⟦ W ⟧ᵛ ⟦ γ ⟧ᴱ)) ≡ ⟦ proj₂-val (M.eval W γ) ⟧ⱽ
+  eval-proj₂-eq : (W : Γ ⊢ᵛ (X `× Y)) → (γ : M.MEnv Γ) → (proj₂ (⟦ W ⟧ᵛ ⟦ γ ⟧ᴱ)) ≡ ⟦ M.proj₂-val (M.eval W γ) ⟧ⱽ
   eval-proj₂-eq W γ = trans (cong proj₂ (eval-correct W γ)) (proj₂-val-eq (M.eval W γ))
 
   eval-case₀-eq : (𝐕 : M.MVal (X `+ Y)) → (M : (Γ ∙ X) ⊢ᶜ Z) → (N : (Γ ∙ Y) ⊢ᶜ Z) → (γ : M.MEnv Γ) → (L : M.CStack Z) → (Data.Sum.[_,_] {C = λ _ → K ⟦ Z ⟧} ⟦ M ⟧ᶜ ⟦ N ⟧ᶜ) (distl (⟦ γ ⟧ᴱ , ⟦ 𝐕 ⟧ⱽ)) ⟦ L ⟧ᴷ ≡ ⟦ M.eval-case₀ 𝐕 M N γ L ⟧ᶜꟴ
@@ -458,7 +458,7 @@ module TopLevel {ℛ : Ty} {k₀ : ⟦ ℛ ⟧ → R} where
     ≡⟨ refl ⟩
       ⟦ M ⟧ᶜ (assocl ( ⟦ γ ⟧ᴱ , ⟦ W ⟧ᵛ ⟦ γ ⟧ᴱ )) ⟦ K ⟧ᴷ
     ≡⟨ cong (λ x → ⟦ M ⟧ᶜ (assocl ( ⟦ γ ⟧ᴱ , x )) ⟦ K ⟧ᴷ) (cong₂ _,_ (eval-proj₁-eq W γ) (eval-proj₂-eq W γ)) ⟩
-     ⟦ M ⟧ᶜ ((⟦ γ ⟧ᴱ , ⟦ proj₁-val (M.eval W γ) ⟧ⱽ) , ⟦ proj₂-val (M.eval W γ) ⟧ⱽ) ⟦ K ⟧ᴷ ∎
+     ⟦ M ⟧ᶜ ((⟦ γ ⟧ᴱ , ⟦ M.proj₁-val (M.eval W γ) ⟧ⱽ) , ⟦ M.proj₂-val (M.eval W γ) ⟧ⱽ) ⟦ K ⟧ᴷ ∎
   compstate-eq (app→ {V = V} {W = W} {γ = γ} {K = K}) =
     cong (λ x → x (λ y → ⟦ K ⟧ᶜˢ (λ k → k y) k₀))
       (⟦ V ⟧ᵛ ⟦ γ ⟧ᴱ (⟦ W ⟧ᵛ ⟦ γ ⟧ᴱ)
@@ -508,21 +508,12 @@ module TopLevel {ℛ : Ty} {k₀ : ⟦ ℛ ⟧ → R} where
   mutual
     ⟦_⟧ᴱᴳ : GCM.MEnv Γ → ⟦ Γ ⟧ˣ
     ⟦ ⋄ ⟧ᴱᴳ = tt
-    ⟦ γ · 𝐖 ⟧ᴱᴳ = ⟦ γ ⟧ᴱᴳ , (⟦ 𝐖 ⟧ⱽᴳ ⟦ γ ⟧ᴱᴳ)
+    ⟦ γ · 𝐖 ⟧ᴱᴳ = ⟦ γ ⟧ᴱᴳ , (⟦ 𝐖 ⟧ᵛ ⟦ γ ⟧ᴱᴳ)
     ⟦ γ ·﹝ M ╎ p ╎ K ﹞ ⟧ᴱᴳ =
       let
         a = ⟦ M ⟧ᶜ
       in
       ⟦ γ ⟧ᴱᴳ , λ x → ⟦ M ⟧ᶜ (⟦ γ ⟧ᴱᴳ , x) (⟦ K ⟧ᴷᴳ (⟦ p ⟧ʷˣ ⟦ γ ⟧ᴱᴳ))
-
-    ⟦_⟧ⱽᴳ : (𝐖 : GCM.OMVal Γ X) → ⟦ Γ ⟧ˣ → ⟦ X ⟧
-    ⟦ unit ⟧ⱽᴳ e = tt
-    ⟦ pair 𝐕 𝐖 ⟧ⱽᴳ e = ⟦ 𝐕 ⟧ⱽᴳ e , ⟦ 𝐖 ⟧ⱽᴳ e
-    ⟦ inl 𝐕 ⟧ⱽᴳ e = inj₁ (⟦ 𝐕 ⟧ⱽᴳ e)
-    ⟦ inr 𝐕 ⟧ⱽᴳ e = inj₂ (⟦ 𝐕 ⟧ⱽᴳ e)
-    ⟦ lam M ⟧ⱽᴳ e = (curry ⟦ M ⟧ᶜ) e
-    ⟦ var i ⟧ⱽᴳ e = ⟦ i ⟧ᵐ e
-    ⟦ param c ⟧ⱽᴳ e = ⟦ c ⟧ᵖ tt
 
     ⟦_⟧ᶜˢᴳ : GCM.CStack Γ X → ⟦ Γ ⟧ˣ → K ⟦ X ⟧ → K ⟦ ℛ ⟧
     ⟦ ◻ ⟧ᶜˢᴳ tt = idf
@@ -532,7 +523,7 @@ module TopLevel {ℛ : Ty} {k₀ : ⟦ ℛ ⟧ → R} where
     ⟦_⟧ᴷᴳ K e t = (⟦ K ⟧ᶜˢᴳ e) (η t) k₀
 
   ⟦_⟧ᶜꟴᴳ : GCM.CState → R
-  ⟦ ⟨ γ ； 𝐖 ╎ p ╎ K ⟩ ⟧ᶜꟴᴳ = (η (⟦ 𝐖 ⟧ⱽᴳ ⟦ γ ⟧ᴱᴳ)) (⟦ K ⟧ᴷᴳ (⟦ p ⟧ʷˣ ⟦ γ ⟧ᴱᴳ))
+  ⟦ ⟨ γ ； 𝐖 ╎ p ╎ K ⟩ ⟧ᶜꟴᴳ = (η (⟦ 𝐖 ⟧ᵛ ⟦ γ ⟧ᴱᴳ)) (⟦ K ⟧ᴷᴳ (⟦ p ⟧ʷˣ ⟦ γ ⟧ᴱᴳ))
   ⟦ ⟨ γ ╎ M ╎ p ╎ K ⟩ ⟧ᶜꟴᴳ = ⟦ M ⟧ᶜ ⟦ γ ⟧ᴱᴳ (⟦ K ⟧ᴷᴳ (⟦ p ⟧ʷˣ ⟦ γ ⟧ᴱᴳ))
 
   initial-states-agree : (M : ε ⊢ᶜ ℛ) → ⟦ GCM.⟨ GCM.⋄ ╎ M ╎ wkext-id ╎ GCM.◻ ⟩ ⟧ᶜꟴᴳ ≡ ⟦ gcmcstate-to-mcstate GCM.⟨ GCM.⋄ ╎ M ╎ wkext-id ╎ GCM.◻ ⟩ ⟧ᶜꟴ
@@ -540,9 +531,28 @@ module TopLevel {ℛ : Ty} {k₀ : ⟦ ℛ ⟧ → R} where
 
   open Reduction _→ᴹ_ renaming (_~>*_ to _→ᴹ*_; Normal to Normalᴹ; Step? to Step?ᴹ)
   open Reduction _→ᴳ_ renaming (_~>*_ to _→ᴳ*_; Normal to Normalᴳ; Step? to Step?ᴳ)
+  open Inception.Param.Theory.Interp (Model.interp 𝔐)
 
   mutual
-    vals-agree : {Γ : Ctx} → (γ : GCM.MEnv Γ) → (𝐖 : OMVal Γ X) → ⟦ 𝐖 ⟧ⱽᴳ ⟦ γ ⟧ᴱᴳ ≡ ⟦ omval-to-mval γ 𝐖 ⟧ⱽ
+    vecs-agree : {Γ : Ctx} → (γ : GCM.MEnv Γ) → {n : ℕ} → (v : Vec (Param Γ) n) → ⟦ v ⟧ᵖˢ ⟦ γ ⟧ᴱᴳ ≡ ⟦ close-vec γ v ⟧ᵖˢ tt
+    vecs-agree γ [] = refl
+    vecs-agree γ (t ∷ v) = cong₂ _∷_ (params-agree γ t) (vecs-agree γ v)
+
+    params-agree : {Γ : Ctx} → (γ : GCM.MEnv Γ) → (t : Param Γ) → ⟦ t ⟧ᵖ ⟦ γ ⟧ᴱᴳ ≡ ⟦ close-param γ t ⟧ᵖ tt
+    params-agree ⋄ (pop o x) = refl
+    params-agree (γ · V) (pvar (there i)) = params-agree γ (pvar i)
+    params-agree (γ · V) (pop o v) =
+                ⟦ Param.pop o v ⟧ᵖ (⟦ γ ⟧ᴱᴳ , ⟦ V ⟧ᵛ ⟦ γ ⟧ᴱᴳ)
+      ≡⟨ refl ⟩ ⟦ o ⟧ᵒ (⟦ v ⟧ᵖˢ (⟦ γ ⟧ᴱᴳ , ⟦ V ⟧ᵛ ⟦ γ ⟧ᴱᴳ))
+      ≡⟨ cong ⟦ o ⟧ᵒ (vecs-agree (γ · V) v) ⟩ ⟦ o ⟧ᵒ (⟦ close-vec (γ · V) v ⟧ᵖˢ tt)
+      ≡⟨ refl ⟩ ⟦ close-param (γ · V) (Param.pop o v) ⟧ᵖ tt ∎
+    params-agree (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) (pvar (there i)) = params-agree γ (pvar i)
+    params-agree (γ ·﹝ M ╎ p ╎ K ﹞) (pop o v) = cong ⟦ o ⟧ᵒ (vecs-agree (γ ·﹝ M ╎ p ╎ K ﹞) v)
+    params-agree (γ · var i) (pvar here) = params-agree γ (pvar i)
+    params-agree (γ · param t) (pvar here) = params-agree γ t
+
+  mutual
+    vals-agree : {Γ : Ctx} → (γ : GCM.MEnv Γ) → (𝐖 : Val Γ X) → ⟦ 𝐖 ⟧ᵛ ⟦ γ ⟧ᴱᴳ ≡ ⟦ omval-to-mval γ 𝐖 ⟧ⱽ
     vals-agree γ unit = refl
     vals-agree γ (pair 𝐕 𝐖) = cong₂ _,_ (vals-agree γ 𝐕) (vals-agree γ 𝐖)
     vals-agree γ (inl 𝐕) = cong inj₁ (vals-agree γ 𝐕)
@@ -552,7 +562,7 @@ module TopLevel {ℛ : Ty} {k₀ : ⟦ ℛ ⟧ → R} where
     vals-agree (γ · 𝐖) (var (there i)) = vals-agree γ (var i)
     vals-agree (γ ·﹝ M ╎ p ╎ K ﹞) (var here) = funext (λ x → cong₂ (λ y z → ⟦ M ⟧ᶜ (y , x) z) (envs-agree γ wkext-id) (cstacks-agree K p γ))
     vals-agree (γ ·﹝ M ╎ p ╎ K ﹞) (var (there i)) = vals-agree γ (var i)
-    vals-agree γ (param c) = refl
+    vals-agree γ (param c) = params-agree γ c
 
     envs-agree : {Γ : Ctx} → (γ : GCM.MEnv Γ) → {π : Γ ⊇ Δ} → (p : WkExt π) → ⟦ π ⟧ʷ ⟦ γ ⟧ᴱᴳ ≡ ⟦ gcmenv-to-menv γ p ⟧ᴱ
     envs-agree ⋄ wkext-id = refl
@@ -575,12 +585,12 @@ module TopLevel {ℛ : Ty} {k₀ : ⟦ ℛ ⟧ → R} where
     cstacks-agree : (K : GCM.CStack Δ X) → {π : Γ ⊇ Δ} → (p : WkExt π) → (γ : GCM.MEnv Γ) → ⟦ K ⟧ᴷᴳ (⟦ p ⟧ʷˣ ⟦ γ ⟧ᴱᴳ) ≡ ⟦ gcmcstack-to-mcstack γ p K ⟧ᴷ
     cstacks-agree K p γ = funext (λ t → cong (λ x → x (η t) k₀) (cstacks-rec-agree K p γ))
 
-  final-states-agree : {Γ : Ctx} → (γ : GCM.MEnv Γ) → (𝐖 : OMVal Γ ℛ) → {π : Γ ⊇ ε} → (p : WkExt π) → ⟦ GCM.⟨ γ ； 𝐖 ╎ p ╎ ◻ ⟩ ⟧ᶜꟴᴳ ≡ ⟦ gcmcstate-to-mcstate GCM.⟨ γ ； 𝐖 ╎ p ╎ ◻ ⟩ ⟧ᶜꟴ
+  final-states-agree : {Γ : Ctx} → (γ : GCM.MEnv Γ) → (𝐖 : Val Γ ℛ) → {π : Γ ⊇ ε} → (p : WkExt π) → ⟦ GCM.⟨ γ ； 𝐖 ╎ p ╎ ◻ ⟩ ⟧ᶜꟴᴳ ≡ ⟦ gcmcstate-to-mcstate GCM.⟨ γ ； 𝐖 ╎ p ╎ ◻ ⟩ ⟧ᶜꟴ
   final-states-agree γ unit p = refl
   final-states-agree γ (pair 𝐕 𝐖) p = cong₂ (λ x y → x y) (cstacks-agree ◻ p γ) (cong₂ _,_ (vals-agree γ 𝐕) (vals-agree γ 𝐖))
   final-states-agree γ (inl 𝐕) p = cong₂ (λ x y → x y) (cstacks-agree ◻ p γ) (cong inj₁ (vals-agree γ 𝐕))
   final-states-agree γ (inr 𝐕) p = cong₂ (λ x y → x y) (cstacks-agree ◻ p γ) (cong inj₂ (vals-agree γ 𝐕))
   final-states-agree γ (lam M) p = cong₂ (λ x y → x y) (cstacks-agree ◻ p γ) (cong (curry ⟦ M ⟧ᶜ) (envs-agree γ wkext-id))
   final-states-agree γ (var i) p = cong₂ (λ x y → x y) (cstacks-agree ◻ p γ) (vals-agree γ (var i))
-  final-states-agree γ (param c) p = refl
+  final-states-agree γ (param c) p = cong₂ (λ x y → x y) (cstacks-agree ◻ p γ) (params-agree γ c)
 \end{code}
