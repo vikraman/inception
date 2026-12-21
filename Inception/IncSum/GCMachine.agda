@@ -552,20 +552,12 @@ lookup-gc (γ ·﹝ M ╎ wx ╎ K ﹞) (wkext-wk wx₁) (there i) =
            result = result IH }
 
 mutual
-{-
-  close-vec : (γ : MEnv Γ) → {n : ℕ} → (v : Vec (Param Γ) n) → Vec (Param ε) n
-  close-vec ⋄ v = v
-  close-vec (γ · x) [] = []
-  close-vec (γ · x) (t ∷ v) = close-param (γ · x) t ∷ close-vec (γ · x) v
-  close-vec (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) [] = []
-  close-vec (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) (t ∷ v) = close-param (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) t ∷ close-vec (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) v
--}
 
-  close-vec : (γ : MEnv Γ) → {n : ℕ} → (v : Vec (Param Γ) n) → Vec (Param ε) n
+  close-vec : (γ : MEnv Γ) → {n : ℕ} → (v : Vec (Γ ⊢ᵖ) n) → Vec (ε ⊢ᵖ) n
   close-vec γ [] = []
   close-vec γ (t ∷ v) = close-param γ t ∷ close-vec γ v
 
-  close-param : (γ : MEnv Γ) → Param Γ → Param ε
+  close-param : (γ : MEnv Γ) → Γ ⊢ᵖ → ε ⊢ᵖ
   close-param ⋄ (pop o x) = Param.pop o x
   close-param (γ · x) (pvar (there i)) = close-param γ (Param.pvar i)
   close-param (γ · Syntax.var i) (pvar here) = close-param γ (Param.pvar i)

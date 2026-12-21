@@ -78,19 +78,19 @@ param-mem-mval-eq (γ · Syntax.param t) here = refl
 param-mem-mval-eq (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) (there i) = param-mem-mval-eq γ i
 
 mutual
-  sub-p-ε-eq : (t : Param ε) → t ≡ ((sub-p {P = MVal}) unparam Sub.sub-ε t)
+  sub-p-ε-eq : (t : ε ⊢ᵖ) → t ≡ ((sub-p {P = MVal}) unparam Sub.sub-ε t)
   sub-p-ε-eq (pop o v) = cong (pop o) (sub-ps-ε-eq v)
 
-  sub-ps-ε-eq : {n : ℕ} → (v : Vec (Param ε) n) → v ≡ ((sub-ps {P = MVal}) unparam Sub.sub-ε v)
+  sub-ps-ε-eq : {n : ℕ} → (v : Vec (ε ⊢ᵖ) n) → v ≡ ((sub-ps {P = MVal}) unparam Sub.sub-ε v)
   sub-ps-ε-eq [] = refl
   sub-ps-ε-eq (t ∷ v) = cong₂ _∷_ (sub-p-ε-eq t) (sub-ps-ε-eq v)
 
 mutual
-  param-vec-mval-eq : (γ : GCM.MEnv Γ) → {n : ℕ} → (v : Vec (Param Γ) n) → (close-vec γ v) ≡ (sub-ps unparam (menv-sub (gcmenv-to-menv γ WkExt.wkext-id)) v)
+  param-vec-mval-eq : (γ : GCM.MEnv Γ) → {n : ℕ} → (v : Vec (Γ ⊢ᵖ) n) → (close-vec γ v) ≡ (sub-ps unparam (menv-sub (gcmenv-to-menv γ WkExt.wkext-id)) v)
   param-vec-mval-eq γ [] = refl
   param-vec-mval-eq γ (t ∷ v) = cong₂ _∷_ (param-mval-eq γ t) (param-vec-mval-eq γ v)
 
-  param-mval-eq : (γ : GCM.MEnv Γ) → (t : Param Γ) → (close-param γ t) ≡ (sub-p unparam (menv-sub (gcmenv-to-menv γ WkExt.wkext-id)) t)
+  param-mval-eq : (γ : GCM.MEnv Γ) → (t : Γ ⊢ᵖ) → (close-param γ t) ≡ (sub-p unparam (menv-sub (gcmenv-to-menv γ WkExt.wkext-id)) t)
   param-mval-eq ⋄ (pop o v) = cong (pop o) (sub-ps-ε-eq v)
   param-mval-eq (γ · V) (pvar (there i)) = param-mval-eq γ (pvar i)
   param-mval-eq (γ · V) (pop o v) = cong (pop o) (param-vec-mval-eq (γ · V) v)
@@ -121,14 +121,14 @@ omval-param-eval (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) wkext-id (pop o v) = cong pa
 omval-param-eval (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) (wkext-wk p) (pvar i) = cong paramᵛ (param-mval-eq (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) (Param.pvar i))
 omval-param-eval (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) (wkext-wk p) (pop o v) = cong paramᵛ (param-mval-eq (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) (Param.pop o v))
 
-param-eq : (t : Param ε) → close-param ⋄ t ≡ t
+param-eq : (t : ε ⊢ᵖ) → close-param ⋄ t ≡ t
 param-eq (pop o x) = refl
 
-param-vec-eq : {n : ℕ} → (v : Vec (Param ε) n) → close-vec ⋄ v ≡ v
+param-vec-eq : {n : ℕ} → (v : Vec (ε ⊢ᵖ) n) → close-vec ⋄ v ≡ v
 param-vec-eq [] = refl
 param-vec-eq (t ∷ v) = cong₂ _∷_ (param-eq t) (param-vec-eq v)
 
-param-close-comm : {Γ : Ctx} → (γ : GCM.MEnv Γ) → (o : Theory.Op 𝕋) → {n : ℕ} → (v : Vec (Param Γ) (Theory.ar 𝕋 o)) → Param.pop o (close-vec γ v) ≡ close-param γ (Param.pop o v)
+param-close-comm : {Γ : Ctx} → (γ : GCM.MEnv Γ) → (o : Theory.Op 𝕋) → {n : ℕ} → (v : Vec (Γ ⊢ᵖ) (Theory.ar 𝕋 o)) → Param.pop o (close-vec γ v) ≡ close-param γ (Param.pop o v)
 param-close-comm ⋄ o v rewrite param-vec-eq v = refl
 param-close-comm (γ · x) o v = refl
 param-close-comm (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) o v = refl
@@ -567,7 +567,7 @@ lookup-t-eq (there i) (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) =
   in
   goal
 
-close-param-idem : (γ : GCM.MEnv Γ) → (t : Param Γ) → close-param ⋄ (close-param γ t) ≡ (close-param γ t)
+close-param-idem : (γ : GCM.MEnv Γ) → (t : Γ ⊢ᵖ) → close-param ⋄ (close-param γ t) ≡ (close-param γ t)
 close-param-idem ⋄ (pop o x) = refl
 close-param-idem (γ · x) (pvar (there i)) = close-param-idem γ (pvar i)
 close-param-idem (γ · x) (pop o x₁) = refl
@@ -577,11 +577,11 @@ close-param-idem (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) (pvar (there i)) = close-par
 close-param-idem (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) (pop o x₃) = refl
 
 mutual
-  close-close-vec : (γ : GCM.MEnv Γ) → {n : ℕ} → (v : Vec (Param ε) n) → v ≡ close-vec γ (wk-ps wk-emp v)
+  close-close-vec : (γ : GCM.MEnv Γ) → {n : ℕ} → (v : Vec (ε ⊢ᵖ) n) → v ≡ close-vec γ (wk-ps wk-emp v)
   close-close-vec γ [] = refl
   close-close-vec γ (x ∷ v) = cong₂ _∷_ (close-close-param γ x) (close-close-vec γ v)
 
-  close-close-param : (γ : GCM.MEnv Γ) → (t : Param ε) → t ≡ close-param γ (wk-p wk-emp t)
+  close-close-param : (γ : GCM.MEnv Γ) → (t : ε ⊢ᵖ) → t ≡ close-param γ (wk-p wk-emp t)
   close-close-param ⋄ (pop o x) = refl
   close-close-param (γ · x₁) (pop o x) =  cong (pop o) (close-close-vec (γ · x₁) x)
   close-close-param (γ ·﹝ x₁ ╎ x₂ ╎ x₃ ﹞) (pop o x) = cong (pop o) (close-close-vec (γ ·﹝ x₁ ╎ x₂ ╎ x₃ ﹞) x)
@@ -630,11 +630,11 @@ eval-p-omval-eq (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) (Syntax.var (there i)) = eval
 eval-p-omval-eq (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) (Syntax.param t) = cong paramᵛ (trans (close-param-idem (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) t) (param-mval-eq (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) t))
 
 mutual
-  sub-v-empty-eq : {n : ℕ} → (v : Vec (Param ε) n) → (γ : M.MEnv Γ) → sub-ps unparam (menv-sub ⋄) v ≡ sub-ps unparam (menv-sub γ) (wk-ps wk-emp v)
+  sub-v-empty-eq : {n : ℕ} → (v : Vec (ε ⊢ᵖ) n) → (γ : M.MEnv Γ) → sub-ps unparam (menv-sub ⋄) v ≡ sub-ps unparam (menv-sub γ) (wk-ps wk-emp v)
   sub-v-empty-eq [] γ = refl
   sub-v-empty-eq (t ∷ v) γ = cong₂ _∷_ (sub-empty-eq t γ) (sub-v-empty-eq v γ)
 
-  sub-empty-eq : (t : Param ε) → (γ : M.MEnv Γ) → sub-p unparam (menv-sub ⋄) t ≡ sub-p unparam (menv-sub γ) (wk-p wk-emp t)
+  sub-empty-eq : (t : ε ⊢ᵖ) → (γ : M.MEnv Γ) → sub-p unparam (menv-sub ⋄) t ≡ sub-p unparam (menv-sub γ) (wk-p wk-emp t)
   sub-empty-eq t ⋄ = refl
   sub-empty-eq (pop o v) (γ · V) = cong (pop o) (sub-v-empty-eq v (γ · V))
 

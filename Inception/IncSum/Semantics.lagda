@@ -534,11 +534,11 @@ module TopLevel {ℛ : Ty} {k₀ : ⟦ ℛ ⟧ → R} where
   open Inception.Param.Theory.Interp (Model.interp 𝔐)
 
   mutual
-    vecs-agree : {Γ : Ctx} → (γ : GCM.MEnv Γ) → {n : ℕ} → (v : Vec (Param Γ) n) → ⟦ v ⟧ᵖˢ ⟦ γ ⟧ᴱᴳ ≡ ⟦ close-vec γ v ⟧ᵖˢ tt
+    vecs-agree : {Γ : Ctx} → (γ : GCM.MEnv Γ) → {n : ℕ} → (v : Vec (Γ ⊢ᵖ) n) → ⟦ v ⟧ᵖˢ ⟦ γ ⟧ᴱᴳ ≡ ⟦ close-vec γ v ⟧ᵖˢ tt
     vecs-agree γ [] = refl
     vecs-agree γ (t ∷ v) = cong₂ _∷_ (params-agree γ t) (vecs-agree γ v)
 
-    params-agree : {Γ : Ctx} → (γ : GCM.MEnv Γ) → (t : Param Γ) → ⟦ t ⟧ᵖ ⟦ γ ⟧ᴱᴳ ≡ ⟦ close-param γ t ⟧ᵖ tt
+    params-agree : {Γ : Ctx} → (γ : GCM.MEnv Γ) → (t : Γ ⊢ᵖ) → ⟦ t ⟧ᵖ ⟦ γ ⟧ᴱᴳ ≡ ⟦ close-param γ t ⟧ᵖ tt
     params-agree ⋄ (pop o x) = refl
     params-agree (γ · V) (pvar (there i)) = params-agree γ (pvar i)
     params-agree (γ · V) (pop o v) =
