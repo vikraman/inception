@@ -73,24 +73,14 @@ data ValTerm : Γ ⊢ᵛ X → Set where
 
   is-param : {c : Γ ⊢ᵖ} → ValTerm {Γ = Γ} (param c)
 
-  is-pair : (V : Val Γ X) → (W : Val Γ Y) → ValTerm (pair V W)
+  is-pair : (V : Γ ⊢ᵛ X) → (W : Val Γ Y) → ValTerm (pair V W)
 
-  is-inl : (V : Val Γ X) → ValTerm (inl {Y = Y} V)
+  is-inl : (V : Γ ⊢ᵛ X) → ValTerm (inl {Y = Y} V)
 
-  is-inr : (V : Val Γ Y) → ValTerm (inr {X = X} V)
+  is-inr : (V : Γ ⊢ᵛ Y) → ValTerm (inr {X = X} V)
 
   is-lam  : (M : (Γ ∙ X) ⊢ᶜ Y) → ValTerm (lam M)
 
-{-
-wk-omval : Γ ⊇ Δ → OMVal Δ X → OMVal Γ X
-wk-omval π unit = unit
-wk-omval π (pair V W) = pair (wk-omval π V) (wk-omval π W)
-wk-omval π (inl V) = inl (wk-omval π V)
-wk-omval π (inr V) = inr (wk-omval π V)
-wk-omval π (lam M) = lam (wk-comp (wk-cong π) M)
-wk-omval π (var i) = var (wk-mem π i)
-wk-omval π (param c) = param c
--}
 
 data MEnvExt : (π : Γ ⊇ Δ) → (γ : MEnv Γ) → (δ : MEnv Δ) → Set where
 

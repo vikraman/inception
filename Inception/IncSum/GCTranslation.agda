@@ -134,20 +134,20 @@ param-close-comm (γ · x) o v = refl
 param-close-comm (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) o v = refl
 
 mutual
-  vec-wk-drop₁ : (V : Γ ⊢ᵛ Y) → {n : ℕ} → (v : Vec (Param Δ) n) → (π : Γ ⊇ Δ) → (γ : GCM.MEnv Γ) → (close-vec (γ · V) (wk-ps (Wk.wk-wk π) v)) ≡ (close-vec γ (wk-ps π v))
+  vec-wk-drop₁ : (V : Γ ⊢ᵛ Y) → {n : ℕ} → (v : Vec (Δ ⊢ᵖ) n) → (π : Γ ⊇ Δ) → (γ : GCM.MEnv Γ) → (close-vec (γ · V) (wk-ps (Wk.wk-wk π) v)) ≡ (close-vec γ (wk-ps π v))
   vec-wk-drop₁ V [] π γ = refl
   vec-wk-drop₁ V (t ∷ v) π γ = cong₂ _∷_ (param-wk-drop₁ V t π γ) (vec-wk-drop₁ V v π γ)
 
-  param-wk-drop₁ : (V : Γ ⊢ᵛ Y) → (c : Param Δ) → (π : Γ ⊇ Δ) → (γ : GCM.MEnv Γ) → (close-param (γ · V) (wk-p (Wk.wk-wk π) c)) ≡ (close-param γ (wk-p π c))
+  param-wk-drop₁ : (V : Γ ⊢ᵛ Y) → (c : Δ ⊢ᵖ) → (π : Γ ⊇ Δ) → (γ : GCM.MEnv Γ) → (close-param (γ · V) (wk-p (Wk.wk-wk π) c)) ≡ (close-param γ (wk-p π c))
   param-wk-drop₁ V (pvar i) π γ = refl
   param-wk-drop₁ V (pop o v) π γ rewrite vec-wk-drop₁ V v π γ | sym (param-close-comm γ o {n = Theory.ar 𝕋 o} (wk-ps π v)) = refl
 
-  vec-wk-drop₂ : (M : (Γ ∙ `𝓅) ⊢ᶜ Y) → {ρ : Γ ⊇ Ψ} → (r : WkExt ρ) → (K : GCM.CStack Ψ Y) → {n : ℕ} → (v : Vec (Param Δ) n) → (π : Γ ⊇ Δ) → (γ : GCM.MEnv Γ)
+  vec-wk-drop₂ : (M : (Γ ∙ `𝓅) ⊢ᶜ Y) → {ρ : Γ ⊇ Ψ} → (r : WkExt ρ) → (K : GCM.CStack Ψ Y) → {n : ℕ} → (v : Vec (Δ ⊢ᵖ) n) → (π : Γ ⊇ Δ) → (γ : GCM.MEnv Γ)
                 → close-vec (γ ·﹝ M ╎ r ╎ K ﹞) (wk-ps (Wk.wk-wk π) v) ≡ close-vec γ (wk-ps π v)
   vec-wk-drop₂ M r K [] π γ = refl
   vec-wk-drop₂ M r K (x ∷ v) π γ = cong₂ _∷_ (param-wk-drop₂ M r K x π γ) (vec-wk-drop₂ M r K v π γ)
 
-  param-wk-drop₂ : (M : (Γ ∙ `𝓅) ⊢ᶜ Y) → {ρ : Γ ⊇ Ψ} → (r : WkExt ρ) → (K : GCM.CStack Ψ Y) → (c : Param Δ) → (π : Γ ⊇ Δ) → (γ : GCM.MEnv Γ)
+  param-wk-drop₂ : (M : (Γ ∙ `𝓅) ⊢ᶜ Y) → {ρ : Γ ⊇ Ψ} → (r : WkExt ρ) → (K : GCM.CStack Ψ Y) → (c : Δ ⊢ᵖ) → (π : Γ ⊇ Δ) → (γ : GCM.MEnv Γ)
                 → close-param (γ ·﹝ M ╎ r ╎ K ﹞) (wk-p (Wk.wk-wk π) c) ≡ close-param γ (wk-p π c)
   param-wk-drop₂ M r K (pvar i) π γ = refl
   param-wk-drop₂ M r K (pop o v) π γ rewrite vec-wk-drop₂ M r K v π γ | sym (param-close-comm γ o {n = Theory.ar 𝕋 o} (wk-ps π v)) = refl
@@ -375,7 +375,7 @@ eval-gc-wk {Γ = Γ} {Δ = Δ} γ (pair V W) p =
 eval-gc-wk γ unit p rewrite omval-unit (ψ-gc (eval-gc γ p unit)) (result (eval-gc γ p unit)) = wk-unitᵛ
 eval-gc-wk γ (inl {Y = Y} V) p rewrite omval-inl {Y = Y} γ p V = wk-inlᵛ (eval-gc-wk γ V p)
 eval-gc-wk γ (inr {X = X} V) p rewrite omval-inr {X = X} γ p V = wk-inrᵛ (eval-gc-wk γ V p)
-eval-gc-wk γ (param t) p rewrite omval-param γ p t = wk-paramᵛ --rewrite omval-param γ p t | eval-p-comm γ t = wk-paramᵛ
+eval-gc-wk γ (param t) p rewrite omval-param γ p t = wk-paramᵛ
 
 
 gcexteq : {γ : GCM.MEnv Γ} {ψ : GCM.MEnv Ψ} → {π₁ : Γ ⊇ Ψ} → MEnvExt π₁ γ ψ → {π : Γ ⊇ Δ} → (p : WkExt π) → {π₂ : Ψ ⊇ Δ} → (p₂ : WkExt π₂)
@@ -486,11 +486,11 @@ gcmcstack-wk-eq γ N p K p₁ (< N₂ ； wkext-wk p₂ >∷ K₁) = cong (< N�
 ---- lemmas for rec→ case
 
 mutual
-  close-v-ext-eq : (γ : GCM.MEnv Γ) → (δ : GCM.MEnv Δ) → {π : Γ ⊇ Δ} → (MEnvExt π γ δ) → {n : ℕ} → (v : Vec (Param Δ) n) → (close-vec γ (wk-ps π v)) ≡ (close-vec δ v)
+  close-v-ext-eq : (γ : GCM.MEnv Γ) → (δ : GCM.MEnv Δ) → {π : Γ ⊇ Δ} → (MEnvExt π γ δ) → {n : ℕ} → (v : Vec (Δ ⊢ᵖ) n) → (close-vec γ (wk-ps π v)) ≡ (close-vec δ v)
   close-v-ext-eq γ δ mx [] = refl
   close-v-ext-eq γ δ mx (t ∷ v) = cong₂ _∷_ (close-ext-eq γ δ mx t) (close-v-ext-eq γ δ mx v)
 
-  close-ext-eq : (γ : GCM.MEnv Γ) → (δ : GCM.MEnv Δ) → {π : Γ ⊇ Δ} → (MEnvExt π γ δ) → (c : Param Δ) → (close-param γ (wk-p π c)) ≡ (close-param δ c)
+  close-ext-eq : (γ : GCM.MEnv Γ) → (δ : GCM.MEnv Δ) → {π : Γ ⊇ Δ} → (MEnvExt π γ δ) → (c : Δ ⊢ᵖ) → (close-param γ (wk-p π c)) ≡ (close-param δ c)
   close-ext-eq γ γ (menv-id γ) (pvar (there i)) = refl
   close-ext-eq (γ · W) δ (menv-wk-omval mx W) (pvar (there i)) = close-ext-eq γ δ mx (Param.pvar (there i))
   close-ext-eq (γ ·﹝ M ╎ r ╎ K ﹞) δ (menv-wk-jump mx M r K) (pvar (there i)) = close-ext-eq γ δ mx (Param.pvar (there i))
