@@ -21,7 +21,7 @@ open Reduction _→ᴹ_ renaming (_~>*_ to _→ᴹ*_; Normal to Normalᴹ; Step?
 open Reduction _→ᴳ_ renaming (_~>*_ to _→ᴳ*_; Normal to Normalᴳ; Step? to Step?ᴳ)
 
 progress-t₁ : {σ₀ : GCM.CState} {σ₀ᴹ σᴹ : M.CState} → (MProps.WkCState (gcmcstate-to-mcstate σ₀) σ₀ᴹ) → (σ₀ᴹ →ᴹ σᴹ) → Σ[ σ ∈ GCM.CState ] (σ₀ →ᴳ σ)
-progress-t₁ {σ₀ = ⟨ γ ； 𝐖 ╎ x ╎ < x₃ ； x₄ >∷ K ⟩} (wk-cstate-result x₁ x₂) return→ = _ , return→
+progress-t₁ {σ₀ = ⟨ γ ； W ╎ x ╎ < x₃ ； x₄ >∷ K ⟩} (wk-cstate-result x₁ x₂) return→ = _ , return→
 progress-t₁ {σ₀ = ⟨ γ ╎ return W ╎ x ╎ K ⟩} (wk-cstate-comp π x₁ x₂ x₃) eval→ = eval→-helper W γ x K , eval→
 progress-t₁ {σ₀ = ⟨ γ ╎ push M N ╎ x ╎ K ⟩} (wk-cstate-comp π x₁ x₂ x₃) push→ = ⟨ γ ╎ M ╎ WkExt.wkext-id ╎ < N ； x >∷ K ⟩ , push→
 progress-t₁ {σ₀ = ⟨ γ ╎ inc M N ╎ x ╎ K ⟩} (wk-cstate-comp π x₁ x₂ x₃) inc→ = _ , inc→
@@ -31,7 +31,7 @@ progress-t₁ {σ₀ = ⟨ γ ╎ pm V M ╎ x ╎ K ⟩} (wk-cstate-comp π x�
 progress-t₁ {σ₀ = ⟨ γ ╎ app V W ╎ x ╎ K ⟩} (wk-cstate-comp π x₁ x₂ x₃) app→ = eval-app γ V W x K , app→
 
 progress-t₂ : {σ₀ : GCM.CState} {σ₀ᴹ σᴹ : M.CState} → (MProps.WkCState σ₀ᴹ (gcmcstate-to-mcstate σ₀)) → (σ₀ᴹ →ᴹ σᴹ) → Σ[ σ ∈ GCM.CState ] (σ₀ →ᴳ σ)
-progress-t₂ {σ₀ = ⟨ γ ； 𝐖 ╎ x ╎ < x₃ ； x₄ >∷ K ⟩} (wk-cstate-result x₁ x₂) return→ = _ , return→
+progress-t₂ {σ₀ = ⟨ γ ； W ╎ x ╎ < x₃ ； x₄ >∷ K ⟩} (wk-cstate-result x₁ x₂) return→ = _ , return→
 progress-t₂ {σ₀ = ⟨ γ ╎ return W ╎ x ╎ K ⟩} (wk-cstate-comp π x₁ x₂ x₃) eval→ = eval→-helper W γ x K , eval→
 progress-t₂ {σ₀ = ⟨ γ ╎ push M N ╎ x ╎ K ⟩} (wk-cstate-comp π x₁ x₂ x₃) push→ = ⟨ γ ╎ M ╎ WkExt.wkext-id ╎ < N ； x >∷ K ⟩ , push→
 progress-t₂ {σ₀ = ⟨ γ ╎ inc M N ╎ x ╎ K ⟩} (wk-cstate-comp π x₁ x₂ x₃) inc→ = _ , inc→
