@@ -32,12 +32,10 @@
 \newcommand{\lookupFunc}[2]{\ensuremath{\glsiii{lookupFunc}(#1,#2)}}
 \newcommand{\applyFunc}[2]{\ensuremath{\opSem{#1}(#2)}}
 
-%\newcommand{\sidecond}[1]{%
-%  \parbox[c]{4cm}{\scriptsize\raggedright #1}%
-%}
-\newcommand{\sidecond}[2][c]{%
-\makebox[0pt][l]{\hspace{0.75em}\parbox[#1]{6cm}{\scriptsize%
-\linespread{1.3}\selectfont\raggedright #2}}%
+\NewDocumentCommand{\sidecond}{O{c} O{4cm} m}{
+%\fbox%
+{\makebox[#2][l]{\hspace{0.75em}\parbox[#1]{#2}{\scriptsize%
+\linespread{1.3}\selectfont\raggedright #3}}}%
 }
 
 \newcommand{\mvalPair}[2]{\glsi{MValPairOp}#1, #2\glsii{MValPairOp}}
@@ -79,7 +77,18 @@
 \newcommand\OSTATE[4]{\ensuremath{\langle #1\,|\,#2\,|\,#3\,|\,#4 \rangle}}
 \newcommand\OSTATEV[4]{\ensuremath{\langle #1\,|\,#2\,|\,#3\,|\,#4 \rangle^v}}
 
+\newcommand{\evalGcFunc}[3]{\ensuremath{\glsi{evalGcFunc}(#1,#2,#3)}}
+\newcommand{\squashFunc}[2]{\ensuremath{\glsi{squashFunc}(#1,#2)}}
+
+\newcommand\omtrans{\ensuremath{\mathbin{\gls{omtrans}}}}
+
+\newcommand{\emptyOStack}{\glsi{EmptyOStack}}
+
 %TODO: glossary entries
+\newcommand{\wkextId}{\textsf{wk-id}}
+\NewDocumentCommand{\wkwkext}{o m}{\ensuremath{#2 \uparrow\IfValueT{#1}{_{#1}}}}
+\newcommand{\wkextTrans}[2]{\ensuremath{#2 \circ #1}}
+
 \newcommand{\wk}[2]{#1 \supseteq #2}
 \newcommand{\wkext}[2]{#1 \supset #2}
 %\NewDocumentCommand{\wkwk}{o m}{\ensuremath{#2 \uparrow\IfValueT{#1}{_{#1}}}}
