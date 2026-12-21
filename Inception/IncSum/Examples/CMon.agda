@@ -118,8 +118,8 @@ module Gexamples where
                   ⟶⟨ rec→ ⟩ ⟨ ⋄ · (param (# 1)) ╎ push (return (var 0)) (return (param (pvar 0 ⊕ pvar 0))) ╎ wkext-wk wkext-id ╎ ◻ ⟩
                   ⟶⟨ push→ ⟩ ⟨ ⋄ · param (# 1) ╎ return (var 0) ╎ wkext-id ╎ < return (param (pvar 0 ⊕ pvar 0)) ； wkext-wk wkext-id >∷ ◻ ⟩
                   ⟶⟨ eval→ ⟩ GCM.⟨ ⋄ · param (# 1) ； param (# 1) ╎ wkext-id ╎ < return (param (pvar 0 ⊕ pvar 0)) ； wkext-wk wkext-id >∷ ◻ ⟩
-                  ⟶⟨ return→ ⟩ ⟨ ⋄ · param (# 1) · param (# 1) ╎ return (param (pvar 0 ⊕ pvar 0)) ╎ wkext-wk (wkext-trans wkext-id (wkext-wk wkext-id)) ╎ ◻ ⟩
-                  ⟶⟨ eval→ ⟩ GCM.⟨ ⋄ ； param (# 1 ⊕ # 1) ╎ wkext-id ╎ ◻ ⟩ ∎))
+                  ⟶⟨ return→ ⟩ ⟨ ⋄ · param (# 1) · param (# 1) ╎ return (param (pvar 0 ⊕ pvar 0)) ╎ wkext-wk (wkext-wk wkext-id) ╎ ◻ ⟩
+                  ⟶⟨ eval→ ⟩ GCM.⟨ ⋄ · param (# 1) · param (# 1) ； param (pvar 0 ⊕ pvar 0) ╎ wkext-wk (wkext-wk wkext-id) ╎ ◻ ⟩ ∎))
   _ = refl
 
 module Commuted where
@@ -130,7 +130,7 @@ module Commuted where
   _ : proj₁ (proj₂ (execᴹ ex6)) ≡ paramᵛ (# 1 ⊕ # 2)
   _ = refl
 
-  _ : proj₁ (execᴳ ex5) ≡ GCM.⟨ GCM.⋄ ； param (# 2 ⊕ # 1) ╎ wkext-id ╎ GCM.◻ ⟩
+  _ : proj₁ (execᴳ ex5) ≡ GCM.⟨ GCM.⋄ · param (# 2) ； param ((pvar here) ⊕ # 1) ╎ wkext-wk wkext-id ╎ GCM.◻ ⟩
   _ = refl
 
   ex5≈ex6 : ε ⊢ᶜ ex5 ≈ ex6 ∶ `𝓅

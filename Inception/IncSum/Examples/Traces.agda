@@ -32,7 +32,7 @@ trace = inc (inc (inc (rec (var 0) (param (emitᵖ login))) (tag read)) (tag wri
 _ : proj₁ (proj₂ (execᴹ trace)) ≡ paramᵛ ((emitᵖ login ⧺ emitᵖ read) ⧺ emitᵖ write)
 _ = refl
 
-_ : proj₁ (execᴳ trace) ≡ GCM.⟨ GCM.⋄ ； GCM.param ((emitᵖ login ⧺ emitᵖ read) ⧺ emitᵖ write) ╎ wkext-id ╎ GCM.◻ ⟩
+_ : proj₁ (execᴳ trace) ≡ GCM.⟨ GCM.⋄ ； param ((emitᵖ login ⧺ emitᵖ read) ⧺ emitᵖ write) ╎ wkext-id ╎ GCM.◻ ⟩
 _ = refl
 
 _ : PSem.⟦ unparam (proj₁ (proj₂ (execᴹ trace))) ⟧ᵖ tt ≡ login ∷ read ∷ write ∷ []
