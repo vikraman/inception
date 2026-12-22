@@ -71,8 +71,11 @@
 
 \newcommand\ostackPush[4]{\ensuremath{[ #1.#2 , #3 ] :: #4}}
 
-\newcommand{\omenvCons}{\ensuremath{\mathbin{\glsi{OMEnvCons}}}}
-\newcommand{\omenvLCons}[3]{\ensuremath{\mathbin{\glsi{OMEnvLCons}}\glsii{OMEnvLCons}#1,#2,#3\glsiii{OMEnvLCons}}}
+\newcommand{\shortmapsto}{\mathrel{\mapstochar\shortrightarrow}}
+\NewDocumentCommand{\omenvCons}{o m}{\ensuremath{\mathbin{\glsi{OMEnvCons}} \IfValueT{#1}{#1\shortmapsto}} #2}
+%\newcommand{\omenvCons}{\ensuremath{\mathbin{\glsi{OMEnvCons}}}}
+\NewDocumentCommand{\omenvLCons}{o m m m m}{\ensuremath{\mathbin{\glsi{OMEnvLCons}}\IfValueT{#1}{#1\shortmapsto}\glsii{OMEnvLCons}#2.#3,#4,#5\glsiii{OMEnvLCons}}}     
+\newcommand{\omenvMap}{\ensuremath{\shortmapsto}}
 
 \newcommand\OSTATE[4]{\ensuremath{\langle #1\,|\,#2\,|\,#3\,|\,#4 \rangle^c}}
 \newcommand\OSTATEV[4]{\ensuremath{\langle #1\,|\,#2\,|\,#3\,|\,#4 \rangle^v}}
