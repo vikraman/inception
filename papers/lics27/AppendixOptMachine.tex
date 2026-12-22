@@ -1,27 +1,29 @@
+\gfnote{The garbage collection machine is currently under revision. It can now directly operate on values (instead of `machine values'), which has already been implemented in agda \dots}
+
 \begin{figure}[!ht]
 
-  \begin{subfigure}{0.99\linewidth}
-  \begin{mathpar}
-  % wk-epsilon
-  \inferrule
-    { }
-    { \wk{\gls{EmptyCtx}}{\gls{EmptyCtx}} }
-
-  % wk-cong
-  \inferrule
-    { \wk{\glsi{Ctx}}{\glsii{Ctx}} }
-    { \wk{\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}{\glsii{Ctx} \ctxCons \glsii{Var} : \glsii{Type}} }
-
-  % wk-wk
-  \inferrule
-    { \wk{\glsi{Ctx}}{\glsii{Ctx}} }
-    { \wk{\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}{\glsii{Ctx}} }
-  \end{mathpar}
-  \caption{Weakenings}
-  \label{fig:wk-intro}
-  \end{subfigure}
-
-  \begin{subfigure}{0.99\linewidth}
+%  \begin{subfigure}{0.99\linewidth}
+%  \begin{mathpar}
+%  % wk-epsilon
+%  \inferrule
+%    { }
+%    { \wk{\gls{EmptyCtx}}{\gls{EmptyCtx}} }
+%
+%  % wk-cong
+%  \inferrule
+%    { \wk{\glsi{Ctx}}{\glsii{Ctx}} }
+%    { \wk{\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}{\glsii{Ctx} \ctxCons \glsii{Var} : \glsii{Type}} }
+%
+%  % wk-wk
+%  \inferrule
+%    { \wk{\glsi{Ctx}}{\glsii{Ctx}} }
+%    { \wk{\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}{\glsii{Ctx}} }
+%  \end{mathpar}
+%  \caption{Weakenings}
+%  \label{fig:wk-intro}
+%  \end{subfigure}
+%
+%  \begin{subfigure}{0.99\linewidth}
   \begin{mathpar}
   % wkext-id
   \inferrule
@@ -33,11 +35,11 @@
     { \wkext{\glsi{Ctx}}{\glsii{Ctx}} }
     { \wkext{\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}{\glsii{Ctx}} }
   \end{mathpar}
-  \caption{Context extensions}
-  \label{fig:wkext-intro}
-  \end{subfigure}
+%  \caption{Context extensions}
+%  \label{fig:wkext-intro}
+%  \end{subfigure}
 
-\caption{Weakenings and context extensions}
+\caption{Context extensions}
 \label{fig:wk}
 \end{figure}
 
@@ -45,51 +47,51 @@
 
 \begin{figure}[!ht]
 
-  \begin{subfigure}{0.97\linewidth}
-    \begin{mathpar}
-      % unit
-      \inferrule
-        { }
-        { \omvalJudge{\glsi{Ctx}}{\omvalUnit}{\tyUnit} }
-
-      % dat
-      \inferrule
-        { \datJudge{\glsi{data}} }
-        { \omvalJudge{\glsi{Ctx}}{\omvalDat{\glsi{data}}}{\gls{ParamType}} }
-
-      % var
-      \inferrule
-        { \memJudge{\glsi{Var}}{\glsi{Ctx}}{\glsi{Type}} }
-        { \omvalJudge{\glsi{Ctx}}{\omvalVar{\glsi{Var}}}{\glsi{Type}} }
-
-      % pair
-      \inferrule
-        {
-          \omvalJudge{\glsi{Ctx}}{\glsi{OMVal}}{\glsi{Type}}\\
-          \omvalJudge{\glsi{Ctx}}{\glsii{OMVal}}{\glsii{Type}}
-        }
-        { \omvalJudge{\glsi{Ctx}}{\omvalPair{\glsi{OMVal}}{\glsii{OMVal}}}{\tyProd{\glsi{Type}}{\glsii{Type}}} }
-
-      % inl
-      \inferrule
-        { \omvalJudge{\glsi{Ctx}}{\glsi{OMVal}}{\glsi{Type}} }
-        { \omvalJudge{\glsi{Ctx}}{\omvalInl[{\glsii{Type}}]{\glsi{OMVal}}}{\tySum{\glsi{Type}}{\glsii{Type}}} }
-
-      % inr
-      \inferrule
-        { \omvalJudge{\glsi{Ctx}}{\glsi{OMVal}}{\glsii{Type}} }
-        { \omvalJudge{\glsi{Ctx}}{\omvalInr[{\glsi{Type}}]{\glsi{OMVal}}}{\tySum{\glsi{Type}}{\glsii{Type}}} }
-
-      % lam
-      \inferrule
-        {
-          \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}{\glsi{Comp}}{\glsii{Type}}
-        }
-        { \omvalJudge{\glsi{Ctx}}{\omvalLam{\glsi{Comp}}}{\tyArrow{\glsi{Type}}{\glsii{Type}}} }
-    \end{mathpar}
-    \caption{Open machine values}
-    \label{fig:omval-intro}
-  \end{subfigure}
+%  \begin{subfigure}{0.97\linewidth}
+%    \begin{mathpar}
+%      % unit
+%      \inferrule
+%        { }
+%        { \omvalJudge{\glsi{Ctx}}{\omvalUnit}{\tyUnit} }
+%
+%      % dat
+%      \inferrule
+%        { \datJudge{\glsi{data}} }
+%        { \omvalJudge{\glsi{Ctx}}{\omvalDat{\glsi{data}}}{\gls{ParamType}} }
+%
+%      % var
+%      \inferrule
+%        { \memJudge{\glsi{Var}}{\glsi{Ctx}}{\glsi{Type}} }
+%        { \omvalJudge{\glsi{Ctx}}{\omvalVar{\glsi{Var}}}{\glsi{Type}} }
+%
+%      % pair
+%      \inferrule
+%        {
+%          \omvalJudge{\glsi{Ctx}}{\glsi{OMVal}}{\glsi{Type}}\\
+%          \omvalJudge{\glsi{Ctx}}{\glsii{OMVal}}{\glsii{Type}}
+%        }
+%        { \omvalJudge{\glsi{Ctx}}{\omvalPair{\glsi{OMVal}}{\glsii{OMVal}}}{\tyProd{\glsi{Type}}{\glsii{Type}}} }
+%
+%      % inl
+%      \inferrule
+%        { \omvalJudge{\glsi{Ctx}}{\glsi{OMVal}}{\glsi{Type}} }
+%        { \omvalJudge{\glsi{Ctx}}{\omvalInl[{\glsii{Type}}]{\glsi{OMVal}}}{\tySum{\glsi{Type}}{\glsii{Type}}} }
+%
+%      % inr
+%      \inferrule
+%        { \omvalJudge{\glsi{Ctx}}{\glsi{OMVal}}{\glsii{Type}} }
+%        { \omvalJudge{\glsi{Ctx}}{\omvalInr[{\glsi{Type}}]{\glsi{OMVal}}}{\tySum{\glsi{Type}}{\glsii{Type}}} }
+%
+%      % lam
+%      \inferrule
+%        {
+%          \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}{\glsi{Comp}}{\glsii{Type}}
+%        }
+%        { \omvalJudge{\glsi{Ctx}}{\omvalLam{\glsi{Comp}}}{\tyArrow{\glsi{Type}}{\glsii{Type}}} }
+%    \end{mathpar}
+%    \caption{Open machine values}
+%    \label{fig:omval-intro}
+%  \end{subfigure}
 
   \begin{subfigure}{0.97\linewidth}
     \begin{mathpar}
@@ -102,9 +104,9 @@
       \inferrule
         {
           \omenvJudge{\glsi{Ctx}}{\glsi{OMEnv}}\\
-          \omvalJudge{\glsi{Ctx}}{\glsi{OMVal}}{\glsi{Type}}
+          \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\glsi{Type}}
         }
-        { \omenvJudge{\glsi{Ctx} \ctxCons {\glsi{Var}} : {\glsi{Type}}}{\glsi{OMEnv} \omenvCons \glsi{OMVal}} }
+        { \omenvJudge{\glsi{Ctx} \ctxCons {\glsi{Var}} : {\glsi{Type}}}{\glsi{OMEnv} \omenvCons \glsi{Pure}} }
 
       % jump-cons
       \inferrule
@@ -140,7 +142,7 @@
     \label{fig:ocstack-intro}
   \end{subfigure}
 
-\caption{Introduction rules for open machine values, machine environments and continuation stacks of the optimised machine}
+\caption{Introduction rules for machine environments and continuation stacks of the optimised machine}
 \label{fig:omachine-data}
 \end{figure}
 
@@ -152,11 +154,11 @@
     \inferrule
       {
         \omenvJudge{\glsi{Ctx}}{\glsi{MEnv}}\\
-        \omvalJudge{\glsi{Ctx}}{\glsi{OMVal}}{\glsi{Type}}\\
+        \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\glsi{Type}}\\
         \wkextJudge{\glsi{wkextSymb}}{\wkext{\glsi{Ctx}}{\glsii{Ctx}}}\\
         \ostackJudge{\glsii{Ctx}}{\glsi{Stack}}{\glsi{Type}}
       }
-      { \ostateJudge{\OSTATEV{\glsi{MEnv}}{\glsi{OMVal}}{\glsi{wkextSymb}}{\glsi{Stack}}} }
+      { \ostateJudge{\OSTATEV{\glsi{MEnv}}{\glsi{Pure}}{\glsi{wkextSymb}}{\glsi{Stack}}} }
 
     % term-state
     \inferrule
