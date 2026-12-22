@@ -1,3 +1,4 @@
+\begin{code}
 open import Inception.Param.Theory using (Theory)
 
 module Inception.Param (Ty : Set) (𝓅 : Ty) (𝕋 : Theory) where
@@ -15,11 +16,17 @@ open Theory 𝕋
 --------------------------------------------------------------------------
 -- parameter terms
 
+\end{code}
+%<*Param>
+\begin{code}
 syntax Param Γ = Γ ⊢ᵖ
 
 data Param (Γ : Ctx) : Set where
   pvar : (i : Γ ∋ 𝓅) → Γ ⊢ᵖ
   pop  : (o : Op) → Vec (Γ ⊢ᵖ) (ar o) → Γ ⊢ᵖ
+\end{code}
+%</Param>
+\begin{code}
 
 private
   variable
@@ -219,3 +226,4 @@ module _ {P : Ty → Set} (f : P 𝓅 → Δ ⊢ᵖ) (θ : Sub P Γ) where
     sub-ps-≈ : Γ ⊢ᵖˢ ts ≈ us → Δ ⊢ᵖˢ sub-ps f θ ts ≈ sub-ps f θ us
     sub-ps-≈ []-cong      = []-cong
     sub-ps-≈ (∷-cong p q) = ∷-cong (sub-p-≈ p) (sub-ps-≈ q)
+\end{code}
