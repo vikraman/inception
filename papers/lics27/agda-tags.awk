@@ -34,6 +34,7 @@ BEGIN {
     pair("β", "$\\beta$")
     pair("δ", "$\\delta$")
     pair("φ", "$\\varphi$")
+    pair("ψ", "$\\psi$")
     pair("Ψ", "$\\Psi$")
     pair("π", "$\\pi$")
     pair("ρ", "$\\rho$")

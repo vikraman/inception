@@ -737,20 +737,23 @@ lam-to-comp (γ · lam M) (var here) = wk-comp (wk-cong (wk-wk wk-id)) M
 lam-to-comp (γ · var i) (var here) = wk-comp (wk-cong (Wk.wk-wk wk-id)) (lam-to-comp γ (var i))
 lam-to-comp (γ ·﹝ M ╎ p ╎ K ﹞) (var (there i)) = wk-comp (wk-cong (Wk.wk-wk wk-id)) (lam-to-comp γ (var i))
 
+\end{code}
+%<*EvalApp>
+\begin{code}
 eval-app : MEnv Γ → Γ ⊢ᵛ (X `⇒ Y) → Γ ⊢ᵛ X
            → {π : Γ ⊇ Δ} → WkExt π → CStack Δ Y → CState
 eval-app γ V W p K =
   let
-    v = eval-gc γ p V
-    w = eval-gc γ p W
-    M = lam-to-comp (ψ-gc v) (result v)
+    v = eval-gc γ p V ; w = eval-gc γ p W
     m = squash-env (split v) (split w)
+    M = wk-comp (wk-cong (π-part₂ (lhs-split m))) (lam-to-comp (ψ-gc v) (result v))
     δ = proj₁ (gc γ (p-part₂ (mid-split m)))
     W₁ = wk-val (π-part₂ (rhs-split m)) (result w)
   in
-  ⟨ δ · W₁ ╎ wk-comp (wk-cong (π-part₂ (lhs-split m))) M ╎ wkext-wk (p-part₁ (mid-split m)) ╎ K ⟩ᶜ
-
---------------------------------------------------------------------------
+  ⟨ δ · W₁ ╎ M ╎ wkext-wk (p-part₁ (mid-split m)) ╎ K ⟩ᶜ
+\end{code}
+%</EvalApp>
+\begin{code}
 
 eval→-helper : (W : Γ ⊢ᵛ X) → (γ : MEnv Γ) → {π : Γ ⊇ Δ} → (p : WkExt π) → (K : CStack Δ X) → CState
 eval→-helper W γ p K =
@@ -802,7 +805,10 @@ data _→ᶜ_ : CState → CState → Set where
 
   eval→ :    {W : Γ ⊢ᵛ X} {γ : MEnv Γ} {π : Γ ⊇ Δ} {p : WkExt π} {K : CStack Δ X}
              -------------------------------------------
-             →  ⟨ γ ╎ return W ╎ p ╎ K ⟩ᶜ →ᶜ eval→-helper W γ p K
+             →  let
+                  a = eval-gc γ p W ; W₁ = result a ; δ = ψ-gc a ; r = p-part₁ (split a)
+                in
+                ⟨ γ ╎ return W ╎ p ╎ K ⟩ᶜ →ᶜ ⟨ δ ╎ W₁ ╎ r ╎ K ⟩ᵛ
 
   return→ :  {W : Γ ⊢ᵛ X} {M : (Δ ∙ X) ⊢ᶜ Y} {γ : MEnv Γ} {Ψ : Ctx} {K : CStack Ψ Y}
              {π : Γ ⊇ Δ} {p : WkExt π} {π₁ : Δ ⊇ Ψ} {p₁ : WkExt π₁}
@@ -830,21 +836,19 @@ data _→ᶜ_ : CState → CState → Set where
              -------------------------------------------------------------
              →  let
                   p₁ = wkext-wk (wkext-wk p)
-                  W₁ = eval₁ W γ
-                  W₂ = wk-val (wk-wk wk-id) (eval₂ W γ)
+                  W₁ = eval₁ W γ ; W₂ = wk-val (wk-wk wk-id) (eval₂ W γ)
                 in
                 ⟨ γ ╎ pm W M ╎ p ╎ K ⟩ᶜ →ᶜ ⟨ γ · W₁ · W₂ ╎ M ╎ p₁ ╎ K ⟩ᶜ
 
-  case→ :    {V : Γ ⊢ᵛ (X `+ Y)} {γ : MEnv Γ}
-             {M : (Γ ∙ X) ⊢ᶜ Z} {N : (Γ ∙ Y) ⊢ᶜ Z}
-             {π : Γ ⊇ Δ} {p : WkExt π} {K : CStack Δ Z}
+  case→ :    {V : Γ ⊢ᵛ (X `+ Y)} {γ : MEnv Γ} {M : (Γ ∙ X) ⊢ᶜ Z}
+             {N : (Γ ∙ Y) ⊢ᶜ Z} {π : Γ ⊇ Δ} {p : WkExt π} {K : CStack Δ Z}
              -------------------------------------------------------------
              →  ⟨ γ ╎ case V M N ╎ p ╎ K ⟩ᶜ →ᶜ eval-case γ V M N p K
 
   app→ :     {V : Γ ⊢ᵛ (X `⇒ Y)} {W : Γ ⊢ᵛ X} {γ : MEnv Γ}
              {π : Γ ⊇ Δ} {p : WkExt π} {K : CStack Δ Y}
              ----------------------------------------------------------------
-             →  ⟨ γ ╎ app V W ╎ p ╎ K ⟩ᶜ →ᶜ eval-app γ V W p K
+             →   ⟨ γ ╎ app V W ╎ p ╎ K ⟩ᶜ →ᶜ eval-app γ V W p K
 \end{code}
 %</CTrans>
 \begin{code}
