@@ -131,35 +131,6 @@
 
   \begin{subfigure}{0.99\linewidth}
   \begin{mathpar}
-  % op-apply
-  \inferrule
-    { \opJudge{\gls{op}}\\
-      \datJudge{{\glsi{data}}_1} \;\ldots\; \datJudge{{\glsi{data}}_n} }
-    { \eqPure{\glsi{Ctx}}{\tmOp{\gls{op}}{{\glsi{data}}_1, \ldots, {\glsi{data}}_n}}{\tmDat{\applyFunc{\gls{op}}{{\glsi{data}}_1, \ldots, {\glsi{data}}_n}}}{\gls{ParamType}} }
-  \end{mathpar}
-  \caption{Data rule for operations}
-  \label{fig:eq-data}
-  \end{subfigure}
-
-  \begin{subfigure}{0.99\linewidth}
-  \begin{mathpar}
-  \inferrule
-    { }
-    { \eqArgs{\glsi{Ctx}}{()}{()} }
-
-  \inferrule
-    { \eqArgs{\glsi{Ctx}}{({\glsi{Pure}}_1, \ldots, {\glsi{Pure}}_n)}{({\glsii{Pure}}_1, \ldots, {\glsii{Pure}}_n)} \\
-      \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_{n + 1}}{\gls{ParamType}}\\
-      \pJudge{\glsi{Ctx}}{{\glsii{Pure}}_{n + 1}}{\gls{ParamType}}\\
-      \eqPure{\glsi{Ctx}}{{\glsi{Pure}}_{n + 1}}{{\glsii{Pure}}_{n + 1}}{\gls{ParamType}} }
-    { \eqArgs{\glsi{Ctx}}{({\glsi{Pure}}_1, \ldots, {\glsi{Pure}}_n, {\glsi{Pure}}_{n + 1})}{({\glsii{Pure}}_1, \ldots, {\glsii{Pure}}_n, {\glsii{Pure}}_{n + 1})} }
-  \end{mathpar}
-  \caption{Congruence of argument tuples}
-  \label{fig:eq-args-cong}
-  \end{subfigure}
-
-  \begin{subfigure}{0.99\linewidth}
-  \begin{mathpar}
   \inferrule
     { \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}{{\glsi{Comp}}_1}{\glsii{Type}}\\
       \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}{{\glsi{Comp}}_2}{\glsii{Type}} }
@@ -181,11 +152,6 @@
     { \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_1}{\glsii{Type}}\\
       \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_2}{\glsii{Type}} }
     { \eqPure{\glsi{Ctx}}{\tmInr[{\glsi{Type}}]{{\glsi{Pure}}_1}}{\tmInr[{\glsi{Type}}]{{\glsi{Pure}}_2}}{\tySum{\glsi{Type}}{\glsii{Type}}} }
-
-  \inferrule
-    { \opJudge{\gls{op}}\\
-      \eqArgs{\glsi{Ctx}}{({\glsi{Pure}}_1, \ldots, {\glsi{Pure}}_n)}{({\glsii{Pure}}_1, \ldots, {\glsii{Pure}}_n)} }
-    { \eqPure{\glsi{Ctx}}{\tmOp{\gls{op}}{{\glsi{Pure}}_1, \ldots, {\glsi{Pure}}_n}}{\tmOp{\gls{op}}{{\glsii{Pure}}_1, \ldots, {\glsii{Pure}}_n}}{\gls{ParamType}} }
 
   \inferrule
     { \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_1}{\glsi{Type}}\\

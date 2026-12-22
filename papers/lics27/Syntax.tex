@@ -3,11 +3,12 @@
   \begin{align*}
     \text{Types:} && \glsi{Type}, \glsii{Type}, \glsiii{Type} &:=\;
     \ldots \mid \gls{LabelType} \mid \gls{ParamType}\\
-    \text{Pure terms:} && \glsi{Pure}, \glsii{Pure} &:=\; 
-    \ldots \mid \tmDat{\gls{data}} \mid 
-    \tmOp{\gls{op}}{{\glsi{Pure}}_1 ,\, \dots ,\, {\glsi{Pure}}_{\opArity{\gls{op}}}} 
+    \text{Data:} && \glsi{data} &:=\; 
+    \glsi{Var} \mid \tmOp{\gls{op}}{{\glsi{data}}_1 ,\, \dots ,\, {\glsi{data}}_{\opArity{\gls{op}}}} \\
+    \text{Values:} && \glsi{Pure}, \glsii{Pure} &:=\; 
+    \ldots \mid \tmDat{\gls{data}}
     \\
-    \text{Effectful terms:} && \glsi{Comp}, \glsii{Comp} &:=\; 
+    \text{Computations:} && \glsi{Comp}, \glsii{Comp} &:=\; 
     \ldots \mid
          \gls{RecOp}_X (\glsi{Pure}, \glsii{Pure}) \mid
          \gls{IncOp}_{\glsi{Type}} (\glsi{Var}.\glsi{Comp}, \glsii{Var}.\glsii{Comp}) 
@@ -20,21 +21,22 @@
   \begin{mathpar}
 
     \inferrule
+      {\memJudge{\glsi{Var}}{\glsi{Ctx}}{\gls{ParamType}}}
+      {\paramJudge{\glsi{Ctx}}{\glsi{Var}}}
+
+    \inferrule
+      {\gls{op} \in \gls{Ops} \\
+      \paramJudge{\glsi{Ctx}}{{\glsi{data}}_1} \, \dots \,
+    \paramJudge{\glsi{Ctx}}{{\glsi{data}}_{\opArity{\gls{op}}}} }
+      {\paramJudge{\glsi{Ctx}}{\tmOp{\gls{op}}{{\glsi{data}}_1 ,\, \dots ,\, {\glsi{data}}_{\opArity{\gls{op}}}}} }
+
+    \inferrule
       {\gls{data} \in \gls{Data}}
       {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \tmDat{\gls{data}} 
        \colon \gls{ParamType}}
 
-    \inferrule
-      {\gls{op} \in \gls{Ops} \\ (\glsi{Ctx} \mathbin{\glsi{PureJudge}}
-        {\glsi{Pure}}_1 \colon \gls{ParamType} ,\, \dots ,\,  \glsi{Ctx}
-        \mathbin{\glsi{PureJudge}} {\glsi{Pure}}_
-        {\opArity{\gls{op}}} \colon \gls{ParamType})}
-      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} 
-        \tmOp{\gls{op}}{{\glsi{Pure}}_1 ,\, \dots ,\, {\glsi{Pure}}_{\opArity{\gls{op}}}} 
-        \colon \gls{ParamType}}
-
   \end{mathpar}
-  \caption{Typing rules for pure terms (values)}
+  \caption{Additional typing rules for data and values}
   \label{fig:inc-terms-b}
 \end{subfigure}
 
@@ -58,13 +60,15 @@
         \colon \glsi{Type}}
 
   \end{mathpar}
-  \caption{Typing rules for effectful terms (computations)}
+  \caption{Additional typing rules for effectful terms (computations)}
   \label{fig:inc-terms-c}
 \end{subfigure}
 
 \caption{Inception calculus}
 \label{fig:inc-terms}
 \end{figure}
+
+\gfnote{This section is currently under revision. Data/Parameters has its own typing judgement now. The typing rules have been updated; the text needs to be updated accordingly.}
 
 The inception calculus is an extension of the fine-grained base calculus presented in \Cref{sec:BackgroundEffCalc}.
 It is parametrised by a tuple $(\gls{Data}, \gls{Ops}, \glsii{arity}, \glsiii{opsem})$, where \gls{Data} is a set of data, \gls{Ops} a set of operators, $\glsii{arity} : \gls{Ops} \to \mathbb{N}$ an arity function and $\glsiii{opsem}$ assigns to each $\gls{op} \in \gls{Ops}$, an interpretation $\opSem{\gls{op}} : {\gls{Data}}^{\opArity{\gls{op}}} \to \gls{Data}$.
