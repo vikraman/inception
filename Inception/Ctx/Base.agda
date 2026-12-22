@@ -1,5 +1,7 @@
 module Inception.Ctx.Base (Ty : Set) where
 
+open import Agda.Builtin.FromNat using (Number)
+open import Data.Nat using (ℕ; zero; suc)
 import Relation.Binary.PropositionalEquality as Eq
 open Eq using (_≡_; refl)
 
@@ -23,3 +25,26 @@ data _∋_ : Ctx → Ty → Set where
 
 there-injective : {i j : Γ ∋ X} → there {Y = Y} i ≡ there j → i ≡ j
 there-injective refl = refl
+
+--------------------------------------------------------------------------
+-- variables as numerals
+
+data Fits : Ctx → Ty → ℕ → Set where
+  fits-here  : Fits (Γ ∙ X) X zero
+  fits-there : {n : ℕ} → Fits Γ X n → Fits (Γ ∙ Y) X (suc n)
+
+fits-mem : {n : ℕ} → Fits Γ X n → Γ ∋ X
+fits-mem fits-here      = here
+fits-mem (fits-there p) = there (fits-mem p)
+
+instance
+  fits-here-inst : {Γ : Ctx} {X : Ty} → Fits (Γ ∙ X) X zero
+  fits-here-inst = fits-here
+
+  fits-there-inst : {Γ : Ctx} {X Y : Ty} {n : ℕ} → {{Fits Γ X n}} → Fits (Γ ∙ Y) X (suc n)
+  fits-there-inst {{p}} = fits-there p
+
+instance
+  number-∋ : {Γ : Ctx} {X : Ty} → Number (Γ ∋ X)
+  number-∋ {Γ} {X} .Number.Constraint n = Fits Γ X n
+  number-∋ .Number.fromNat n {{p}}      = fits-mem p

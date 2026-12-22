@@ -1,5 +1,7 @@
 module Inception.Prelude where
 
+open import Agda.Builtin.FromNat public
+  using (Number; fromNat)
 open import Data.Empty public
   using (⊥)
 open import Data.Nat public
@@ -20,6 +22,14 @@ open import Relation.Binary.PropositionalEquality public
 open ≡-Reasoning
 
 {-# BUILTIN REWRITE _≡_ #-}
+
+--------------------------------------------------------------------------
+-- numerals
+
+instance
+  number-ℕ : Number ℕ
+  number-ℕ .Number.Constraint _ = ⊤
+  number-ℕ .Number.fromNat n    = n
 
 --------------------------------------------------------------------------
 -- equality

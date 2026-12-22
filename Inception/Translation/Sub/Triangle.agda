@@ -1,18 +1,20 @@
-module Inception.Translation.Sub.Triangle where
+open import Inception.Param.Theory using (Theory; Model)
 
-import Inception.LamLamBar.Syntax as L
+module Inception.Translation.Sub.Triangle (𝕋 : Theory) where
+
+import Inception.LamLamBar.Syntax 𝕋 as L
 open import Inception.Prelude
 import Inception.Sub.Syntax as I
-import Inception.SystemL.Equations as E
-import Inception.SystemL.Syntax as S
+import Inception.SystemL.Equations 𝕋 as E
+import Inception.SystemL.Syntax 𝕋 as S
 import Inception.Translation.LamLamBar.SystemL
 import Inception.Translation.Sub.LamLamBar
 import Inception.Translation.Sub.SystemL
 
 private
-  module LS = Inception.Translation.LamLamBar.SystemL
-  module IL = Inception.Translation.Sub.LamLamBar
-  module IS = Inception.Translation.Sub.SystemL
+  module LS = Inception.Translation.LamLamBar.SystemL 𝕋
+  module IL = Inception.Translation.Sub.LamLamBar 𝕋
+  module IS = Inception.Translation.Sub.SystemL 𝕋
 
 --------------------------------------------------------------------------
 -- types and contexts

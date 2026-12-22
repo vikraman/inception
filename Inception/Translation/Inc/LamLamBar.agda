@@ -1,6 +1,9 @@
-open import Inception.LamLamBar.Syntax
+import Inception.LamLamBar.Syntax as Syntax using (Ty)
+open import Inception.Param.Theory using (Theory; Model)
 
-module Inception.Translation.Inc.LamLamBar (𝒫 : Ty) where
+module Inception.Translation.Inc.LamLamBar (𝕋 : Theory) (𝒫 : Syntax.Ty 𝕋) where
+
+open import Inception.LamLamBar.Syntax 𝕋
 
 import Inception.Inc.CPS
 import Inception.Inc.Syntax as I
@@ -44,10 +47,10 @@ mutual
 --------------------------------------------------------------------------
 -- semantics
 
-module _ (R : Set) where
+module _ (𝔐 : Model 𝕋) (R : Set) where
 
   private
-    module LC = Inception.LamLamBar.CPS R
+    module LC = Inception.LamLamBar.CPS 𝕋 𝔐 R
     module IC = Inception.Inc.CPS LC.⟦ 𝒫 ⟧ R
     module LS = Sem LC.⟦_⟧
     module IS = I.Sem IC.⟦_⟧

@@ -1,6 +1,8 @@
-open import Inception.SystemL.Syntax
+open import Inception.Param.Theory using (Theory; Model)
 
-module Inception.Bisim.Sub.SystemL where
+module Inception.Bisim.Sub.SystemL (𝕋 : Theory) where
+
+open import Inception.SystemL.Syntax 𝕋
 
 open import Inception.Prelude
 open import Inception.Rewriting
@@ -8,11 +10,11 @@ import Inception.Sub.Machine
 import Inception.Sub.Semantics
 import Inception.Sub.Syntax as I
 import Inception.SystemL.CBV
-open import Inception.SystemL.SN
+open import Inception.SystemL.SN 𝕋
   using ( _↦_; _↦*_; ↦-det; ↦*→≈; fst-step; snd-step; pass-step
         ; catch-red; throw-red; lett-red; applyL-red; projFst-red; projSnd-red; frame-red; lam-red )
   renaming (eval to evalᴸ)
-open import Inception.Translation.Sub.SystemL
+open import Inception.Translation.Sub.SystemL 𝕋
 
 module _ {ℛ : I.Ty} where
 
@@ -218,10 +220,10 @@ module _ {ℛ : I.Ty} where
   ------------------------------------------------------------------------
   -- semantics
 
-  module _ (P R : Set) where
+  module _ (𝔐 : Model 𝕋) (R : Set) where
 
     private
-      module LC = Inception.SystemL.CBV P R
+      module LC = Inception.SystemL.CBV 𝕋 𝔐 R
       module IC = Inception.Sub.Semantics R
 
     -- the Sub CPS denotation of M returns the denotation of the machine result to k
@@ -235,7 +237,7 @@ module _ {ℛ : I.Ty} where
                → IC.⟦ M ⟧ᶜ tt k ≡ k (LC.⟦ ⟦ M.exec M .proj₂ .proj₁ ⟧ⱽ ⟧ᵛ (tt , [ (λ ()) , k ]′))
     exec-sound M k = begin
         IC.⟦ M ⟧ᶜ tt k
-      ≡⟨ ⟦_⟧ᶜ-coh P R M tt κ k ⟨
+      ≡⟨ ⟦_⟧ᶜ-coh 𝔐 R M tt κ k ⟨
         LC.⟦ cut ⟦ ℛ ⟧ ⟦ M ⟧ᶜ (covar here) ⟧ᶜ (tt , κ)
       ≡⟨ cong-app (LC.eqCmd (↦*→≈ (exec-coh M))) (tt , κ) ⟩
         LC.⟦ cut ⟦ ℛ ⟧ (ret ⟦ M.exec M .proj₂ .proj₁ ⟧ⱽ) (covar here) ⟧ᶜ (tt , κ)

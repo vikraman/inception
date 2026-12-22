@@ -1,11 +1,12 @@
 \begin{code}
 {-# OPTIONS --no-postfix-projections #-}
 
-open import Inception.IncSum.Data
+open import Inception.Param.Theory using (Theory; Model)
 
-module Inception.IncSum.Semantics (𝒜 : Alg) (R : Set) where
+module Inception.IncSum.Semantics (𝕋 : Theory) (𝔐 : Model 𝕋) (R : Set) where
 
-open import Inception.IncSum.Syntax 𝒜
+import Inception.Inc.Alg as A
+open import Inception.IncSum.Syntax 𝕋
 open import Inception.Prelude
 open import Inception.Rewriting
 
@@ -47,8 +48,8 @@ open Monad (K[_]-Monad {x = 0ℓ} R) using (η; _*)
 ⟦ X `× Y ⟧ = ⟦ X ⟧ × ⟦ Y ⟧
 ⟦ X `+ Y ⟧ = ⟦ X ⟧ ⊎ ⟦ Y ⟧
 ⟦ X `⇒ Y ⟧ = ⟦ X ⟧ → K ⟦ Y ⟧
-⟦ `ℓ ⟧ = 𝒟 → R
-⟦ `𝓅 ⟧ = 𝒟
+⟦ `ℓ ⟧ = Model.𝒟 𝔐 → R
+⟦ `𝓅 ⟧ = Model.𝒟 𝔐
 
 \end{code}
 %</SemTy>
@@ -57,6 +58,9 @@ open Monad (K[_]-Monad {x = 0ℓ} R) using (η; _*)
 \begin{code}
 
 open Sem ⟦_⟧
+open Model 𝔐 using (𝒟)
+
+open import Inception.Param.Sem Ty `𝓅 𝕋 ⟦_⟧ 𝔐 (λ x → x)
 
 \end{code}
 %</SemCtx>
@@ -68,16 +72,10 @@ open Sem ⟦_⟧
 \begin{code}
 
 recK : {X : Set} → R ^ 𝒟 × 𝒟 → K X
-recK (k , p) _ = k p
+recK {X} = A.Alg[_,_].rec (A.K[ R ]-Alg 𝒟 X)
 
 incK : {X : Set} → (R ^ 𝒟 → K X) × (𝒟 → K X) → K X
-incK (f , g) k = f (λ p → g p k) k
-
-arg-sem : ⟦ Γ ⟧ˣ → {n : ℕ} → Vec (Γ ⊢ᵛ `𝓅) n → Vec 𝒟 n
-arg-sem e [] = []
-arg-sem e (var i ∷ a) = ⟦ i ⟧ᵐ e ∷ (arg-sem e a)
-arg-sem e (dat D ∷ a) = D ∷ (arg-sem e a)
-arg-sem e (op o args ∷ a) = Alg.apply 𝒜 o (arg-sem e args) ∷ (arg-sem e a)
+incK {X} = A.Alg[_,_].inc (A.K[ R ]-Alg 𝒟 X)
 
 mutual
 
@@ -88,8 +86,7 @@ mutual
   ⟦ inl V ⟧ᵛ ρ = inj₁ (⟦ V ⟧ᵛ ρ)
   ⟦ inr V ⟧ᵛ ρ = inj₂ (⟦ V ⟧ᵛ ρ)
   ⟦ unit ⟧ᵛ = const tt
-  ⟦ dat D ⟧ᵛ = const D
-  ⟦ op o a ⟧ᵛ e = (apply o (arg-sem e a))
+  ⟦ param t ⟧ᵛ = ⟦ t ⟧ᵖ
 
   ⟦_⟧ᶜ : Γ ⊢ᶜ X → ⟦ Γ ⟧ˣ → K ⟦ X ⟧
   ⟦ return W ⟧ᶜ = ⟦ W ⟧ᵛ ； η
@@ -125,10 +122,6 @@ app-lam-sem-eq : (γ : ⟦ Γ ⟧ˣ) → (k : (⟦ Y ⟧ → R)) → (M : (Γ �
 app-lam-sem-eq γ k M V = refl
 
 mutual
-  evalArgs : {n : ℕ} → Vec (Γ ⊢ᵛ `𝓅) n → ⟦ Γ ⟧ˣ → Vec 𝒟 n
-  evalArgs [] e = []
-  evalArgs (W ∷ a) e = evalVal W e ∷ evalArgs a e
-
   evalVal : Γ ⊢ᵛ X → ⟦ Γ ⟧ˣ → ⟦ X ⟧
   evalVal (var i) γ =
     ⟦ i ⟧ᵐ γ
@@ -140,8 +133,7 @@ mutual
   evalVal (inr V) γ = inj₂ (evalVal V γ)
   evalVal unit γ = tt
 
-  evalVal (dat V) γ = V
-  evalVal (op o a) γ = apply o (evalArgs a γ)
+  evalVal (param t) γ = ⟦ t ⟧ᵖ γ
 
   evalComp :  Γ ⊢ᶜ X → ⟦ Γ ⟧ˣ × (⟦ X ⟧ → R) → R
   evalComp (return W) (γ , k) =
@@ -171,12 +163,6 @@ mutual
 -- coherences
 mutual
 
-  wk-args-coh : (e : ⟦ Γ ⟧ˣ) → (π : Γ ⊇ Δ) → {n : ℕ} → (a : Vec (Δ ⊢ᵛ `𝓅) n) → arg-sem e (wk-args π a) ≡ arg-sem (⟦ π ⟧ʷ e) a
-  wk-args-coh e π [] = refl
-  wk-args-coh e π (var i ∷ args) = cong₂ _∷_ (cong-app (wk-mem-coh π i) e) (wk-args-coh e π args)
-  wk-args-coh e π (dat D ∷ args) = cong (D ∷_) (wk-args-coh e π args)
-  wk-args-coh e π (op o args₁ ∷ args) = cong₂ _∷_ (cong (Alg.apply 𝒜 o) (wk-args-coh e π args₁)) (wk-args-coh e π args)
-
   wk-val-coh : (π : Γ ⊇ Δ) (W : Δ ⊢ᵛ X) → ⟦ wk-val π W ⟧ᵛ ≡ (⟦ π ⟧ʷ ； ⟦ W ⟧ᵛ)
   wk-val-coh π (var i) rewrite wk-mem-coh π i = refl
   wk-val-coh π (lam M) rewrite wk-comp-coh (wk-cong π) M = refl
@@ -184,8 +170,7 @@ mutual
   wk-val-coh π (inl V) rewrite wk-val-coh π V = refl
   wk-val-coh π (inr V) rewrite wk-val-coh π V = refl
   wk-val-coh π unit = refl
-  wk-val-coh π (dat D) = refl
-  wk-val-coh π (op o a) = funext (λ e → cong (Alg.apply 𝒜 o) (wk-args-coh e π a))
+  wk-val-coh π (param t) = funext (wk-p-coh π t)
 
   wk-comp-coh : (π : Γ ⊇ Δ) (M : Δ ⊢ᶜ X) → ⟦ wk-comp π M ⟧ᶜ ≡ (⟦ π ⟧ʷ ； ⟦ M ⟧ᶜ)
   wk-comp-coh π (return W) rewrite wk-val-coh π W = refl
@@ -230,12 +215,102 @@ wk-sem-trans (wk-wk {X = X} π) (wk-cong {X = Y} δ) γ =
        ⟦ wk-wk {X = X} (wk-trans π (wk-cong δ)) ⟧ʷ γ ∎
 wk-sem-trans (wk-wk π) (wk-wk δ) γ = wk-sem-trans π (wk-wk δ) (proj₁ γ)
 
+⟦_⟧ˢ : Γ ⊢ Δ → ⟦ Γ ⟧ˣ → ⟦ Δ ⟧ˣ
+⟦ sub-ε ⟧ˢ = const tt
+⟦ sub-ex θ V ⟧ˢ = < ⟦ θ ⟧ˢ , ⟦ V ⟧ᵛ >
+
+sub-mem-coh : (θ : Γ ⊢ Δ) (i : Δ ∋ X) → ⟦ sub-mem θ i ⟧ᵛ ≡ (⟦ θ ⟧ˢ ； ⟦ i ⟧ᵐ)
+sub-mem-coh (sub-ex θ V) here = refl
+sub-mem-coh (sub-ex θ V) (there i) rewrite sub-mem-coh θ i = refl
+{-# REWRITE sub-mem-coh #-}
+
+sub-wk-coh : (π : Γ ⊇ Δ) (θ : Δ ⊢ Ψ) → ⟦ sub-wk π θ ⟧ˢ ≡ (⟦ π ⟧ʷ ； ⟦ θ ⟧ˢ)
+sub-wk-coh π sub-ε = refl
+sub-wk-coh π (sub-ex θ V) rewrite sub-wk-coh π θ = refl
+{-# REWRITE sub-wk-coh #-}
+
+sub-id-coh : ⟦ sub-id {Γ} ⟧ˢ ≡ id
+sub-id-coh {ε} = refl
+sub-id-coh {Γ ∙ X} = funext λ { (γ , a) → cong₂ _,_ (happly (sub-id-coh {Γ}) γ) refl }
+{-# REWRITE sub-id-coh #-}
+
+toP-coh : (V : Γ ⊢ᵛ `𝓅) → ⟦ toP V ⟧ᵖ ≡ ⟦ V ⟧ᵛ
+toP-coh (var i) = refl
+toP-coh (param t) = refl
+
+mutual
+  sub-val-coh : (θ : Γ ⊢ Δ) (V : Δ ⊢ᵛ X) → ⟦ sub-val θ V ⟧ᵛ ≡ (⟦ θ ⟧ˢ ； ⟦ V ⟧ᵛ)
+  sub-val-coh θ (var i) = refl
+  sub-val-coh θ (lam M) rewrite sub-comp-coh (sub-ex (sub-wk (wk-wk wk-id) θ) (var here)) M = refl
+  sub-val-coh θ (pair V W) rewrite sub-val-coh θ V | sub-val-coh θ W = refl
+  sub-val-coh θ (inl V) rewrite sub-val-coh θ V = refl
+  sub-val-coh θ (inr V) rewrite sub-val-coh θ V = refl
+  sub-val-coh θ unit = refl
+  sub-val-coh θ (param t) = funext (sub-p-coh toP θ ⟦ θ ⟧ˢ (λ i γ → happly (toP-coh (sub-mem θ i)) γ) t)
+
+  sub-comp-coh : (θ : Γ ⊢ Δ) (M : Δ ⊢ᶜ X) → ⟦ sub-comp θ M ⟧ᶜ ≡ (⟦ θ ⟧ˢ ； ⟦ M ⟧ᶜ)
+  sub-comp-coh θ (return V) rewrite sub-val-coh θ V = refl
+  sub-comp-coh θ (pm V M) rewrite sub-val-coh θ V | sub-comp-coh (sub-ex (sub-ex (sub-wk (wk-wk (wk-wk wk-id)) θ) (var (there here))) (var here)) M = refl
+  sub-comp-coh θ (case V M N) rewrite sub-val-coh θ V | sub-comp-coh (sub-ex (sub-wk (wk-wk wk-id) θ) (var here)) M | sub-comp-coh (sub-ex (sub-wk (wk-wk wk-id) θ) (var here)) N =
+    funext λ γ → sym (distl-nat ⟦ θ ⟧ˢ ⟦ M ⟧ᶜ ⟦ N ⟧ᶜ γ (⟦ V ⟧ᵛ (⟦ θ ⟧ˢ γ)))
+  sub-comp-coh θ (push M N) rewrite sub-comp-coh θ M | sub-comp-coh (sub-ex (sub-wk (wk-wk wk-id) θ) (var here)) N = refl
+  sub-comp-coh θ (app V W) rewrite sub-val-coh θ V | sub-val-coh θ W = refl
+  sub-comp-coh θ (rec V W) rewrite sub-val-coh θ V | sub-val-coh θ W = refl
+  sub-comp-coh θ (inc M N) rewrite sub-comp-coh (sub-ex (sub-wk (wk-wk wk-id) θ) (var here)) M | sub-comp-coh (sub-ex (sub-wk (wk-wk wk-id) θ) (var here)) N = refl
+
+{-# REWRITE sub-val-coh #-}
+{-# REWRITE sub-comp-coh #-}
+
+--------------------------------------------------------------------------
+-- soundness
+
+mutual
+  eqVal : Γ ⊢ᵛ V ≈ W ∶ X → ⟦ V ⟧ᵛ ≡ ⟦ W ⟧ᵛ
+  eqVal ≈-refl = refl
+  eqVal (≈-sym p) = sym (eqVal p)
+  eqVal (≈-trans p q) = trans (eqVal p) (eqVal q)
+  eqVal (lam-cong p) = cong curry (eqComp p)
+  eqVal (pair-cong p q) = cong₂ <_,_> (eqVal p) (eqVal q)
+  eqVal (inl-cong p) rewrite eqVal p = refl
+  eqVal (inr-cong p) rewrite eqVal p = refl
+  eqVal (param-cong p) = funext (≈ᵖ-sound p)
+  eqVal (param-var i) = refl
+  eqVal (unit-eta _) = refl
+  eqVal (lam-eta _) = refl
+
+  eqComp : Γ ⊢ᶜ M ≈ N ∶ X → ⟦ M ⟧ᶜ ≡ ⟦ N ⟧ᶜ
+  eqComp ≈-refl = refl
+  eqComp (≈-sym p) = sym (eqComp p)
+  eqComp (≈-trans p q) = trans (eqComp p) (eqComp q)
+  eqComp (return-cong p) rewrite eqVal p = refl
+  eqComp (pm-cong p q) rewrite eqVal p | eqComp q = refl
+  eqComp (case-cong p q r) rewrite eqVal p | eqComp q | eqComp r = refl
+  eqComp (push-cong p q) rewrite eqComp p | eqComp q = refl
+  eqComp (app-cong p q) rewrite eqVal p | eqVal q = refl
+  eqComp (rec-cong p q) rewrite eqVal p | eqVal q = refl
+  eqComp (inc-cong p q) rewrite eqComp p | eqComp q = refl
+  eqComp (pm-beta _ _ _) = refl
+  eqComp (pm-eta V M) = refl
+  eqComp (return-beta V M) = refl
+  eqComp (return-eta _) = refl
+  eqComp (push-eta M N P) = refl
+  eqComp (lam-beta M V) = refl
+  eqComp (case-inl-beta V M N) = refl
+  eqComp (case-inr-beta V M N) = refl
+  eqComp (case-eta V M) = funext λ γ → distl-η ⟦ M ⟧ᶜ γ (⟦ V ⟧ᵛ γ)
+  eqComp (inc-weak _ N) = refl
+  eqComp (inc-subst _ _) = refl
+  eqComp (inc-ext M V) = refl
+  eqComp (inc-assoc M N P) = refl
+  eqComp (rec-push V W M) = refl
+  eqComp (inc-push M N P) = refl
+
 module TopLevel {ℛ : Ty} {k₀ : ⟦ ℛ ⟧ → R} where
 
-  open import Inception.IncSum.GCMachine 𝒜 ℛ as GCM renaming (_→ᶜ_ to _→ᴳ_)
-  open import Inception.IncSum.Machine 𝒜 ℛ as M renaming (_→ᶜ_ to _→ᴹ_; _→ᶜ*_ to _→ᴹ*_)
+  open import Inception.IncSum.GCMachine 𝕋 ℛ as GCM renaming (_→ᶜ_ to _→ᴳ_)
+  open import Inception.IncSum.Machine 𝕋 ℛ as M renaming (_→ᶜ_ to _→ᴹ_; _→ᶜ*_ to _→ᴹ*_)
 
-  open import Inception.IncSum.GCTranslation 𝒜 ℛ
+  open import Inception.IncSum.GCTranslation 𝕋 ℛ
 
 \end{code}
 %<*SemMEnv>
@@ -251,7 +326,7 @@ module TopLevel {ℛ : Ty} {k₀ : ⟦ ℛ ⟧ → R} where
     ⟦ inlᵛ 𝐕 ⟧ⱽ = inj₁ ⟦ 𝐕 ⟧ⱽ
     ⟦ inrᵛ 𝐕 ⟧ⱽ = inj₂ ⟦ 𝐕 ⟧ⱽ
     ⟦ cloᵛ M γ ⟧ⱽ = (curry ⟦ M ⟧ᶜ) ⟦ γ ⟧ᴱ
-    ⟦ datᵛ D ⟧ⱽ = D
+    ⟦ paramᵛ c ⟧ⱽ = ⟦ c ⟧ᵖ tt
     ⟦ jumpᵛ M γ K ⟧ⱽ = λ x → ⟦ M ⟧ᶜ (⟦ γ ⟧ᴱ , x) ⟦ K ⟧ᴷ
 
     ⟦_⟧ᶜˢ : M.CStack X → K ⟦ X ⟧ → K ⟦ ℛ ⟧
@@ -277,19 +352,12 @@ module TopLevel {ℛ : Ty} {k₀ : ⟦ ℛ ⟧ → R} where
   lookup-eq here (γ · 𝐖) = refl
   lookup-eq (there i) (γ · 𝐖) = lookup-eq i γ
 
-  lookup-arg-correct : (γ : M.MEnv Γ) → (i : Γ ∋ `𝓅) → ⟦ i ⟧ᵐ ⟦ γ ⟧ᴱ ≡ M.lookup-arg γ  i
-  lookup-arg-correct ⋄ ()
-  lookup-arg-correct (γ · _) (there i) = lookup-arg-correct γ i
-  lookup-arg-correct (γ · datᵛ D) here = refl
+  param-mem-correct : (γ : M.MEnv Γ) → (i : Γ ∋ `𝓅) → (e : ⟦ ε ⟧ˣ) → ⟦ M.unparam (sub-mem (M.menv-sub γ) i) ⟧ᵖ e ≡ ⟦ i ⟧ᵐ ⟦ γ ⟧ᴱ
+  param-mem-correct (γ · 𝐖) (there i) e = param-mem-correct γ i e
+  param-mem-correct (γ · paramᵛ c) here e = refl
 
-  eval-args-correct : (γ : M.MEnv Γ) → {n : ℕ} → (a : Vec (Γ ⊢ᵛ `𝓅) n) → arg-sem ⟦ γ ⟧ᴱ a ≡ M.eval-args a γ
-  eval-args-correct ⋄ [] = refl
-  eval-args-correct ⋄ (dat D ∷ a) = cong (D ∷_) (eval-args-correct ⋄ a)
-  eval-args-correct ⋄ (op o args ∷ a) = cong₂ _∷_ (cong (apply o) (eval-args-correct ⋄ args)) (eval-args-correct ⋄ a)
-  eval-args-correct (γ · 𝐖) [] = eval-args-correct γ []
-  eval-args-correct (γ · 𝐖) (var i ∷ a) = cong₂ _∷_ (lookup-arg-correct (γ · 𝐖) i) (eval-args-correct (γ · 𝐖) a)
-  eval-args-correct (γ · 𝐖) (dat D ∷ a) = cong (D ∷_) (eval-args-correct (γ · 𝐖) a)
-  eval-args-correct (γ · 𝐖) (op o args ∷ a) = cong₂ _∷_ (cong (apply o) (eval-args-correct (γ · 𝐖) args)) (eval-args-correct (γ · 𝐖) a)
+  param-correct : (γ : M.MEnv Γ) → (t : Γ ⊢ᵖ) → ⟦ t ⟧ᵖ ⟦ γ ⟧ᴱ ≡ ⟦ sub-p M.unparam (M.menv-sub γ) t ⟧ᵖ tt
+  param-correct γ t = sym (sub-p-coh M.unparam (M.menv-sub γ) (λ _ → ⟦ γ ⟧ᴱ) (param-mem-correct γ) t tt)
 
   eval-correct : (W : Γ ⊢ᵛ X) → (γ : M.MEnv Γ) → ⟦ W ⟧ᵛ ⟦ γ ⟧ᴱ ≡ ⟦ M.eval W γ ⟧ⱽ
   eval-correct (var i) γ = lookup-eq i γ
@@ -298,8 +366,7 @@ module TopLevel {ℛ : Ty} {k₀ : ⟦ ℛ ⟧ → R} where
   eval-correct (inl V) γ = cong inj₁ (eval-correct V γ)
   eval-correct (inr V) γ = cong inj₂ (eval-correct V γ)
   eval-correct unit γ = refl
-  eval-correct (dat D) γ = refl
-  eval-correct (op o a) γ = cong (apply o) (eval-args-correct γ a)
+  eval-correct (param t) γ = param-correct γ t
 
   push-eq : (K : M.CStack X) → (KX : K[ R ] ⟦ X ⟧) → ⟦ K ⟧ᶜˢ (λ k → KX k) k₀ ≡ KX (λ y → ⟦ K ⟧ᶜˢ (λ k → k y) k₀)
   push-eq ◻ KX = refl
@@ -343,9 +410,9 @@ module TopLevel {ℛ : Ty} {k₀ : ⟦ ℛ ⟧ → R} where
   eval-proj₂-eq : (W : Γ ⊢ᵛ (X `× Y)) → (γ : M.MEnv Γ) → (proj₂ (⟦ W ⟧ᵛ ⟦ γ ⟧ᴱ)) ≡ ⟦ proj₂-val (M.eval W γ) ⟧ⱽ
   eval-proj₂-eq W γ = trans (cong proj₂ (eval-correct W γ)) (proj₂-val-eq (M.eval W γ))
 
-  eval-case₀-eq : (𝐕 : M.MVal (X `+ Y)) → (M : (Γ ∙ X) ⊢ᶜ Z) → (N : (Γ ∙ Y) ⊢ᶜ Z) → (γ : M.MEnv Γ) → (K₁ : M.CStack Z) → (Data.Sum.[_,_] {C = λ _ → K ⟦ Z ⟧} ⟦ M ⟧ᶜ ⟦ N ⟧ᶜ) (distl (⟦ γ ⟧ᴱ , ⟦ 𝐕 ⟧ⱽ)) ⟦ K₁ ⟧ᴷ ≡ ⟦ M.eval-case₀ 𝐕 M N γ K₁ ⟧ᶜꟴ
-  eval-case₀-eq (inlᵛ 𝐕) M N γ K₁ = refl
-  eval-case₀-eq (inrᵛ 𝐕) M N γ K₁ = refl
+  eval-case₀-eq : (𝐕 : M.MVal (X `+ Y)) → (M : (Γ ∙ X) ⊢ᶜ Z) → (N : (Γ ∙ Y) ⊢ᶜ Z) → (γ : M.MEnv Γ) → (L : M.CStack Z) → (Data.Sum.[_,_] {C = λ _ → K ⟦ Z ⟧} ⟦ M ⟧ᶜ ⟦ N ⟧ᶜ) (distl (⟦ γ ⟧ᴱ , ⟦ 𝐕 ⟧ⱽ)) ⟦ L ⟧ᴷ ≡ ⟦ M.eval-case₀ 𝐕 M N γ L ⟧ᶜꟴ
+  eval-case₀-eq (inlᵛ 𝐕) M N γ L = refl
+  eval-case₀-eq (inrᵛ 𝐕) M N γ L = refl
 
   compstate-eq : {σ σ₁ : M.CState} → σ →ᴹ σ₁ → ⟦ σ ⟧ᶜꟴ ≡ ⟦ σ₁ ⟧ᶜꟴ
   compstate-eq (eval→ {W = W} {γ = γ} {K = K}) =
@@ -455,7 +522,7 @@ module TopLevel {ℛ : Ty} {k₀ : ⟦ ℛ ⟧ → R} where
     ⟦ inr 𝐕 ⟧ⱽᴳ e = inj₂ (⟦ 𝐕 ⟧ⱽᴳ e)
     ⟦ lam M ⟧ⱽᴳ e = (curry ⟦ M ⟧ᶜ) e
     ⟦ var i ⟧ⱽᴳ e = ⟦ i ⟧ᵐ e
-    ⟦ dat D ⟧ⱽᴳ e = D
+    ⟦ param c ⟧ⱽᴳ e = ⟦ c ⟧ᵖ tt
 
     ⟦_⟧ᶜˢᴳ : GCM.CStack Γ X → ⟦ Γ ⟧ˣ → K ⟦ X ⟧ → K ⟦ ℛ ⟧
     ⟦ ◻ ⟧ᶜˢᴳ tt = idf
@@ -485,7 +552,7 @@ module TopLevel {ℛ : Ty} {k₀ : ⟦ ℛ ⟧ → R} where
     vals-agree (γ · 𝐖) (var (there i)) = vals-agree γ (var i)
     vals-agree (γ ·﹝ M ╎ p ╎ K ﹞) (var here) = funext (λ x → cong₂ (λ y z → ⟦ M ⟧ᶜ (y , x) z) (envs-agree γ wkext-id) (cstacks-agree K p γ))
     vals-agree (γ ·﹝ M ╎ p ╎ K ﹞) (var (there i)) = vals-agree γ (var i)
-    vals-agree γ (dat N) = refl
+    vals-agree γ (param c) = refl
 
     envs-agree : {Γ : Ctx} → (γ : GCM.MEnv Γ) → {π : Γ ⊇ Δ} → (p : WkExt π) → ⟦ π ⟧ʷ ⟦ γ ⟧ᴱᴳ ≡ ⟦ gcmenv-to-menv γ p ⟧ᴱ
     envs-agree ⋄ wkext-id = refl
@@ -515,5 +582,5 @@ module TopLevel {ℛ : Ty} {k₀ : ⟦ ℛ ⟧ → R} where
   final-states-agree γ (inr 𝐕) p = cong₂ (λ x y → x y) (cstacks-agree ◻ p γ) (cong inj₂ (vals-agree γ 𝐕))
   final-states-agree γ (lam M) p = cong₂ (λ x y → x y) (cstacks-agree ◻ p γ) (cong (curry ⟦ M ⟧ᶜ) (envs-agree γ wkext-id))
   final-states-agree γ (var i) p = cong₂ (λ x y → x y) (cstacks-agree ◻ p γ) (vals-agree γ (var i))
-  final-states-agree γ (dat N) p = refl
+  final-states-agree γ (param c) p = refl
 \end{code}

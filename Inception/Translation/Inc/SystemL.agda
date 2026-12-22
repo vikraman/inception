@@ -1,6 +1,9 @@
-open import Inception.SystemL.Syntax
+open import Inception.Param.Theory using (Theory; Model)
+import Inception.SystemL.Syntax as Syntax using (Ty)
 
-module Inception.Translation.Inc.SystemL (𝒫 : Ty) where
+module Inception.Translation.Inc.SystemL (𝕋 : Theory) (𝒫 : Syntax.Ty 𝕋) where
+
+open import Inception.SystemL.Syntax 𝕋
 
 import Inception.Inc.CPS
 import Inception.Inc.Syntax as I
@@ -45,10 +48,10 @@ mutual
 --------------------------------------------------------------------------
 -- semantics
 
-module _ (P R : Set) where
+module _ (𝔐 : Model 𝕋) (R : Set) where
 
   private
-    module LC = Inception.SystemL.CBV P R
+    module LC = Inception.SystemL.CBV 𝕋 𝔐 R
     module IC = Inception.Inc.CPS LC.⟦ 𝒫 ⟧ R
     module LS = Sem LC.⟦_⟧
     module IS = I.Sem IC.⟦_⟧

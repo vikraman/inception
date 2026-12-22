@@ -1,19 +1,19 @@
 {-# OPTIONS --no-postfix-projections #-}
 
-open import Inception.IncSum.Data
 import Inception.IncSum.Syntax as Syntax using (Ty)
-module Inception.IncSum.GCMachineProps (𝒜 : Alg) (ℛ : Syntax.Ty 𝒜) where
+open import Inception.Param.Theory using (Theory)
+module Inception.IncSum.GCMachineProps (𝕋 : Theory) (ℛ : Syntax.Ty 𝕋) where
 
-open import Inception.IncSum.Syntax 𝒜
+open import Inception.IncSum.Syntax 𝕋
 open import Inception.Prelude
 open import Inception.Rewriting
 
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; subst; subst₂; cong; cong₂; sym; dcong₂; trans)
 
-open import Inception.IncSum.GCMachine 𝒜 ℛ as GCM renaming (_→ᶜ_ to _→ᴳ_)
-open import Inception.IncSum.Machine 𝒜 ℛ as M renaming (_→ᶜ_ to _→ᴹ_)
+open import Inception.IncSum.GCMachine 𝕋 ℛ as GCM renaming (_→ᶜ_ to _→ᴳ_)
+open import Inception.IncSum.Machine 𝕋 ℛ as M renaming (_→ᶜ_ to _→ᴹ_)
 
-open import Inception.IncSum.MachineProps 𝒜 ℛ as MProps
+open import Inception.IncSum.MachineProps 𝕋 ℛ as MProps
 
 open import Data.Vec
 
@@ -54,7 +54,7 @@ wk-omval-id-β {𝐖 = lam M} = cong lam (wk-comp-id-β M)
 wk-omval-id-β {𝐖 = inl 𝐖} = cong inl wk-omval-id-β
 wk-omval-id-β {𝐖 = inr 𝐖} = cong inr wk-omval-id-β
 wk-omval-id-β {𝐖 = var i} = refl
-wk-omval-id-β {𝐖 = dat D} = refl
+wk-omval-id-β {𝐖 = param c} = refl
 
 gc-wkext-id : (γ : GCM.MEnv Γ) → proj₁ (gc γ wkext-id) ≡ γ
 gc-wkext-id ⋄ = refl
@@ -118,13 +118,13 @@ lookup-gc-label-menvext (γ · x) (there i) M r K = menv-wk-jump (menv-id (γ ·
 lookup-gc-label-menvext (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) here M r K = menv-wk-jump (menv-id (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞)) M r K
 lookup-gc-label-menvext (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) (there i) M r K = menv-wk-jump (menv-id (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞)) M r K
 
-str-dat-id : (γ : GCM.MEnv Γ) → (𝐖 : OMVal Γ `𝓅) → (str-dat 𝐖 WkExt.wkext-id γ) ≡ 𝐖
-str-dat-id ⋄ (dat N) = refl
-str-dat-id (γ · x) (var here) = refl
-str-dat-id (γ · x) (var (there i)) = refl
-str-dat-id (γ · x) (dat N) = refl
-str-dat-id (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) (var (there i)) = refl
-str-dat-id (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) (dat N) = refl
+str-param-id : (γ : GCM.MEnv Γ) → (𝐖 : OMVal Γ `𝓅) → (str-param 𝐖 WkExt.wkext-id γ) ≡ 𝐖
+str-param-id ⋄ (param c) = refl
+str-param-id (γ · x) (var here) = refl
+str-param-id (γ · x) (var (there i)) = refl
+str-param-id (γ · x) (param c) = refl
+str-param-id (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) (var (there i)) = refl
+str-param-id (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) (param c) = refl
 
 
 wk-omval-wk-η : (M : OMVal Γ X) → (π : Ψ ⊇ Δ) → (δ : Δ ⊇ Γ) → wk-omval π (wk-omval δ M) ≡ wk-omval (wk-trans π δ) M
@@ -134,7 +134,7 @@ wk-omval-wk-η (lam M) π δ = refl
 wk-omval-wk-η (inl V) π δ = cong inl (wk-omval-wk-η V π δ)
 wk-omval-wk-η (inr V) π δ = cong inr (wk-omval-wk-η V π δ)
 wk-omval-wk-η (var i) π δ = refl
-wk-omval-wk-η (dat D) π δ = refl
+wk-omval-wk-η (param c) π δ = refl
 
 
 proj₁-wk : (𝐕 𝐖 : M.MVal (X `× Y)) → WkMVal 𝐕 𝐖 → WkMVal (proj₁-val 𝐕) (proj₁-val 𝐖)

@@ -1,21 +1,21 @@
 {-# OPTIONS --no-postfix-projections #-}
 
-open import Inception.IncSum.Data
 import Inception.IncSum.Syntax as Syntax using (Ty)
-module Inception.IncSum.Simulation (𝒜 : Alg) (ℛ : Syntax.Ty 𝒜) where
+open import Inception.Param.Theory using (Theory)
+module Inception.IncSum.Simulation (𝕋 : Theory) (ℛ : Syntax.Ty 𝕋) where
 
-open import Inception.IncSum.Syntax 𝒜
+open import Inception.IncSum.Syntax 𝕋
 open import Inception.Prelude
 open import Inception.Rewriting
 
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; subst; cong; trans; sym)
 
-open import Inception.IncSum.GCMachine 𝒜 ℛ as GCM renaming (_→ᶜ_ to _→ᴳ_)
-open import Inception.IncSum.Machine 𝒜 ℛ as M renaming (_→ᶜ_ to _→ᴹ_)
+open import Inception.IncSum.GCMachine 𝕋 ℛ as GCM renaming (_→ᶜ_ to _→ᴳ_)
+open import Inception.IncSum.Machine 𝕋 ℛ as M renaming (_→ᶜ_ to _→ᴹ_)
 
-open import Inception.IncSum.MachineProps 𝒜 ℛ as MProps
+open import Inception.IncSum.MachineProps 𝕋 ℛ as MProps
 
-open import Inception.IncSum.GCTranslation 𝒜 ℛ
+open import Inception.IncSum.GCTranslation 𝕋 ℛ
 
 open Reduction _→ᴹ_ renaming (_~>*_ to _→ᴹ*_; Normal to Normalᴹ; Step? to Step?ᴹ)
 open Reduction _→ᴳ_ renaming (_~>*_ to _→ᴳ*_; Normal to Normalᴳ; Step? to Step?ᴳ)
@@ -108,3 +108,20 @@ execᴳ M =
     eq = proj₁ (proj₂ (proj₂ exec₂))
   in
   proj₁ exec₁ , subst (λ x → Normalᴳ x) eq n , proj₂ exec₁
+
+--------------------------------------------------------------------------
+-- strong normalisation
+
+private
+  module RG = Reduction _→ᴳ_
+
+gc-sim : Sim _→ᴳ_ _→ᴹ_ (λ σ σᴹ → σᴹ ≈ᴹ gcmcstate-to-mcstate σ)
+simulate gc-sim eqv s =
+  let
+    (τ , t , e) = gcmstep-to-mstep s
+    (τ₁ , t₁ , e₁) = mstep-eqv (≈ᴹ-sym eqv) t
+  in
+  τ₁ , t₁ , ≈ᴹ-trans (≈ᴹ-sym e₁) e
+
+SN-theoremᴳ : (M : ε ⊢ᶜ ℛ) → RG.SN GCM.⟨ ⋄ ╎ M ╎ wkext-id ╎ GCM.◻ ⟩
+SN-theoremᴳ M = SN-sim gc-sim (≈ᴹ-bc (≈-wk₂ (wk-cstate-comp wk-ε refl wk-menv-ε wk-cstack-empty))) (M.SN-theorem M)

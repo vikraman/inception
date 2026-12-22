@@ -1,19 +1,19 @@
 {-# OPTIONS --no-postfix-projections #-}
 
-open import Inception.IncSum.Data
+open import Inception.Param.Theory using (Theory)
 
 import Inception.IncSum.Syntax as Syntax using (Ty)
 
-module Inception.IncSum.MachineProps (𝒜 : Alg) (ℛ : Syntax.Ty 𝒜) where
+module Inception.IncSum.MachineProps (𝕋 : Theory) (ℛ : Syntax.Ty 𝕋) where
 
-open import Inception.IncSum.Syntax 𝒜
+open import Inception.IncSum.Syntax 𝕋
 open import Inception.Prelude
 
 import Relation.Binary.PropositionalEquality as Eq
 open Eq using (_≡_; refl; sym; subst; cong; cong₂)
 open Eq.≡-Reasoning using (step-≡-⟩; step-≡-∣; step-≡-⟨; _∎; step-≡)
 
-open import Inception.IncSum.Machine 𝒜 ℛ
+open import Inception.IncSum.Machine 𝕋 ℛ
 
 open import Data.Vec using (Vec; _∷_; [])
 
@@ -24,7 +24,7 @@ mutual
 
       wk-unitᵛ : WkMVal unitᵛ unitᵛ
 
-      wk-datᵛ : {D : 𝒟} → WkMVal (datᵛ D) (datᵛ D)
+      wk-paramᵛ : {c : ε ⊢ᵖ} → WkMVal (paramᵛ c) (paramᵛ c)
 
       wk-pairᵛ : {𝐖₁₁ 𝐖₁₂ : MVal X} {𝐖₂₁ 𝐖₂₂ : MVal Y} → WkMVal 𝐖₁₁ 𝐖₁₂ → WkMVal 𝐖₂₁ 𝐖₂₂ → WkMVal (pairᵛ 𝐖₁₁ 𝐖₂₁) (pairᵛ 𝐖₁₂ 𝐖₂₂)
 
@@ -85,7 +85,7 @@ mutual
   wk-mval-id {𝐖 = pairᵛ 𝐖 𝐖₁} = wk-pairᵛ wk-mval-id wk-mval-id
   wk-mval-id {𝐖 = cloᵛ M γ} = wk-cloᵛ wk-id (sym (wk-comp-id-β M)) wk-menv-id
   wk-mval-id {𝐖 = jumpᵛ M γ K} = wk-jumpᵛ wk-id (sym (wk-comp-id-β M)) wk-menv-id wk-cstack-id
-  wk-mval-id {𝐖 = datᵛ D} = wk-datᵛ
+  wk-mval-id {𝐖 = paramᵛ c} = wk-paramᵛ
 
   wk-menv-id : {γ : MEnv Γ} → WkMEnv wk-id γ γ
   wk-menv-id {γ = ⋄} = wk-menv-ε
@@ -116,7 +116,7 @@ mutual
 
   wk-mval-trans : {𝐖₁ 𝐖₂ 𝐖₃ : MVal X} → WkMVal 𝐖₁ 𝐖₂ → WkMVal 𝐖₂ 𝐖₃ → WkMVal 𝐖₁ 𝐖₃
   wk-mval-trans wk-unitᵛ wk-unitᵛ = wk-unitᵛ
-  wk-mval-trans wk-datᵛ wk-datᵛ = wk-datᵛ
+  wk-mval-trans wk-paramᵛ wk-paramᵛ = wk-paramᵛ
   wk-mval-trans (wk-inlᵛ w₁) (wk-inlᵛ w₂) = wk-inlᵛ (wk-mval-trans w₁ w₂)
   wk-mval-trans (wk-inrᵛ w₁) (wk-inrᵛ w₂) = wk-inrᵛ (wk-mval-trans w₁ w₂)
   wk-mval-trans (wk-pairᵛ w₁ w₂) (wk-pairᵛ w₃ w₄) = wk-pairᵛ (wk-mval-trans w₁ w₃) (wk-mval-trans w₂ w₄)
@@ -175,32 +175,19 @@ proj₁-wk-mval (wk-pairᵛ wm₁ wm₂) = wm₁
 proj₂-wk-mval : {𝐖 𝐕 : MVal (X `× Y)} → WkMVal 𝐖 𝐕 → WkMVal (proj₂-val 𝐖) (proj₂-val 𝐕)
 proj₂-wk-mval (wk-pairᵛ wm₁ wm₂) = wm₂
 
-lookup-arg-eq : {Γ Δ : Ctx} → {π : Γ ⊇ Δ} → {γ : MEnv Γ} → {δ : MEnv Δ} → (WkMEnv π γ δ) → (i : Δ ∋ `𝓅) → (lookup-arg γ (wk-mem π i)) ≡ (lookup-arg δ i)
-lookup-arg-eq {γ = γ · 𝐕} {δ = δ · 𝐖} (wk-menv-cong w wke) (there i) = lookup-arg-eq wke i
-lookup-arg-eq {γ = γ · 𝐕} {δ = δ · 𝐖} (wk-menv-wk 𝐖₁ wke) (there i) = lookup-arg-eq {γ = γ} {δ = δ · 𝐖} wke (there i)
-lookup-arg-eq {γ = γ · datᵛ D} {δ = δ · datᵛ D} (wk-menv-cong wk-datᵛ wke) here = refl
-lookup-arg-eq {π = wk-wk π} {γ = γ · 𝐕} {δ = δ · datᵛ D} (wk-menv-wk 𝐖₁ wke) here = lookup-arg-eq {γ = γ} {δ = δ · datᵛ D} wke here
+param-mem-eq : {Γ Δ : Ctx} {π : Γ ⊇ Δ} {γ : MEnv Γ} {δ : MEnv Δ} → (WkMEnv π γ δ) → (i : Δ ∋ `𝓅) → unparam (sub-mem (menv-sub γ) (wk-mem π i)) ≡ unparam (sub-mem (menv-sub δ) i)
+param-mem-eq (wk-menv-cong w wke) (there i) = param-mem-eq wke i
+param-mem-eq (wk-menv-cong wk-paramᵛ wke) here = refl
+param-mem-eq (wk-menv-wk 𝐖 wke) i = param-mem-eq wke i
 
-eval-args-eq : {Γ Δ : Ctx} → {n : ℕ} → (a : Vec (Δ ⊢ᵛ `𝓅) n) → {π : Γ ⊇ Δ} → {γ : MEnv Γ} → {δ : MEnv Δ} → (WkMEnv π γ δ) → (eval-args (wk-args π a) γ) ≡ (eval-args a δ)
-eval-args-eq [] wk-menv-ε = refl
-eval-args-eq [] (wk-menv-cong x wke) = eval-args-eq Vec.[] wke
-eval-args-eq [] (wk-menv-wk 𝐖 wke) = eval-args-eq Vec.[] wke
-eval-args-eq (Syntax.dat D ∷ a) wk-menv-ε = cong (D ∷_) (eval-args-eq a wk-menv-ε)
-eval-args-eq (Syntax.op o args ∷ a) wk-menv-ε = cong₂ (λ x y → Alg.apply 𝒜 o x ∷ y) (eval-args-eq args wk-menv-ε) (eval-args-eq a wk-menv-ε)
-eval-args-eq (Syntax.var i ∷ a) {π = wk-cong π} {γ = γ · 𝐕} {δ = δ · 𝐖} (wk-menv-cong x₁ wke) = cong₂ _∷_ (lookup-arg-eq (wk-menv-cong x₁ wke) i) (eval-args-eq a (wk-menv-cong x₁ wke))
-eval-args-eq (Syntax.dat D ∷ a) {π = wk-cong π} {γ = γ · 𝐕} {δ = δ · 𝐖} (wk-menv-cong x₁ wke) = cong (D ∷_) (eval-args-eq a (wk-menv-cong x₁ wke))
-eval-args-eq (Syntax.op o args ∷ a) {π = wk-cong π} {γ = γ · 𝐕} {δ = δ · 𝐖} (wk-menv-cong x₁ wke) = cong₂ (λ x y → Alg.apply 𝒜 o x ∷ y) (eval-args-eq args (wk-menv-cong x₁ wke)) (eval-args-eq a (wk-menv-cong x₁ wke))
-eval-args-eq (Syntax.var i ∷ a) {π = wk-wk π} {γ = γ · 𝐕} {δ = δ} (wk-menv-wk 𝐖 wke) = cong₂ _∷_ (lookup-arg-eq wke i) (eval-args-eq a (wk-menv-wk 𝐕 wke))
-eval-args-eq (Syntax.dat D ∷ a) {π = wk-wk π} {γ = γ · 𝐕} {δ = δ} (wk-menv-wk 𝐖 wke) = cong (D ∷_) (eval-args-eq a (wk-menv-wk 𝐕 wke))
-eval-args-eq (Syntax.op o args ∷ a) {π = wk-wk π} {γ = γ · 𝐕} {δ = δ} (wk-menv-wk 𝐖 wke) = cong₂ (λ x y → Alg.apply 𝒜 o x ∷ y) (eval-args-eq args (wk-menv-wk 𝐕 wke)) (eval-args-eq a (wk-menv-wk 𝐕 wke))
+mutual
+  eval-p-wk : {Γ Δ : Ctx} {π : Γ ⊇ Δ} {γ : MEnv Γ} {δ : MEnv Δ} → (t : Δ ⊢ᵖ) → (WkMEnv π γ δ) → sub-p unparam (menv-sub γ) (wk-p π t) ≡ sub-p unparam (menv-sub δ) t
+  eval-p-wk (pvar i) wke = param-mem-eq wke i
+  eval-p-wk (pop o ts) wke = cong (pop o) (eval-ps-wk ts wke)
 
-eval-op-eq : {Γ Δ : Ctx} {γ : MEnv Γ} {δ : MEnv Δ} {π : Γ ⊇ Δ} → (o : 𝒪) → (a : Vec (Δ ⊢ᵛ `𝓅) ∣ o ∣) → (WkMEnv π γ δ) → (eval (wk-val π (op o a)) γ) ≡ (eval (op o a) δ)
-eval-op-eq {γ = γ} {δ = δ} {π = π} o a wke =
-  let
-    goal : eval (op o (wk-args π a)) γ ≡ eval (op o a) δ
-    goal = cong (λ x → datᵛ (Alg.apply 𝒜 o x)) (eval-args-eq a wke)
-  in
-  goal
+  eval-ps-wk : {Γ Δ : Ctx} {n : ℕ} {π : Γ ⊇ Δ} {γ : MEnv Γ} {δ : MEnv Δ} → (ts : Vec (Δ ⊢ᵖ) n) → (WkMEnv π γ δ) → sub-ps unparam (menv-sub γ) (wk-ps π ts) ≡ sub-ps unparam (menv-sub δ) ts
+  eval-ps-wk [] wke = refl
+  eval-ps-wk (t ∷ ts) wke = cong₂ _∷_ (eval-p-wk t wke) (eval-ps-wk ts wke)
 
 eval-mem-wk : {Γ Δ : Ctx} {γ : MEnv Γ} {δ : MEnv Δ} {π : Γ ⊇ Δ} → (i : Δ ∋ X) → (WkMEnv π γ δ) → WkMVal (eval (var (wk-mem π i)) γ) (eval (var i) δ)
 eval-mem-wk here (wk-menv-cong x ϖ) = x
@@ -226,55 +213,13 @@ eval-val-wk (inl V) (wk-menv-wk 𝐖 ϖ) = wk-inlᵛ (eval-val-wk V (wk-menv-wk 
 eval-val-wk (inr V) wk-menv-ε = wk-inrᵛ wk-mval-id
 eval-val-wk (inr V) (wk-menv-cong x ϖ) = wk-inrᵛ (eval-val-wk V (wk-menv-cong x ϖ))
 eval-val-wk (inr V) (wk-menv-wk 𝐖 ϖ) = wk-inrᵛ (eval-val-wk V (wk-menv-wk 𝐖 ϖ))
-eval-val-wk (dat D) wk-menv-ε = wk-datᵛ
-eval-val-wk (dat D) (wk-menv-cong x ϖ) = wk-datᵛ
-eval-val-wk (dat D) (wk-menv-wk 𝐖 ϖ) = wk-datᵛ
-eval-val-wk (op o a) wk-menv-ε =
-  let
-    eq : (eval (wk-val wk-ε (op o a)) ⋄) ≡ (eval (op o a) ⋄)
-    eq = eval-op-eq o a wk-menv-ε
-    goal : WkMVal (eval (wk-val wk-ε (op o a)) ⋄) (eval (op o a) ⋄)
-    goal = subst (λ x → WkMVal x (eval (op o a) ⋄)) (sym eq) wk-datᵛ
-  in
-  goal
-eval-val-wk {γ = γ · 𝐕} {δ = δ · 𝐖} {π = wk-cong π} (op o a) (wk-menv-cong x ϖ) = subst (λ x → WkMVal x (eval (op o a) (δ · 𝐖))) (sym (eval-op-eq o a (wk-menv-cong x ϖ))) wk-datᵛ
-eval-val-wk {γ = γ · 𝐕} {δ = δ} {π = wk-wk π} (op o a) (wk-menv-wk 𝐖 ϖ) = subst (λ x → WkMVal x (eval (op o a) δ)) (sym (eval-op-eq o a (wk-menv-wk 𝐖 ϖ))) wk-datᵛ
+eval-val-wk {γ = γ} {δ = δ} {π = π} (param t) ϖ = subst (λ x → WkMVal (paramᵛ (sub-p unparam (menv-sub γ) (wk-p π t))) (paramᵛ x)) (eval-p-wk t ϖ) wk-paramᵛ
 
+jump-wk-aux : {𝐕₁ 𝐕₂ : MVal `ℓ} {𝐖₁ 𝐖₂ : MVal `𝓅} → WkMVal 𝐕₁ 𝐕₂ → WkMVal 𝐖₁ 𝐖₂ → jump-to-state 𝐕₁ 𝐖₁ ≈ᴹ jump-to-state 𝐕₂ 𝐖₂
+jump-wk-aux (wk-jumpᵛ π refl x₁ x₂) w = ≈ᴹ-bc (≈-wk₂ (wk-cstate-comp (Wk.wk-cong π) refl (wk-menv-cong w x₁) x₂))
 
 jump-wk : {Γ Δ : Ctx} {γ : MEnv Γ} {δ : MEnv Δ} {π : Γ ⊇ Δ} → (i : Δ ∋ `ℓ) → (WkMEnv π γ δ) → (V : Δ ⊢ᵛ `𝓅) → eval-jump (var (wk-mem π i)) (wk-val π V) γ ≈ᴹ eval-jump (var i) V δ
-jump-wk here (wk-menv-cong (wk-jumpᵛ π refl x₁ x₂) ϖ) V = ≈ᴹ-bc (≈-wk₂ (wk-cstate-comp (Wk.wk-cong π) refl (wk-menv-cong (eval-val-wk V (wk-menv-cong (wk-jumpᵛ π refl x₁ x₂) ϖ)) x₁) x₂))
-jump-wk here (wk-menv-wk 𝐖 ϖ) (var i) = jump-wk here ϖ (var i)
-jump-wk here (wk-menv-wk 𝐖 ϖ) (dat D) = jump-wk here ϖ (dat D)
-jump-wk {γ = γ · 𝐕} {δ = δ} {π = wk-wk π} here (wk-menv-wk 𝐖 ϖ) (op o args) =
-  let
-    IH : jump-to-state (lookup (wk-mem π _∋_.here) γ) (datᵛ (Alg.apply 𝒜 o (eval-args args δ))) ≈ᴹ jump-to-state (lookup _∋_.here δ) (datᵛ (Alg.apply 𝒜 o (eval-args args δ)))
-    IH = jump-wk here ϖ (dat (apply o (eval-args args δ)))
-    goal : jump-to-state (lookup (wk-mem π here) γ) (datᵛ (Alg.apply 𝒜 o (eval-args (wk-args (Wk.wk-wk π) args) (γ · 𝐕)))) ≈ᴹ jump-to-state (lookup here δ) (datᵛ (Alg.apply 𝒜 o (eval-args args δ)))
-    goal = subst (λ x → jump-to-state (lookup (wk-mem π _∋_.here) γ) (datᵛ (Alg.apply 𝒜 o x)) ≈ᴹ jump-to-state (lookup _∋_.here δ) (datᵛ (Alg.apply 𝒜 o (eval-args args δ)))) (sym (eval-args-eq args (wk-menv-wk 𝐕 ϖ))) IH
-  in
-  goal
-jump-wk (there i) (wk-menv-cong x ϖ) (dat D) = jump-wk i ϖ (dat D)
-jump-wk {γ = γ · 𝐕} {δ = δ · 𝐖} {π = wk-cong π} (there i) (wk-menv-cong x ϖ) (op o a) =
-  let
-    IH = jump-wk i ϖ (dat (apply o (eval-args a (δ · 𝐖))))
-  in
-  subst (λ x → jump-to-state (lookup (wk-mem π i) γ) (datᵛ (Alg.apply 𝒜 o x)) ≈ᴹ jump-to-state (lookup i δ) (datᵛ (Alg.apply 𝒜 o (eval-args a (δ · 𝐖))))) (sym (eval-args-eq a (wk-menv-cong x ϖ))) IH
-jump-wk {γ = γ · datᵛ N} {δ = δ · datᵛ N} (there i) (wk-menv-cong wk-datᵛ ϖ) (var here) = jump-wk i ϖ (dat N)
-jump-wk {γ = γ · unitᵛ} {δ = δ · 𝐖} (there i) (wk-menv-cong x ϖ) (var (there i₂)) = jump-wk i ϖ (var i₂)
-jump-wk {γ = γ · (inlᵛ _)} {δ = δ · 𝐖} (there i) (wk-menv-cong x ϖ) (var (there i₂)) = jump-wk i ϖ (var i₂)
-jump-wk {γ = γ · (inrᵛ _)} {δ = δ · 𝐖} (there i) (wk-menv-cong x ϖ) (var (there i₂)) = jump-wk i ϖ (var i₂)
-jump-wk {γ = γ · datᵛ N} {δ = δ · datᵛ N₁} (there i) (wk-menv-cong wk-datᵛ ϖ) (var (there i₂)) = jump-wk i ϖ (var i₂)
-jump-wk {γ = γ · pairᵛ 𝐕 𝐕₁} {δ = δ · 𝐖} (there i) (wk-menv-cong x ϖ) (var (there i₂)) = jump-wk i ϖ (var i₂)
-jump-wk {γ = γ · cloᵛ M γ₁} {δ = δ · 𝐖} (there i) (wk-menv-cong x ϖ) (var (there i₂)) = jump-wk i ϖ (var i₂)
-jump-wk {γ = γ · jumpᵛ M γ₁ K} {δ = δ · 𝐖} (there i) (wk-menv-cong x ϖ) (var (there i₂)) = jump-wk i ϖ (var i₂)
-jump-wk {γ = γ · 𝐕₁} {δ = δ · 𝐕₂} (there i) (wk-menv-wk 𝐖 ϖ) (var i₂) = jump-wk (there i) ϖ (var i₂)
-jump-wk {γ = γ · 𝐕₁} {δ = δ · 𝐕₂} (there i) (wk-menv-wk 𝐖 ϖ) (dat D) = jump-wk (there i) ϖ (dat D)
-jump-wk {γ = γ · 𝐕} {δ = δ · 𝐖} {π = wk-wk π} (there i) (wk-menv-wk 𝐖₁ ϖ) (op o a) =
-  let
-    IH = jump-wk (there i) ϖ (dat (apply o (eval-args a (δ · 𝐖))))
-  in
-  subst (λ x → jump-to-state (lookup (wk-mem π (there i)) γ) (datᵛ (Alg.apply 𝒜 o x)) ≈ᴹ jump-to-state (lookup i δ) (datᵛ (Alg.apply 𝒜 o (eval-args a (δ · 𝐖))))) (sym (eval-args-eq a (wk-menv-wk 𝐕 ϖ))) IH
-
+jump-wk i ϖ V = jump-wk-aux (eval-mem-wk i ϖ) (eval-val-wk V ϖ)
 
 eval₁-mem-wk : {Γ Δ : Ctx} {γ : MEnv Γ} {δ : MEnv Δ} {π : Γ ⊇ Δ} → (i : Δ ∋ (X `× Y)) → (WkMEnv π γ δ) → WkMVal (eval₁ (var (wk-mem π i)) γ) (eval₁ (var i) δ)
 eval₁-mem-wk here (wk-menv-cong x ϖ) = proj₁-wk-mval x
@@ -480,6 +425,3 @@ wk-menv-id-uniq γ π₁ π₂ =
     b = subst (λ x → WkMEnv x γ γ ≡ WkMEnv wk-id γ γ) (sym (wk-id-η π₁)) a
   in
   subst (λ x → WkMEnv π₁ γ γ ≡ WkMEnv x γ γ) (sym (wk-id-η π₂)) b
-
-lookup-here-eq : (γ : MEnv Γ) → (δ : MEnv Δ) → (𝐖 : MVal `𝓅) → lookup-arg (γ · 𝐖) here ≡ lookup-arg (δ · 𝐖) here
-lookup-here-eq γ δ (datᵛ D) = refl

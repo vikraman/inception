@@ -2,13 +2,13 @@
 
 {-# OPTIONS --no-postfix-projections #-}
 
-open import Inception.IncSum.Data
+open import Inception.Param.Theory using (Theory)
 
 import Inception.IncSum.Syntax as Syntax using (Ty)
 
-module Inception.IncSum.Machine (𝒜 : Alg) (ℛ : Syntax.Ty 𝒜) where
+module Inception.IncSum.Machine (𝕋 : Theory) (ℛ : Syntax.Ty 𝕋) where
 
-open import Inception.IncSum.Syntax 𝒜
+open import Inception.IncSum.Syntax 𝕋
 open import Inception.Prelude
 open import Inception.Rewriting
 
@@ -49,7 +49,7 @@ mutual
               -------------------
               MVal `𝟙
 
-    datᵛ :    (N : 𝒟)
+    paramᵛ :  (c : ε ⊢ᵖ)
               -------------------
               → MVal `𝓅
 
@@ -125,15 +125,12 @@ data CState : Set where
 %</CStates>
 \begin{code}
 
-lookup-arg : (γ : MEnv Γ) → (i : Γ ∋ `𝓅) → 𝒟
-lookup-arg (γ · 𝐖) (there i) = lookup-arg γ i
-lookup-arg (γ · datᵛ D) here = D
+menv-sub : MEnv Γ → Sub MVal Γ
+menv-sub ⋄ = sub-ε
+menv-sub (γ · 𝐖) = sub-ex (menv-sub γ) 𝐖
 
-eval-args : {n : ℕ} → (args : Vec (Γ ⊢ᵛ `𝓅) n) → (γ : MEnv Γ) → Vec 𝒟 n
-eval-args [] _ = []
-eval-args (var i ∷ args) γ = lookup-arg γ i ∷ eval-args args γ
-eval-args (dat D ∷ args) γ = D ∷ eval-args args γ
-eval-args (op o args₁ ∷ args) γ = apply o (eval-args args₁ γ) ∷ eval-args args γ
+unparam : MVal `𝓅 → ε ⊢ᵖ
+unparam (paramᵛ c) = c
 
 eval : Γ ⊢ᵛ X → MEnv Γ → MVal X
 eval (var i) γ = lookup i γ
@@ -142,8 +139,7 @@ eval (pair V W) γ = pairᵛ (eval V γ) (eval W γ)
 eval unit γ = unitᵛ
 eval (inl V) γ = inlᵛ (eval V γ)
 eval (inr V) γ = inrᵛ (eval V γ)
-eval (dat N) γ = datᵛ N
-eval (op o a) γ = datᵛ (apply o (eval-args a γ))
+eval (param t) γ = paramᵛ (sub-p unparam (menv-sub γ) t)
 
 jump-to-state : MVal `ℓ → MVal `𝓅 → CState
 jump-to-state (jumpᵛ M γ K) 𝐖 = ⟨ M ╎ γ · 𝐖 ╎ K ⟩
@@ -250,7 +246,7 @@ Rᵛ (X `+ Y) (inlᵛ 𝐕) = Rᵛ X 𝐕
 Rᵛ (X `+ Y) (inrᵛ 𝐕) = Rᵛ Y 𝐕
 Rᵛ (X `⇒ Y) (cloᵛ M γ) = ∀ {𝐖 : MVal X} → Rᵛ X 𝐖 → ∀ {K : CStack Y} → Rᵏ Y K → SN ⟨ M ╎ γ · 𝐖 ╎ K ⟩
 Rᵛ `ℓ (jumpᵛ M γ K) = ∀ {𝐖 : MVal `𝓅} → SN ⟨ M ╎ γ · 𝐖 ╎ K ⟩
-Rᵛ `𝓅 (datᵛ N) = ⊤
+Rᵛ `𝓅 (paramᵛ c) = ⊤
 
 Rᵏ X K = ∀ {𝐖 : MVal X} → Rᵛ X 𝐖 → SN ⟨ 𝐖 ╎ K ⟩
 
@@ -273,8 +269,7 @@ mutual
   fundamentalᵛ (inl V) Rγ = fundamentalᵛ V Rγ
   fundamentalᵛ (inr V) Rγ = fundamentalᵛ V Rγ
   fundamentalᵛ unit Rγ = tt
-  fundamentalᵛ (dat N) Rγ = tt
-  fundamentalᵛ (op o a) Rγ = tt
+  fundamentalᵛ (param t) Rγ = tt
 
   fundamentalᶜ : (M : Γ ⊢ᶜ X) → {γ : MEnv Γ} → Rᴱ γ → {K : CStack X} → Rᵏ X K → SN ⟨ M ╎ γ ╎ K ⟩
   fundamentalᶜ (return W) Rγ Rk = sn λ { eval→ → Rk (fundamentalᵛ W Rγ)}
@@ -305,7 +300,7 @@ mutual
       IH₁ = subst (λ x → Rᵛ _ x) eq IH
   fundamentalᶜ (rec V W) {γ = γ} Rγ Rk = sn λ { rec→ → subst (λ x → x) (rv≡sn (eval V γ)) (fundamentalᵛ V Rγ)}
   fundamentalᶜ (inc M N) Rγ Rk =
-    sn λ { inc→ → fundamentalᶜ M (Rᴱ-ext Rγ (λ { {datᵛ n} → fundamentalᶜ N (Rᴱ-ext {𝐖 = datᵛ n} Rγ tt) Rk })) Rk }
+    sn λ { inc→ → fundamentalᶜ M (Rᴱ-ext Rγ (λ { {paramᵛ c} → fundamentalᶜ N (Rᴱ-ext {𝐖 = paramᵛ c} Rγ tt) Rk })) Rk }
 
 Rᴱ-⊘ : Rᴱ ⋄
 Rᴱ-⊘ = λ ()

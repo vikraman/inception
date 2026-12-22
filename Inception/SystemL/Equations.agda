@@ -1,8 +1,9 @@
-open import Inception.SystemL.Syntax
+open import Inception.Param.Theory using (Theory)
 
-module Inception.SystemL.Equations where
+module Inception.SystemL.Equations (𝕋 : Theory) where
 
 open import Inception.Prelude
+open import Inception.SystemL.Syntax 𝕋
 
 --------------------------------------------------------------------------
 -- weakening of equations
@@ -34,6 +35,8 @@ mutual
   wk-val-≈ π ρ (inl-cong e) = inl-cong (wk-val-≈ π ρ e)
   wk-val-≈ π ρ (inr-cong e) = inr-cong (wk-val-≈ π ρ e)
   wk-val-≈ π ρ (cont-cong e) = cont-cong (wk-cotm-≈ π ρ e)
+  wk-val-≈ π ρ (param-cong p) = param-cong (wk-p-≈ π p)
+  wk-val-≈ π ρ (param-var i) = param-var (wk-mem π i)
   wk-val-≈ π ρ (unit-eta V) = unit-eta (wk-val π ρ V)
   wk-val-≈ π ρ (lam-eta V) = lam-eta (wk-val π ρ V)
   wk-val-≈ π ρ (cont-eta V) = cont-eta (wk-val π ρ V)
@@ -85,6 +88,12 @@ wk̃ᵗ-≈ = wk-tm-≈ wk-id (wk-wk wk-id)
 
 lett-cong : {N₁ N₂ : (Γ ∙ X) ⊢ᵗ Y ∣ Δ} → Γ ⊢ᵗ M₁ ≈ M₂ ∶ X ∣ Δ → (Γ ∙ X) ⊢ᵗ N₁ ≈ N₂ ∶ Y ∣ Δ → Γ ⊢ᵗ lett M₁ N₁ ≈ lett M₂ N₂ ∶ Y ∣ Δ
 lett-cong p q = μ-cong (cut-cong (wk̃ᵗ-≈ p) (μ̃-cong (cut-cong (wk̃ᵗ-≈ q) ≈-refl)))
+
+casev-cong : {M₁ M₂ : (Γ ∙ X) ⊢ᵗ Z ∣ Δ} {N₁ N₂ : (Γ ∙ Y) ⊢ᵗ Z ∣ Δ}
+           → Γ ⊢ᵛ V₁ ≈ V₂ ∶ X `+ Y ∣ Δ → (Γ ∙ X) ⊢ᵗ M₁ ≈ M₂ ∶ Z ∣ Δ → (Γ ∙ Y) ⊢ᵗ N₁ ≈ N₂ ∶ Z ∣ Δ
+           → Γ ⊢ᵗ casev V₁ M₁ N₁ ≈ casev V₂ M₂ N₂ ∶ Z ∣ Δ
+casev-cong p q r =
+  μ-cong (cut-cong (ret-cong (wk̃ᵛ-≈ p)) (case-cong (μ̃-cong (cut-cong (wk̃ᵗ-≈ q) ≈-refl)) (μ̃-cong (cut-cong (wk̃ᵗ-≈ r) ≈-refl))))
 
 projFst-cong : Γ ⊢ᵛ V₁ ≈ V₂ ∶ X `× Y ∣ Δ → Γ ⊢ᵗ projFst V₁ ≈ projFst V₂ ∶ X ∣ Δ
 projFst-cong p = μ-cong (cut-cong (ret-cong (wk̃ᵛ-≈ p)) ≈-refl)

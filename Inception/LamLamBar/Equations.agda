@@ -1,6 +1,8 @@
-module Inception.LamLamBar.Equations where
+open import Inception.Param.Theory using (Theory)
 
-open import Inception.LamLamBar.Syntax
+module Inception.LamLamBar.Equations (𝕋 : Theory) where
+
+open import Inception.LamLamBar.Syntax 𝕋
 open ≈ᶜ-Reasoning
 
 --------------------------------------------------------------------------

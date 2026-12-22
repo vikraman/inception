@@ -1,6 +1,11 @@
+{-# OPTIONS --no-postfix-projections #-}
+
 module Inception.SystemL.Examples where
 
-open import Inception.SystemL.Syntax
+open import Inception.Param.Examples using (CMon)
+open import Inception.Prelude
+
+open import Inception.SystemL.Syntax CMon
 
 `efq : (ε ∙ `⊥) ⊢ (ε ∙ X)
 `efq = cut `⊥ (ret (var here)) tp
@@ -83,8 +88,8 @@ open import Inception.SystemL.Syntax
 open import Inception.Prelude
 open import Inception.Rewriting
 open import Inception.Sub.Examples using (ex15)
-open import Inception.SystemL.SN
-open import Inception.Translation.Sub.SystemL using (⟦_⟧ᶜ)
+open import Inception.SystemL.SN CMon
+open import Inception.Translation.Sub.SystemL CMon using (⟦_⟧ᶜ)
 
 open StarReasoning (_↦_ {Γ = ε} {Δ = ε ∙ `𝟙})
 
