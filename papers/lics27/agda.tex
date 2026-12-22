@@ -1,17 +1,26 @@
 \nolinenumbers
 
+{
+\linespread{0.95}\selectfont
 \subsection{Syntax of the inception calculus}
 \input{agda-latex/Inception/Param-Param}
 \input{agda-latex/Inception/IncSum/Syntax-Judgements}
 \input{agda-latex/Inception/IncSum/Syntax-Val}
-\pagebreak
+\clearpage
 \input{agda-latex/Inception/IncSum/Syntax-Comp}
 
-\pagebreak
+\clearpage
 \subsection{Algebraic theories}
 \input{agda-latex/Inception/Param/Theory-EqSig}
 \input{agda-latex/Inception/Param/Theory-Sig}
 \input{agda-latex/Inception/Param/Theory-Term}
 \input{agda-latex/Inception/Param/Theory-Theory}
+
+\clearpage
+\subsection{Abstract machine}
+\input{agda-latex/Inception/IncSum/Machine-MEnv}
+\input{agda-latex/Inception/IncSum/Machine-CStates}
+\input{agda-latex/Inception/IncSum/Machine-CTrans}
+}
 
 \linenumbers

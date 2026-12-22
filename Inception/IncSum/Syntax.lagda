@@ -36,8 +36,11 @@ open import Inception.Param Ty `𝓅 𝕋 public
 %<*Judgements>
 \begin{code}
 syntax Val Γ X = Γ ⊢ᵛ X
+
 data Val : Ctx → Ty → Set
+
 syntax Comp Γ X = Γ ⊢ᶜ X
+
 data Comp : Ctx → Ty → Set
 \end{code}
 %</Judgements>
