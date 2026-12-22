@@ -21,24 +21,24 @@ open Reduction _→ᴹ_ renaming (_~>*_ to _→ᴹ*_; Normal to Normalᴹ; Step?
 open Reduction _→ᴳ_ renaming (_~>*_ to _→ᴳ*_; Normal to Normalᴳ; Step? to Step?ᴳ)
 
 progress-t₁ : {σ₀ : GCM.CState} {σ₀ᴹ σᴹ : M.CState} → (MProps.WkCState (gcmcstate-to-mcstate σ₀) σ₀ᴹ) → (σ₀ᴹ →ᴹ σᴹ) → Σ[ σ ∈ GCM.CState ] (σ₀ →ᴳ σ)
-progress-t₁ {σ₀ = ⟨ γ ； W ╎ x ╎ < x₃ ； x₄ >∷ K ⟩} (wk-cstate-result x₁ x₂) return→ = _ , return→
-progress-t₁ {σ₀ = ⟨ γ ╎ return W ╎ x ╎ K ⟩} (wk-cstate-comp π x₁ x₂ x₃) eval→ = eval→-helper W γ x K , eval→
-progress-t₁ {σ₀ = ⟨ γ ╎ push M N ╎ x ╎ K ⟩} (wk-cstate-comp π x₁ x₂ x₃) push→ = ⟨ γ ╎ M ╎ WkExt.wkext-id ╎ < N ； x >∷ K ⟩ , push→
-progress-t₁ {σ₀ = ⟨ γ ╎ inc M N ╎ x ╎ K ⟩} (wk-cstate-comp π x₁ x₂ x₃) inc→ = _ , inc→
-progress-t₁ {σ₀ = ⟨ γ ╎ rec M N ╎ x ╎ K ⟩} (wk-cstate-comp π x₁ x₂ x₃) rec→ = GCM.eval-jump M N γ , rec→
-progress-t₁ {σ₀ = ⟨ γ ╎ case V M N ╎ x ╎ K ⟩} (wk-cstate-comp π x₁ x₂ x₃) case→ = _ , case→
-progress-t₁ {σ₀ = ⟨ γ ╎ pm V M ╎ x ╎ K ⟩} (wk-cstate-comp π x₁ x₂ x₃) pmᶜ→ = _ , pmᶜ→
-progress-t₁ {σ₀ = ⟨ γ ╎ app V W ╎ x ╎ K ⟩} (wk-cstate-comp π x₁ x₂ x₃) app→ = eval-app γ V W x K , app→
+progress-t₁ {σ₀ = ⟨ γ ╎ W ╎ x ╎ < x₃ ； x₄ >∷ K ⟩ᵛ} (wk-cstate-result x₁ x₂) return→ = _ , return→
+progress-t₁ {σ₀ = ⟨ γ ╎ return W ╎ x ╎ K ⟩ᶜ} (wk-cstate-comp π x₁ x₂ x₃) eval→ = eval→-helper W γ x K , eval→
+progress-t₁ {σ₀ = ⟨ γ ╎ push M N ╎ x ╎ K ⟩ᶜ} (wk-cstate-comp π x₁ x₂ x₃) push→ = ⟨ γ ╎ M ╎ WkExt.wkext-id ╎ < N ； x >∷ K ⟩ᶜ , push→
+progress-t₁ {σ₀ = ⟨ γ ╎ inc M N ╎ x ╎ K ⟩ᶜ} (wk-cstate-comp π x₁ x₂ x₃) inc→ = _ , inc→
+progress-t₁ {σ₀ = ⟨ γ ╎ rec M N ╎ x ╎ K ⟩ᶜ} (wk-cstate-comp π x₁ x₂ x₃) rec→ = GCM.eval-jump M N γ , rec→
+progress-t₁ {σ₀ = ⟨ γ ╎ case V M N ╎ x ╎ K ⟩ᶜ} (wk-cstate-comp π x₁ x₂ x₃) case→ = _ , case→
+progress-t₁ {σ₀ = ⟨ γ ╎ pm V M ╎ x ╎ K ⟩ᶜ} (wk-cstate-comp π x₁ x₂ x₃) pmᶜ→ = _ , pmᶜ→
+progress-t₁ {σ₀ = ⟨ γ ╎ app V W ╎ x ╎ K ⟩ᶜ} (wk-cstate-comp π x₁ x₂ x₃) app→ = eval-app γ V W x K , app→
 
 progress-t₂ : {σ₀ : GCM.CState} {σ₀ᴹ σᴹ : M.CState} → (MProps.WkCState σ₀ᴹ (gcmcstate-to-mcstate σ₀)) → (σ₀ᴹ →ᴹ σᴹ) → Σ[ σ ∈ GCM.CState ] (σ₀ →ᴳ σ)
-progress-t₂ {σ₀ = ⟨ γ ； W ╎ x ╎ < x₃ ； x₄ >∷ K ⟩} (wk-cstate-result x₁ x₂) return→ = _ , return→
-progress-t₂ {σ₀ = ⟨ γ ╎ return W ╎ x ╎ K ⟩} (wk-cstate-comp π x₁ x₂ x₃) eval→ = eval→-helper W γ x K , eval→
-progress-t₂ {σ₀ = ⟨ γ ╎ push M N ╎ x ╎ K ⟩} (wk-cstate-comp π x₁ x₂ x₃) push→ = ⟨ γ ╎ M ╎ WkExt.wkext-id ╎ < N ； x >∷ K ⟩ , push→
-progress-t₂ {σ₀ = ⟨ γ ╎ inc M N ╎ x ╎ K ⟩} (wk-cstate-comp π x₁ x₂ x₃) inc→ = _ , inc→
-progress-t₂ {σ₀ = ⟨ γ ╎ rec M N ╎ x ╎ K ⟩} (wk-cstate-comp π x₁ x₂ x₃) rec→ = GCM.eval-jump M N γ , rec→
-progress-t₂ {σ₀ = ⟨ γ ╎ case V M N ╎ x ╎ K ⟩} (wk-cstate-comp π x₁ x₂ x₃) case→ = _ , case→
-progress-t₂ {σ₀ = ⟨ γ ╎ pm V M ╎ x ╎ K ⟩} (wk-cstate-comp π x₁ x₂ x₃) pmᶜ→ = _ , pmᶜ→
-progress-t₂ {σ₀ = ⟨ γ ╎ app V W ╎ x ╎ K ⟩} (wk-cstate-comp π x₁ x₂ x₃) app→ = eval-app γ V W x K , app→
+progress-t₂ {σ₀ = ⟨ γ ╎ W ╎ x ╎ < x₃ ； x₄ >∷ K ⟩ᵛ} (wk-cstate-result x₁ x₂) return→ = _ , return→
+progress-t₂ {σ₀ = ⟨ γ ╎ return W ╎ x ╎ K ⟩ᶜ} (wk-cstate-comp π x₁ x₂ x₃) eval→ = eval→-helper W γ x K , eval→
+progress-t₂ {σ₀ = ⟨ γ ╎ push M N ╎ x ╎ K ⟩ᶜ} (wk-cstate-comp π x₁ x₂ x₃) push→ = ⟨ γ ╎ M ╎ WkExt.wkext-id ╎ < N ； x >∷ K ⟩ᶜ , push→
+progress-t₂ {σ₀ = ⟨ γ ╎ inc M N ╎ x ╎ K ⟩ᶜ} (wk-cstate-comp π x₁ x₂ x₃) inc→ = _ , inc→
+progress-t₂ {σ₀ = ⟨ γ ╎ rec M N ╎ x ╎ K ⟩ᶜ} (wk-cstate-comp π x₁ x₂ x₃) rec→ = GCM.eval-jump M N γ , rec→
+progress-t₂ {σ₀ = ⟨ γ ╎ case V M N ╎ x ╎ K ⟩ᶜ} (wk-cstate-comp π x₁ x₂ x₃) case→ = _ , case→
+progress-t₂ {σ₀ = ⟨ γ ╎ pm V M ╎ x ╎ K ⟩ᶜ} (wk-cstate-comp π x₁ x₂ x₃) pmᶜ→ = _ , pmᶜ→
+progress-t₂ {σ₀ = ⟨ γ ╎ app V W ╎ x ╎ K ⟩ᶜ} (wk-cstate-comp π x₁ x₂ x₃) app→ = eval-app γ V W x K , app→
 
 progress-t : {σ₀ : GCM.CState} {σ₀ᴹ σᴹ : M.CState} → (σ₀ᴹ ≈ᴹ (gcmcstate-to-mcstate σ₀)) → (σ₀ᴹ →ᴹ σᴹ) → Σ[ σ ∈ GCM.CState ] (σ₀ →ᴳ σ)
 progress-t (≈ᴹ-bc (≈-wk₁ w)) s = progress-t₁ w s
@@ -57,8 +57,8 @@ mutual
   execᴳ-quick-rec σ ε = σ , ε
   execᴳ-quick-rec σ (s ◅ ss) = execᴳ-step (GCM.progress σ) ss
 
-execᴳ-quick : (M : ε ⊢ᶜ ℛ) → Σ[ σ ∈ GCM.CState ] GCM.⟨ ⋄ ╎ M ╎ wkext-id ╎ GCM.◻ ⟩ →ᴳ* σ
-execᴳ-quick M = execᴳ-quick-rec GCM.⟨ ⋄ ╎ M ╎ wkext-id ╎ GCM.◻ ⟩ (proj₁ (proj₂ (proj₂ (proj₂ (M.exec M)))))
+execᴳ-quick : (M : ε ⊢ᶜ ℛ) → Σ[ σ ∈ GCM.CState ] GCM.⟨ ⋄ ╎ M ╎ wkext-id ╎ GCM.◻ ⟩ᶜ →ᴳ* σ
+execᴳ-quick M = execᴳ-quick-rec GCM.⟨ ⋄ ╎ M ╎ wkext-id ╎ GCM.◻ ⟩ᶜ (proj₁ (proj₂ (proj₂ (proj₂ (M.exec M)))))
 
 e-lem : {σ₀ σ₁ : GCM.CState} → (σ₀ →ᴳ σ₁) → {σ₀ᴹ σ₁ᴹ σᴹ : M.CState} → (sᴹ : σ₀ᴹ →ᴹ σ₁ᴹ) → (ssᴹ : σ₁ᴹ →ᴹ* σᴹ) → proj₁ (execᴳ-quick-rec σ₀ (sᴹ ◅ ssᴹ)) ≡ proj₁ (execᴳ-quick-rec σ₁ ssᴹ)
 e-lem eval→ sᴹ ssᴹ = refl
@@ -88,7 +88,7 @@ execᴳ-correct :    (M : ε ⊢ᶜ ℛ)
         → Σ[ σ ∈ GCM.CState ]
           Σ[ NF ∈ Normalᴳ σ ]
           σ ≡ (proj₁ (execᴳ-quick M)) ×
-          GCM.⟨ ⋄ ╎ M ╎ wkext-id ╎ GCM.◻ ⟩ →ᴳ* σ
+          GCM.⟨ ⋄ ╎ M ╎ wkext-id ╎ GCM.◻ ⟩ᶜ →ᴳ* σ
 execᴳ-correct M =
   let
     mexec = M.exec M
@@ -99,7 +99,7 @@ execᴳ-correct M =
 execᴳ :    (M : ε ⊢ᶜ ℛ)
         → Σ[ σ ∈ GCM.CState ]
           Σ[ NF ∈ Normalᴳ σ ]
-          GCM.⟨ ⋄ ╎ M ╎ wkext-id ╎ GCM.◻ ⟩ →ᴳ* σ
+          GCM.⟨ ⋄ ╎ M ╎ wkext-id ╎ GCM.◻ ⟩ᶜ →ᴳ* σ
 execᴳ M =
   let
     exec₁ = execᴳ-quick M
@@ -123,5 +123,5 @@ simulate gc-sim eqv s =
   in
   τ₁ , t₁ , ≈ᴹ-trans (≈ᴹ-sym e₁) e
 
-SN-theoremᴳ : (M : ε ⊢ᶜ ℛ) → RG.SN GCM.⟨ ⋄ ╎ M ╎ wkext-id ╎ GCM.◻ ⟩
+SN-theoremᴳ : (M : ε ⊢ᶜ ℛ) → RG.SN GCM.⟨ ⋄ ╎ M ╎ wkext-id ╎ GCM.◻ ⟩ᶜ
 SN-theoremᴳ M = SN-sim gc-sim (≈ᴹ-bc (≈-wk₂ (wk-cstate-comp wk-ε refl wk-menv-ε wk-cstack-empty))) (M.SN-theorem M)

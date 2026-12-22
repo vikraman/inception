@@ -49,11 +49,11 @@ mutual
 
 data CState : Set where
 
-  ⟨_；_╎_╎_⟩ :  (γ : MEnv Γ) → (W : Γ ⊢ᵛ X) → {π : Γ ⊇ Δ} → WkExt π → (K : CStack Δ X)
+  ⟨_╎_╎_╎_⟩ᵛ :  (γ : MEnv Γ) → (W : Γ ⊢ᵛ X) → {π : Γ ⊇ Δ} → WkExt π → (K : CStack Δ X)
              -----------------------------------------------------------------
              → CState
 
-  ⟨_╎_╎_╎_⟩ :  (γ : MEnv Γ) → (M : Γ ⊢ᶜ X) → {π : Γ ⊇ Δ} → WkExt π → (K : CStack Δ X)
+  ⟨_╎_╎_╎_⟩ᶜ :  (γ : MEnv Γ) → (M : Γ ⊢ᶜ X) → {π : Γ ⊇ Δ} → WkExt π → (K : CStack Δ X)
              -----------------------------------------------------------------
              → CState
 
@@ -749,7 +749,7 @@ eval-gc {Δ = Δ} (γ ·﹝ M ╎ p ╎ K ﹞) (wkext-wk wx) (param t) =
 
 lookup-label : Γ ∋ `ℓ → ε ⊢ᵛ `𝓅 → MEnv Γ → CState
 lookup-label here V (γ · Syntax.var i) = lookup-label i V γ
-lookup-label here V (γ ·﹝ M ╎ p ╎ K ﹞) = ⟨ γ · wk-val wk-emp V ╎ M ╎ wkext-wk p ╎ K ⟩
+lookup-label here V (γ ·﹝ M ╎ p ╎ K ﹞) = ⟨ γ · wk-val wk-emp V ╎ M ╎ wkext-wk p ╎ K ⟩ᶜ
 lookup-label (there i) V (γ · x) = lookup-label i V γ
 lookup-label (there i) V (γ ·﹝ x ╎ x₁ ╎ x₂ ﹞) = lookup-label i V γ
 
@@ -842,7 +842,7 @@ eval-app γ V W p K =
     δ = proj₁ (gc γ (p-part₂ (mid-split m)))
     W₁ = wk-val (π-part₂ (rhs-split m)) (result w)
   in
-  ⟨ δ · W₁ ╎ wk-comp (wk-cong (π-part₂ (lhs-split m))) M ╎ wkext-wk (p-part₁ (mid-split m)) ╎ K ⟩
+  ⟨ δ · W₁ ╎ wk-comp (wk-cong (π-part₂ (lhs-split m))) M ╎ wkext-wk (p-part₁ (mid-split m)) ╎ K ⟩ᶜ
 
 --------------------------------------------------------------------------
 
@@ -854,11 +854,11 @@ eval→-helper W γ p K =
     δ = ψ-gc a
     r = p-part₁ (split a)
   in
-  ⟨ δ ； W₁ ╎ r ╎ K ⟩
+  ⟨ δ ╎ W₁ ╎ r ╎ K ⟩ᵛ
 
 eval-case₀ : MEnv Γ → (V : Γ ⊢ᵛ (X `+ Y)) → (ValTerm V) → (Γ ∙ X) ⊢ᶜ Z → (Γ ∙ Y) ⊢ᶜ Z → {π : Γ ⊇ Δ} → (p : WkExt π) → CStack Δ Z → CState
-eval-case₀ γ (inl V) (is-inl V) M N p K = ⟨ γ · V ╎ M ╎ wkext-wk p ╎ K ⟩
-eval-case₀ γ (inr V) (is-inr V) M N p K = ⟨ γ · V ╎ N ╎ wkext-wk p ╎ K ⟩
+eval-case₀ γ (inl V) (is-inl V) M N p K = ⟨ γ · V ╎ M ╎ wkext-wk p ╎ K ⟩ᶜ
+eval-case₀ γ (inr V) (is-inr V) M N p K = ⟨ γ · V ╎ N ╎ wkext-wk p ╎ K ⟩ᶜ
 
 eval-sum : (γ : MEnv Γ) → (V : Γ ⊢ᵛ (X `+ Y)) → Σ[ Δ ∈ Ctx ] Σ[ π ∈ Γ ⊇ Δ ] Σ[ p ∈ WkExt π ] Σ[ W ∈ Δ ⊢ᵛ (X `+ Y) ] (ValTerm W)
 eval-sum γ (inl V) = _ , wk-id , wkext-id , inl V , is-inl V
@@ -893,38 +893,38 @@ data _→ᶜ_ : CState → CState → Set where
 
   eval→ :    {W : Γ ⊢ᵛ X} {γ : MEnv Γ} {π : Γ ⊇ Δ} {p : WkExt π} {K : CStack Δ X}
              -------------------------------------------
-             →  ⟨ γ ╎ return W ╎ p ╎ K ⟩ →ᶜ eval→-helper W γ p K
+             →  ⟨ γ ╎ return W ╎ p ╎ K ⟩ᶜ →ᶜ eval→-helper W γ p K
 
   return→ :  {W : Γ ⊢ᵛ X} {M : (Δ ∙ X) ⊢ᶜ Y} {γ : MEnv Γ} {Ψ : Ctx} {K : CStack Ψ Y}
              {π : Γ ⊇ Δ} {p : WkExt π} {π₁ : Δ ⊇ Ψ} {p₁ : WkExt π₁}
              --------------------------------------------------------------
-             →  ⟨ γ ； W ╎ p ╎ < M ； p₁ >∷ K ⟩ →ᶜ ⟨ γ · W ╎ wk-comp (wk-cong π) M ╎ wkext-wk (wkext-trans p p₁) ╎ K ⟩
+             →  ⟨ γ ╎ W ╎ p ╎ < M ； p₁ >∷ K ⟩ᵛ →ᶜ ⟨ γ · W ╎ wk-comp (wk-cong π) M ╎ wkext-wk (wkext-trans p p₁) ╎ K ⟩ᶜ
 
   push→ :    {M : Γ ⊢ᶜ X} {N : (Γ ∙ X) ⊢ᶜ Y} {γ : MEnv Γ} {π : Γ ⊇ Δ} {p : WkExt π} {K : CStack Δ Y}
              ----------------------------------------------------------------
-             →  ⟨ γ ╎ push M N ╎ p ╎ K ⟩ →ᶜ ⟨ γ ╎ M ╎ wkext-id-π ╎ < N ； p >∷ K ⟩
+             →  ⟨ γ ╎ push M N ╎ p ╎ K ⟩ᶜ →ᶜ ⟨ γ ╎ M ╎ wkext-id-π ╎ < N ； p >∷ K ⟩ᶜ
 
   inc→ :     {M : (Γ ∙ `ℓ) ⊢ᶜ X} {N : (Γ ∙ `𝓅) ⊢ᶜ X} {γ : MEnv Γ} {π : Γ ⊇ Δ} {p : WkExt π} {K : CStack Δ X}
              ----------------------------------------------------------------
-             →  ⟨ γ ╎ inc M N ╎ p ╎ K ⟩ →ᶜ ⟨ γ ·﹝ N ╎ p ╎ K ﹞ ╎ M ╎ wkext-wk p ╎ K ⟩
+             →  ⟨ γ ╎ inc M N ╎ p ╎ K ⟩ᶜ →ᶜ ⟨ γ ·﹝ N ╎ p ╎ K ﹞ ╎ M ╎ wkext-wk p ╎ K ⟩ᶜ
 
   rec→ :     {V : Γ ⊢ᵛ `ℓ} {W : Γ ⊢ᵛ `𝓅} {γ : MEnv Γ} {π : Γ ⊇ Δ} {p : WkExt π} {K : CStack Δ X}
              ------------------------------------------
-             →  ⟨ γ ╎ rec V W ╎ p ╎ K ⟩ →ᶜ eval-jump V W γ
+             →  ⟨ γ ╎ rec V W ╎ p ╎ K ⟩ᶜ →ᶜ eval-jump V W γ
 
   pmᶜ→ :     {W : Γ ⊢ᵛ (X `× Y)} {γ : MEnv Γ}
              {M : (Γ ∙ X ∙ Y) ⊢ᶜ Z} {π : Γ ⊇ Δ} {p : WkExt π} {K : CStack Δ Z}
              -------------------------------------------------------------
-             →  ⟨ γ ╎ pm W M ╎ p ╎ K ⟩ →ᶜ ⟨ γ · eval₁ W γ · wk-val (wk-wk wk-id) (eval₂ W γ) ╎ M ╎ wkext-wk (wkext-wk p) ╎ K ⟩
+             →  ⟨ γ ╎ pm W M ╎ p ╎ K ⟩ᶜ →ᶜ ⟨ γ · eval₁ W γ · wk-val (wk-wk wk-id) (eval₂ W γ) ╎ M ╎ wkext-wk (wkext-wk p) ╎ K ⟩ᶜ
 
   case→ :    {V : Γ ⊢ᵛ (X `+ Y)} {γ : MEnv Γ}
              {M : (Γ ∙ X) ⊢ᶜ Z} {N : (Γ ∙ Y) ⊢ᶜ Z} {π : Γ ⊇ Δ} {p : WkExt π} {K : CStack Δ Z}
              -------------------------------------------------------------
-             →  ⟨ γ ╎ case V M N ╎ p ╎ K ⟩ →ᶜ eval-case γ V M N p K
+             →  ⟨ γ ╎ case V M N ╎ p ╎ K ⟩ᶜ →ᶜ eval-case γ V M N p K
 
   app→ :     {V : Γ ⊢ᵛ (X `⇒ Y)} {W : Γ ⊢ᵛ X} {γ : MEnv Γ} {π : Γ ⊇ Δ} {p : WkExt π} {K : CStack Δ Y}
              ----------------------------------------------------------------
-             →  ⟨ γ ╎ app V W ╎ p ╎ K ⟩ →ᶜ eval-app γ V W p K
+             →  ⟨ γ ╎ app V W ╎ p ╎ K ⟩ᶜ →ᶜ eval-app γ V W p K
 
 
 determinismꟲ : {ℛ : Ty} {σ σ₁ : CState} (σ→σ₁₁ σ→σ₁₂ : σ →ᶜ σ₁) → (σ→σ₁₁ ≡ σ→σ₁₂)
@@ -940,26 +940,26 @@ determinismꟲ app→ app→ = refl
 open import Inception.Rewriting.Reduction _→ᶜ_
 
 progress : (σ : CState) → Step? σ
-progress ⟨ γ ； W ╎ p ╎ ◻ ⟩ = done (λ ())
-progress ⟨ γ ； W ╎ p ╎ < x ； p₁ >∷ K ⟩ = next return→
-progress ⟨ γ ╎ return V ╎ p ╎ K ⟩ = next eval→
-progress ⟨ γ ╎ pm V M ╎ p ╎ K ⟩ = next pmᶜ→
-progress ⟨ γ ╎ case V M N ╎ p ╎ K ⟩ = next case→
-progress ⟨ γ ╎ push M N ╎ p ╎ K ⟩ = next push→
-progress ⟨ γ ╎ app V W ╎ p ╎ K ⟩ = next app→
-progress ⟨ γ ╎ rec V W ╎ p ╎ K ⟩ = next rec→
-progress ⟨ γ ╎ inc M N ╎ p ╎ K ⟩ = next inc→
+progress ⟨ γ ╎ W ╎ p ╎ ◻ ⟩ᵛ = done (λ ())
+progress ⟨ γ ╎ W ╎ p ╎ < x ； p₁ >∷ K ⟩ᵛ = next return→
+progress ⟨ γ ╎ return V ╎ p ╎ K ⟩ᶜ = next eval→
+progress ⟨ γ ╎ pm V M ╎ p ╎ K ⟩ᶜ = next pmᶜ→
+progress ⟨ γ ╎ case V M N ╎ p ╎ K ⟩ᶜ = next case→
+progress ⟨ γ ╎ push M N ╎ p ╎ K ⟩ᶜ = next push→
+progress ⟨ γ ╎ app V W ╎ p ╎ K ⟩ᶜ = next app→
+progress ⟨ γ ╎ rec V W ╎ p ╎ K ⟩ᶜ = next rec→
+progress ⟨ γ ╎ inc M N ╎ p ╎ K ⟩ᶜ = next inc→
 
 
 -- A Normal CState is a halting state and of the form ⟨ γ ； W ╎ p ╎ ◻ ⟩.
 halting-state :    (σ : CState) → Normal σ
-                 → Σ[ Γ ∈ Ctx ] Σ[ π ∈ Γ ⊇ ε ] Σ[ p ∈ WkExt π ] Σ[ W ∈ Γ ⊢ᵛ ℛ ] Σ[ γ ∈ MEnv Γ ] σ ≡ ⟨ γ ； W ╎ p ╎ ◻ ⟩
-halting-state ⟨ γ ； W ╎ p ╎ ◻ ⟩ normal = _ , _ , p , W , γ , refl
-halting-state ⟨ γ ； W ╎ p ╎ < _ ； _ >∷ K ⟩ normal = ql (normal return→) _
-halting-state ⟨ γ ╎ return _ ╎ p ╎ K ⟩ normal = ql (normal eval→) _
-halting-state ⟨ γ ╎ pm _ _ ╎ p ╎ K ⟩ normal = ql (normal pmᶜ→) _
-halting-state ⟨ γ ╎ case _ _ _ ╎ p ╎ K ⟩ normal = ql (normal case→) _
-halting-state ⟨ γ ╎ push _ _ ╎ p ╎ K ⟩ normal = ql (normal push→) _
-halting-state ⟨ γ ╎ app _ _ ╎ p ╎ K ⟩ normal = ql (normal app→) _
-halting-state ⟨ γ ╎ rec _ _ ╎ p ╎ K ⟩ normal = ql (normal rec→) _
-halting-state ⟨ γ ╎ inc _ _ ╎ p ╎ K ⟩ normal = ql (normal inc→) _
+                 → Σ[ Γ ∈ Ctx ] Σ[ π ∈ Γ ⊇ ε ] Σ[ p ∈ WkExt π ] Σ[ W ∈ Γ ⊢ᵛ ℛ ] Σ[ γ ∈ MEnv Γ ] σ ≡ ⟨ γ ╎ W ╎ p ╎ ◻ ⟩ᵛ
+halting-state ⟨ γ ╎ W ╎ p ╎ ◻ ⟩ᵛ normal = _ , _ , p , W , γ , refl
+halting-state ⟨ γ ╎ W ╎ p ╎ < _ ； _ >∷ K ⟩ᵛ normal = ql (normal return→) _
+halting-state ⟨ γ ╎ return _ ╎ p ╎ K ⟩ᶜ normal = ql (normal eval→) _
+halting-state ⟨ γ ╎ pm _ _ ╎ p ╎ K ⟩ᶜ normal = ql (normal pmᶜ→) _
+halting-state ⟨ γ ╎ case _ _ _ ╎ p ╎ K ⟩ᶜ normal = ql (normal case→) _
+halting-state ⟨ γ ╎ push _ _ ╎ p ╎ K ⟩ᶜ normal = ql (normal push→) _
+halting-state ⟨ γ ╎ app _ _ ╎ p ╎ K ⟩ᶜ normal = ql (normal app→) _
+halting-state ⟨ γ ╎ rec _ _ ╎ p ╎ K ⟩ᶜ normal = ql (normal rec→) _
+halting-state ⟨ γ ╎ inc _ _ ╎ p ╎ K ⟩ᶜ normal = ql (normal inc→) _

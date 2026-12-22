@@ -52,7 +52,7 @@ alert = inc (inc (inc (rec (var 0) (param (lvlᵖ unclassified))) (guard confide
 _ : proj₁ (proj₂ (execᴹ alert)) ≡ paramᵛ ((lvlᵖ unclassified ⋎ lvlᵖ confidential) ⋎ lvlᵖ confidential)
 _ = refl
 
-_ : proj₁ (execᴳ alert) ≡ GCM.⟨ GCM.⋄ ； param ((lvlᵖ unclassified ⋎ lvlᵖ confidential) ⋎ lvlᵖ confidential) ╎ wkext-id ╎ GCM.◻ ⟩
+_ : proj₁ (execᴳ alert) ≡ GCM.⟨ GCM.⋄ ╎ param ((lvlᵖ unclassified ⋎ lvlᵖ confidential) ⋎ lvlᵖ confidential) ╎ wkext-id ╎ GCM.◻ ⟩ᵛ
 _ = refl
 
 _ : Rank.⟦ unparam (proj₁ (proj₂ (execᴹ alert))) ⟧ᵖ tt ≡ rank confidential

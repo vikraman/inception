@@ -48,8 +48,8 @@ mutual
 
 
 gcmcstate-to-mcstate : GCM.CState → M.CState
-gcmcstate-to-mcstate ⟨ γ ； W ╎ p ╎ K ⟩ = ⟨ omval-to-mval γ W ╎ gcmcstack-to-mcstack γ p K ⟩
-gcmcstate-to-mcstate ⟨ γ ╎ M ╎ p ╎ K ⟩ = ⟨ M ╎ gcmenv-to-menv γ {π = wk-id} wkext-id ╎ gcmcstack-to-mcstack γ p K ⟩
+gcmcstate-to-mcstate ⟨ γ ╎ W ╎ p ╎ K ⟩ᵛ = ⟨ omval-to-mval γ W ╎ gcmcstack-to-mcstack γ p K ⟩
+gcmcstate-to-mcstate ⟨ γ ╎ M ╎ p ╎ K ⟩ᶜ = ⟨ M ╎ gcmenv-to-menv γ {π = wk-id} wkext-id ╎ gcmcstack-to-mcstack γ p K ⟩
 
 menvext-to-wkmenv : {π : Γ ⊇ Δ} {γ : GCM.MEnv Γ} {δ : GCM.MEnv Δ} → MEnvExt π γ δ → WkMEnv π (gcmenv-to-menv γ wkext-id) (gcmenv-to-menv δ wkext-id)
 menvext-to-wkmenv {π = wk-ε} {γ = ⋄} {δ = ⋄} (menv-id γ) = wk-menv-ε
