@@ -1,3 +1,4 @@
+\begin{code}
 {-# OPTIONS --no-postfix-projections #-}
 
 import Inception.IncSum.Syntax as Syntax using (Ty)
@@ -23,6 +24,9 @@ infixl 27 _·_
 --------------------------------------------------------------------------
 -- environments
 
+\end{code}
+%<*MEnv>
+\begin{code}
 mutual
 
   data CStack : (Γ : Ctx) → (X : Ty) → Set where
@@ -46,7 +50,13 @@ mutual
     _·﹝_╎_╎_﹞ :  MEnv Γ → (Γ ∙ `𝓅) ⊢ᶜ X → {π : Γ ⊇ Δ} → WkExt π → CStack Δ X
                ----------------------------------------------
                → MEnv (Γ ∙ `ℓ)
+\end{code}
+%</MEnv>
+\begin{code}
 
+\end{code}
+%<*CStates>
+\begin{code}
 data CState : Set where
 
   ⟨_╎_╎_╎_⟩ᵛ :  (γ : MEnv Γ) → (W : Γ ⊢ᵛ X) → {π : Γ ⊇ Δ} → WkExt π → (K : CStack Δ X)
@@ -56,6 +66,9 @@ data CState : Set where
   ⟨_╎_╎_╎_⟩ᶜ :  (γ : MEnv Γ) → (M : Γ ⊢ᶜ X) → {π : Γ ⊇ Δ} → WkExt π → (K : CStack Δ X)
              -----------------------------------------------------------------
              → CState
+\end{code}
+%</CStates>
+\begin{code}
 
 data TermType : Ty → Set where
 
@@ -782,6 +795,9 @@ eval-case γ V M N p K =
   in
   eval-case₀ γ W wt M N p K
 
+\end{code}
+%<*CTrans>
+\begin{code}
 data _→ᶜ_ : CState → CState → Set where
 
   eval→ :    {W : Γ ⊢ᵛ X} {γ : MEnv Γ} {π : Γ ⊇ Δ} {p : WkExt π} {K : CStack Δ X}
@@ -791,33 +807,47 @@ data _→ᶜ_ : CState → CState → Set where
   return→ :  {W : Γ ⊢ᵛ X} {M : (Δ ∙ X) ⊢ᶜ Y} {γ : MEnv Γ} {Ψ : Ctx} {K : CStack Ψ Y}
              {π : Γ ⊇ Δ} {p : WkExt π} {π₁ : Δ ⊇ Ψ} {p₁ : WkExt π₁}
              --------------------------------------------------------------
-             →  ⟨ γ ╎ W ╎ p ╎ < M ； p₁ >∷ K ⟩ᵛ →ᶜ ⟨ γ · W ╎ wk-comp (wk-cong π) M ╎ wkext-wk (wkext-trans p p₁) ╎ K ⟩ᶜ
+             →  ⟨ γ ╎ W ╎ p ╎ < M ； p₁ >∷ K ⟩ᵛ
+                  →ᶜ ⟨ γ · W ╎ wk-comp (wk-cong π) M ╎ wkext-wk (wkext-trans p p₁) ╎ K ⟩ᶜ
 
-  push→ :    {M : Γ ⊢ᶜ X} {N : (Γ ∙ X) ⊢ᶜ Y} {γ : MEnv Γ} {π : Γ ⊇ Δ} {p : WkExt π} {K : CStack Δ Y}
+  push→ :    {M : Γ ⊢ᶜ X} {N : (Γ ∙ X) ⊢ᶜ Y} {γ : MEnv Γ}
+             {π : Γ ⊇ Δ} {p : WkExt π} {K : CStack Δ Y}
              ----------------------------------------------------------------
              →  ⟨ γ ╎ push M N ╎ p ╎ K ⟩ᶜ →ᶜ ⟨ γ ╎ M ╎ wkext-id-π ╎ < N ； p >∷ K ⟩ᶜ
 
-  inc→ :     {M : (Γ ∙ `ℓ) ⊢ᶜ X} {N : (Γ ∙ `𝓅) ⊢ᶜ X} {γ : MEnv Γ} {π : Γ ⊇ Δ} {p : WkExt π} {K : CStack Δ X}
+  inc→ :     {M : (Γ ∙ `ℓ) ⊢ᶜ X} {N : (Γ ∙ `𝓅) ⊢ᶜ X}
+             {γ : MEnv Γ} {π : Γ ⊇ Δ} {p : WkExt π} {K : CStack Δ X}
              ----------------------------------------------------------------
              →  ⟨ γ ╎ inc M N ╎ p ╎ K ⟩ᶜ →ᶜ ⟨ γ ·﹝ N ╎ p ╎ K ﹞ ╎ M ╎ wkext-wk p ╎ K ⟩ᶜ
 
-  rec→ :     {V : Γ ⊢ᵛ `ℓ} {W : Γ ⊢ᵛ `𝓅} {γ : MEnv Γ} {π : Γ ⊇ Δ} {p : WkExt π} {K : CStack Δ X}
+  rec→ :     {V : Γ ⊢ᵛ `ℓ} {W : Γ ⊢ᵛ `𝓅} {γ : MEnv Γ}
+             {π : Γ ⊇ Δ} {p : WkExt π} {K : CStack Δ X}
              ------------------------------------------
              →  ⟨ γ ╎ rec V W ╎ p ╎ K ⟩ᶜ →ᶜ eval-jump V W γ
 
   pmᶜ→ :     {W : Γ ⊢ᵛ (X `× Y)} {γ : MEnv Γ}
              {M : (Γ ∙ X ∙ Y) ⊢ᶜ Z} {π : Γ ⊇ Δ} {p : WkExt π} {K : CStack Δ Z}
              -------------------------------------------------------------
-             →  ⟨ γ ╎ pm W M ╎ p ╎ K ⟩ᶜ →ᶜ ⟨ γ · eval₁ W γ · wk-val (wk-wk wk-id) (eval₂ W γ) ╎ M ╎ wkext-wk (wkext-wk p) ╎ K ⟩ᶜ
+             →  let
+                  p₁ = wkext-wk (wkext-wk p)
+                  W₁ = eval₁ W γ
+                  W₂ = wk-val (wk-wk wk-id) (eval₂ W γ)
+                in
+                ⟨ γ ╎ pm W M ╎ p ╎ K ⟩ᶜ →ᶜ ⟨ γ · W₁ · W₂ ╎ M ╎ p₁ ╎ K ⟩ᶜ
 
   case→ :    {V : Γ ⊢ᵛ (X `+ Y)} {γ : MEnv Γ}
-             {M : (Γ ∙ X) ⊢ᶜ Z} {N : (Γ ∙ Y) ⊢ᶜ Z} {π : Γ ⊇ Δ} {p : WkExt π} {K : CStack Δ Z}
+             {M : (Γ ∙ X) ⊢ᶜ Z} {N : (Γ ∙ Y) ⊢ᶜ Z}
+             {π : Γ ⊇ Δ} {p : WkExt π} {K : CStack Δ Z}
              -------------------------------------------------------------
              →  ⟨ γ ╎ case V M N ╎ p ╎ K ⟩ᶜ →ᶜ eval-case γ V M N p K
 
-  app→ :     {V : Γ ⊢ᵛ (X `⇒ Y)} {W : Γ ⊢ᵛ X} {γ : MEnv Γ} {π : Γ ⊇ Δ} {p : WkExt π} {K : CStack Δ Y}
+  app→ :     {V : Γ ⊢ᵛ (X `⇒ Y)} {W : Γ ⊢ᵛ X} {γ : MEnv Γ}
+             {π : Γ ⊇ Δ} {p : WkExt π} {K : CStack Δ Y}
              ----------------------------------------------------------------
              →  ⟨ γ ╎ app V W ╎ p ╎ K ⟩ᶜ →ᶜ eval-app γ V W p K
+\end{code}
+%</CTrans>
+\begin{code}
 
 
 determinismꟲ : {ℛ : Ty} {σ σ₁ : CState} (σ→σ₁₁ σ→σ₁₂ : σ →ᶜ σ₁) → (σ→σ₁₁ ≡ σ→σ₁₂)
@@ -856,3 +886,4 @@ halting-state ⟨ γ ╎ push _ _ ╎ p ╎ K ⟩ᶜ normal = ql (normal push→
 halting-state ⟨ γ ╎ app _ _ ╎ p ╎ K ⟩ᶜ normal = ql (normal app→) _
 halting-state ⟨ γ ╎ rec _ _ ╎ p ╎ K ⟩ᶜ normal = ql (normal rec→) _
 halting-state ⟨ γ ╎ inc _ _ ╎ p ╎ K ⟩ᶜ normal = ql (normal inc→) _
+\end{code}
