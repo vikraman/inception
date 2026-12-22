@@ -68,8 +68,6 @@ menvext-to-wkmenv {π = wk-wk π} {γ = γ ·﹝ x ╎ x₁ ╎ x₂ ﹞} {δ = 
 ---- lemmas for eval→ case
 
 open GCM.EvalGC
-open GCM.WkExtSplit
-open GCM.DiamondSplit
 
 param-mem-mval-eq : {Γ : Ctx} → (γ : GCM.MEnv Γ) → (i : Γ ∋ `𝓅) → close-param γ (Param.pvar i) ≡ unparam (omval-to-mval γ (var i))
 param-mem-mval-eq (γ · x) (there i) = param-mem-mval-eq γ i

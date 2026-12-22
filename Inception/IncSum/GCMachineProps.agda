@@ -44,8 +44,6 @@ wkext-uniq wkext-id wkext-id = refl
 wkext-uniq (wkext-wk p₁) (wkext-wk p₂) = cong wkext-wk (wkext-uniq p₁ p₂)
 
 open GCM.EvalGC
-open GCM.WkExtSplit
-open GCM.DiamondSplit
 
 gc-wkext-id : (γ : GCM.MEnv Γ) → proj₁ (gc γ wkext-id) ≡ γ
 gc-wkext-id ⋄ = refl
