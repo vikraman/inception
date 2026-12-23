@@ -101,7 +101,7 @@ k
 
 \begin{subfigure}{0.97\linewidth}
 \[\begin{array}{l}
-\sem{ \ell }_{\K_{(V\times\overline D)}} 
+\sem{ \gls{LabelType} }_{\K_{(V\times\overline D)}} 
 =\ V
 \quad,\enspace\quad
 \sem{ \gls{ParamType} }_{\K_{(V\times\overline D)}} 
@@ -117,7 +117,7 @@ k
 = 
 \big(\,
   {\LSEM 
-     \Gamma \vdash^v \glsi{Pure} \colon \ell 
+     \Gamma \vdash^v \glsi{Pure} \colon \gls{LabelType} 
    \RSEM}_{\K_{V\times\overline D}}
   \; \rho\; 
   \,,\,
@@ -133,26 +133,22 @@ k
   \tmInc{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\glsii{Comp}} : \glsi{Type} 
  \RSEM}_{\K_{(V\times\overline D)}}
 \;\rho \;k 
-\\[2mm]
+\\[4mm]
 \qquad=
 \begin{array}[t]{l}
-\mathrm{let} \ 
-  (j,d) = \ 
-  \,\downarrow\!
-    \big(\,
+\mathrm{case}\ 
+    \Big\lfloor
       \lambda v\colon V.\
-        \sem{\Gamma,x\colon\ell\vdash^c M\colon X}_{\K_{(V\times\overline D)}}
+        \sem{\Gamma,x\colon\gls{LabelType}\vdash^c M\colon X}_{\K_{(V\times\overline D)}}
         \;(\rho,v)\;k
-    \,\big) 
-\ \mathrm{in}
-\\[2mm]
-\quad\mathrm{case}\ j \ \mathrm{of}
+    \,\Big\rfloor
+\ \mathrm{of}
 \\[2mm]
 \quad\quad
-\mathrm{inl}(i).\ (i,d)
+\mathrm{inl}(i,d).\ (i,d)
 \\[2mm]
 \quad\quad
-\mathrm{inr}(\,).\
+\mathrm{inr}(d).\
 \sem{\Gamma,y\colon\gls{ParamType}\vdash^c N\colon X}
   _{\K_{(V\times\overline D)}}
 \;(\rho,d)\;k

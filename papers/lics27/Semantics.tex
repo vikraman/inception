@@ -321,7 +321,7 @@ and using Remark~\ref{CheckRemark}.
 \begin{corollary}
 For objects $L$ and $P$ of a cartesian closed presentable category $\lscat S$, 
 the category of $(L,P)$-inception algebras is monadic over $\lscat S$ and the
-induced monad is strong.
+induced monad $T_{(L,P)}$ is strong.
 \end{corollary}
 \begin{proof}
 Follows from Theorem~\ref{Theorem:EquationalSystemMonadicity}, noting that the
@@ -334,37 +334,56 @@ Proposition~\ref{Proposition:IncAlgEqSysIsStrong}.
   \ldots the semantic interpretation of the inception calculus in a
   cartesian closed presentable category \ldots
 
-\[
+\[\begin{array}{l}
+\sem{\gls{LabelType}}_{T_{(L,P)}} = L
+\quad,\qquad
+\sem{\gls{ParamType}}_{T_{(L,P)}} = P
+%
+\\[2mm]
+%
 \sem{ \glsi{Ctx} \mathbin{\glsi{CompJudge}} {\gls{RecOp}}_{\glsi{Type}} 
-      (\glsi{Pure}, \glsii{Pure}) \colon \glsi{Type} }
-=
-{\rec}_{T\sem{X}}
+      (\glsi{Pure}, \glsii{Pure}) \colon \glsi{Type} }_{T_{(L,P)}}
+\\[1mm]
+\quad=
+\begin{array}{l}
+{\rec}_{T_{(L,P)}\sem{X}_{T_{(L,P)}}}
 \comp
 \big\langle\,
-\sem{ \glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} \colon \gls{LabelType} }
+\sem{ 
+  \glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} \colon \gls{LabelType}
+}_{T_{(L,P)}}
 \,,\,
-\sem{ \glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsii{Pure} \colon \gls{ParamType} } 
+\sem{ 
+  \glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsii{Pure} \colon \gls{ParamType} 
+}_{T_{(L,P)}}
 \,\big\rangle
-\colon \sem\Gamma \to T\sem{X}
-\]
-
-\[
+%\colon \sem\Gamma \to T\sem{X}
+\end{array}
+%
+\\[2mm]
+%
 \sem{ \glsi{Ctx} \mathbin{\glsi{CompJudge}} {\gls{IncOp}}_{\glsi{Type}} 
-      (\glsi{Var}.\glsi{Comp} , \glsii{Var}.\glsii{Comp}) \colon \glsi{Type} }
-=
+      (\glsi{Var}.\glsi{Comp} , \glsii{Var}.\glsii{Comp}) \colon \glsi{Type} 
+}_{T_{(L,P)}}
+\\[1mm]
+\quad=
+\begin{array}[t]{l}
 {\inc}_{T\sem X}
 \comp
 \big\langle\,
 \lambda
   \sem{ \glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsi{Var} \colon \gls{LabelType}
-        \mathbin{\glsi{CompJudge}} \glsi{Comp} \colon \glsi{Type} }
+        \mathbin{\glsi{CompJudge}} \glsi{Comp} \colon \glsi{Type} 
+  }_{T_{(L,P)}}
 \,,\,
 \lambda
   \sem{ \glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsii{Var} \colon \gls{ParamType} 
-        \mathbin{\glsi{CompJudge}} \glsii{Comp} \colon \glsi{Type} }
+        \mathbin{\glsi{CompJudge}} \glsii{Comp} \colon \glsi{Type} 
+  }_{T_{(L,P)}}
 \,\big\rangle
-\colon \sem\Gamma\to T\sem X
-\]
+%\colon \sem\Gamma\to T\sem X
+\end{array}
+\end{array}\]
 
 \ldots soundness: the equational laws are validated by construction \ldots
 }

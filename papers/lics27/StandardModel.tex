@@ -1,9 +1,82 @@
-{\color{red}
-   \ldots $\Set^\F$ \ldots
-}
+Our standard model of the inception calculus, that actually gave rise to
+it~\cite{FioreIHP}, takes place in the presheaf model of abstract syntax
+$\Set^\F$~\cite{FiorePlotkinTuri}, where $\F$ is the category of finite
+cardinals and functions between them, for $(\V,\cpsh D)$-inception
+algebras, where $\V$ is the inclusion of $\F$ in $\Set$ (equivalently, the
+presheaf representable by the singleton cardinal) and $\cpsh D$ is the
+constantly $D$ presheaf; that is, 
+\[
+  \V(n) = n
+  \enspace,\quad
+  \cpsh D (n) = D
+  \enspace.
+\] 
+The following proposition explains how this generalises the model of jumps
+in~\cite{FioreStaton} based on substitution
+algebras~\cite[Definition~3.1]{fioreAbstractSyntaxVariable1999}.
 
 \begin{proposition}
-A $(V,1)$-inception algebra in $\Set^\F$ is equivalently a substitution
-algebra~\cite[Definition~3.1]{fioreAbstractSyntaxVariable1999}.
+A $(\V,\cpsh 1)$-inception algebra in $\Set^\F$ is equivalently a substitution
+algebra.
 \end{proposition}
+
+There are two, by now well-known~\cite{FiorePlotkinTuri}, crucial properties
+of the presheaves $\V$ and $\cpsh D$ that play an important role in our
+subsequent development.
+
+\begin{proposition}
+The canonical maps 
+\[
+[\lambda(\pi_1),\lambda(\pi_2)]\colon\V+1\to\V^\V 
+\text{ and }
+\lambda(\pi_1)\colon\cpsh D\to{\cpsh D}^\V$ in $\Set^\F
+\]
+are isomorphisms.
+\end{proposition}
+\begin{proof}[Proof (indication).]
+Consider the following natural isomorphisms:
+\[\begin{array}{l}
+\V^\V(n) 
+\iso \Set^\F\big(\yon(n)\times\yon(1),\V\big)
+\iso \Set^\F\big(\yon(n+1),\V\big)
+\iso \V(n+1)
+\iso \big(\V+1\big)(n)
+\\[2mm]
+\cpsh D^\V(n)
+\iso \Set^\F\big(\yon(n)\times\yon(1),\cpsh D\big)
+\iso \Set^\F\big(\yon(n+1),\cpsh D\big)
+\iso D
+\iso \cpsh D(n)
+\enspace.
+\end{array}\]
+\end{proof}
+%
+The above state that, internally in $\Set^\F$, every endofunction on $\V$ is
+either constant or the identity and that every function from $\V$ to $\cpsh D$
+is constant.  Using these facts, we have the following simple characterization
+of the initial $(\V,\cpsh D)$-inception algebra.
+
+\begin{theorem}
+The initial $(\V,\cpsh D)$-inception algebra $T_{(\V,\cpsh D)}(0)$ has
+underlying presheaf $\V\times\cpsh D$ with structure, given in the internal
+language, as follows:
+\[\begin{array}{l}
+  i\colon\V, d\colon\cpsh D 
+  \,\vdash\,
+  \mathrm{rec}_{(V,\cpsh D)} (i,d) = (i,d)
+  \\[2mm]
+  f\colon(\V\times\cpsh D)^\V , g\colon(\V\times\cpsh D)^{\cpsh D}
+  \,\vdash\,
+  \mathrm{inc}_{(V,\cpsh D)} (f,g)
+  = 
+  \mathrm{case}\ \concrete f \ \mathrm{of}\ 
+  \big(\,\mathrm{inl}(i,d).\,(i,d) \,,\, \mathrm{inr}(d).\,g(d)\,\big)
+\end{array}\]
+where we let 
+$\concrete- \colon (\V\times\cpsh D)^\V \to (\V\times\cpsh D) + \cpsh D$
+be the canonical isomorphism.
+\end{theorem}
+\begin{proof}[Proof (indication).]
+  \mfnote{\ldots writing in progress \ldots}
+\end{proof}
 
