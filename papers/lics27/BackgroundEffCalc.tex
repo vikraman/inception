@@ -128,7 +128,8 @@ Computations are \gls{ReturnOp} (coercing a value into a computation), \gls{Push
   \label{fig:base-terms-c}
 \end{subfigure}
 
-\caption{Fine-grained base calculus}
+\caption{Base %Fine-grained base 
+  calculus}
 \label{fig:base-terms}
 \end{figure}
 
@@ -143,27 +144,34 @@ Value judgements are interpreted in the category $\glsi{semCat}$ and computation
 \begin{figure}[!hb]
 \begin{subfigure}{0.99\linewidth}
   \[ 
-    \sem{\gls{UnitType}} = \glsi{cccTerminal}
+    \Tsem{\gls{UnitType}} = \glsi{cccTerminal}
     %
-    \enspace,\quad
+    \, ,\
     %
-    \sem{\tyArrow{\glsi{Type}}{\glsii{Type}}} = \cccExpObj{ \glsi{Monad} \sem{ \glsii{Type} } } {\sem{ \glsi{Type} }}
+    \Tsem{\tyArrow{\glsi{Type}}{\glsii{Type}}} 
+    = \cccExpObj{( \glsi{Monad} \Tsem{ \glsii{Type} } )} {\Tsem{ \glsi{Type} }}
     %
-    \enspace,\quad
+    \, ,\
     %
-    \sem{\tyProd{\glsi{Type}}{\glsii{Type}}} = \sem{ \glsi{Type} } \glsi{cccTimes} \sem{ \glsii{Type} }
+    \Tsem{\tyProd{\glsi{Type}}{\glsii{Type}}} 
+    = \Tsem{ \glsi{Type} } \glsi{cccTimes} \Tsem{ \glsii{Type} }
     %
-    \enspace,\quad
+    \, ,\
     %
-    \sem{\tySum{\glsi{Type}}{\glsii{Type}}} = \sem{ \glsi{Type} } \glsi{catPlus} \sem{ \glsii{Type} }
+    \Tsem{\tySum{\glsi{Type}}{\glsii{Type}}} 
+    = \Tsem{ \glsi{Type} } \glsi{catPlus} \Tsem{ \glsii{Type} }
   \]
-  \caption{Core types}
+  \caption{Types}
   \label{fig:base-sem-a}
 \end{subfigure}
 
 \begin{subfigure}{0.99\linewidth}
   \[\textstyle
-    \sem{ {\glsi{Var}}_1 : {\glsi{Type}}_1 \ctxCons \ldots \ctxCons {\glsi{Var}}_n : {\glsi{Type}}_n } = \prod_{i=1}^n\, \sem{{\glsi{Type}}_i} 
+    \Tsem{ 
+      {\glsi{Var}}_1 \colon {\glsi{Type}}_1 
+       \ctxCons \ldots \ctxCons 
+       {\glsi{Var}}_n \colon {\glsi{Type}}_n } 
+    = \prod_{i=1}^n\, \Tsem{{\glsi{Type}}_i} 
   \]
   \caption{Contexts}
   \label{fig:base-sem-b}
@@ -171,34 +179,41 @@ Value judgements are interpreted in the category $\glsi{semCat}$ and computation
 
 \begin{subfigure}{0.99\linewidth}
   \begin{align*}
-    &\sem{ {\glsi{Var}}_1 : {\glsi{Type}}_1 \ctxCons \ldots \ctxCons {\glsi{Var}}_n : {\glsi{Type}}_n \pureJudge {\glsi{Var}}_i : {\glsi{Type}}_i }
+    &\Tsem{ {\glsi{Var}}_1 \colon {\glsi{Type}}_1 \ctxCons \ldots \ctxCons
+      {\glsi{Var}}_n \colon {\glsi{Type}}_n \pureJudge {\glsi{Var}}_i \colon {\glsi{Type}}_i }
     =
     {\glsiii{proj}}_i 
-    : {\textstyle \prod_{k=1}^n \sem{ {\glsi{Type}}_k }\to \sem{{\glsi{Type}}_i}}\\
+    \colon {\textstyle \prod_{k=1}^n \Tsem{ {\glsi{Type}}_k }\to \Tsem{{\glsi{Type}}_i}}\\
 %
-    &\sem{ \glsi{Ctx} \pureJudge \tmLam{\glsi{Var}}{\glsi{Comp}} : \tyArrow{\glsi{Type}}{\glsii{Type}} }
+    &\Tsem{ \glsi{Ctx} \pureJudge \tmLam{\glsi{Var}}{\glsi{Comp}} \colon \tyArrow{\glsi{Type}}{\glsii{Type}} }
     =
     \glsi{LamOp}
-    \sem{ \glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type} \mathbin{\glsi{CompJudge}} \glsi{Comp} : {\glsii{Type}} }
-    : \sem{\glsi{Ctx}} \to \cccExpObj{(\glsi{Monad}\sem{\glsii{Type}})}{\sem{\glsi{Type}}}\\
+    \Tsem{ \glsi{Ctx} \ctxCons \glsi{Var} \colon \glsi{Type}
+      \mathbin{\glsi{CompJudge}} \glsi{Comp} \colon {\glsii{Type}} }
+    \colon \Tsem{\glsi{Ctx}} \to \cccExpObj{(\glsi{Monad}\Tsem{\glsii{Type}})}{\Tsem{\glsi{Type}}}\\
 %
-    &\sem{ \glsi{Ctx} \pureJudge \gls{UnitTerm} : \gls{UnitType} }
+    &\Tsem{ \glsi{Ctx} \pureJudge \gls{UnitTerm} \colon \gls{UnitType} }
     = 
     \ \glsi{cccTerminalElem}
-    : \sem{ \glsi{Ctx} } \to \glsi{cccTerminal}\\
+    \colon \Tsem{ \glsi{Ctx} } \to \glsi{cccTerminal}\\
 %
-    &\sem{ \glsi{Ctx} \pureJudge \tmPair{V}{W} : \tyProd{\glsi{Type}}{\glsii{Type}} }
+    &\Tsem{ \glsi{Ctx} \pureJudge \tmPair{V}{W} \colon \tyProd{\glsi{Type}}{\glsii{Type}} }
     =
-    \cccPairing {\sem{\glsi{Ctx} \pureJudge \glsi{Pure} : \glsi{Type}}} {\sem{ \glsi{Ctx} \pureJudge \glsii{Pure} : \glsii{Type}}}
-    : \sem{\glsi{Ctx}} \to \sem{\glsi{Type}} \cccTimes \sem{\glsii{Type}}\\
-    &\sem{ \glsi{Ctx} \pureJudge \tmInl[\glsii{Type}]{V} : \tySum{\glsi{Type}}{\glsii{Type}} }
+    \cccPairing {\Tsem{\glsi{Ctx} \pureJudge \glsi{Pure} \colon \glsi{Type}}}
+    {\Tsem{ \glsi{Ctx} \pureJudge \glsii{Pure} \colon \glsii{Type}}}
+    \colon \Tsem{\glsi{Ctx}} \to \Tsem{\glsi{Type}} \cccTimes \Tsem{\glsii{Type}}\\
+    &\Tsem{ \glsi{Ctx} \pureJudge \tmInl[\glsii{Type}]{V} \colon \tySum{\glsi{Type}}{\glsii{Type}} }
     =
-    {\glsi{inl}}_{\sem{\glsii{Type}}} {\sem{\glsi{Ctx} \pureJudge \glsi{Pure} : \glsi{Type}}}
-    : \sem{\glsi{Ctx}} \to \sem{\glsi{Type}} \mathbin{\glsi{catPlus}} \sem{\glsii{Type}}\\
-    &\sem{ \glsi{Ctx} \pureJudge \tmInr[\glsi{Type}]{V} : \tySum{\glsi{Type}}{\glsii{Type}} }
+    {\glsi{inl}}_{\Tsem{X},\Tsem{\glsii{Type}}} 
+    \comp
+    {\Tsem{\glsi{Ctx} \pureJudge \glsi{Pure} \colon \glsi{Type}}}
+    \colon \Tsem{\glsi{Ctx}} \to \Tsem{\glsi{Type}} \mathbin{\glsi{catPlus}} \Tsem{\glsii{Type}}\\
+    &\Tsem{ \glsi{Ctx} \pureJudge \tmInr[\glsi{Type}]{V} \colon \tySum{\glsi{Type}}{\glsii{Type}} }
     =
-    {\glsi{inr}}_{\sem{\glsi{Type}}} {\sem{\glsi{Ctx} \pureJudge \glsi{Pure} : \glsi{Type}}}
-    : \sem{\glsi{Ctx}} \to \sem{\glsi{Type}} \mathbin{\glsi{catPlus}} \sem{\glsii{Type}}
+    {\glsi{inr}}_{\Tsem{\glsi{Type}},\Tsem{Y}} 
+    \comp 
+    {\Tsem{\glsi{Ctx} \pureJudge \glsi{Pure} \colon \glsi{Type}}}
+    \colon \Tsem{\glsi{Ctx}} \to \Tsem{\glsi{Type}} \mathbin{\glsi{catPlus}} \Tsem{\glsii{Type}}
   \end{align*}
   \caption{Values}
   \label{fig:base-sem-c}
@@ -208,96 +223,101 @@ Value judgements are interpreted in the category $\glsi{semCat}$ and computation
 \setlength{\leftadjust}{6.7em} 
 \newlength{\longest}
 \settowidth{\longest}{$
-  \sem{ \glsi{Ctx} \ctxCons \glsi{Var} 
-       : \glsi{Type} \ctxCons \glsii{Var} 
-       : \glsii{Type} \compJudge \glsi{Comp} 
-       : \glsiii{Type}}
+  \Tsem{ \glsi{Ctx} \ctxCons \glsi{Var} 
+    \colon \glsi{Type} \ctxCons \glsii{Var} 
+    \colon \glsii{Type} \compJudge \glsi{Comp} 
+    \colon \glsiii{Type}}
   \comp
   \cccPairing{
-    \id_{\sem\Gamma}
+    \id_{\Tsem\Gamma}
   }{
-    \sem{ \glsi{Ctx} \pureJudge \glsi{Pure} 
-          : \tyProd{\glsi{Type}}{\glsii{Type}} } 
+    \Tsem{ \glsi{Ctx} \pureJudge \glsi{Pure} 
+      \colon \tyProd{\glsi{Type}}{\glsii{Type}} } 
   }
-  : \sem{\glsi{Ctx}} \to \glsi{Monad}\sem{\glsiii{Type}}
+  \colon \Tsem{\glsi{Ctx}} \to \glsi{Monad}\Tsem{\glsiii{Type}}
   $
 }
 
 \begin{subfigure}{0.97\linewidth}
   \begin{align*}
-    &\sem{ \glsi{Ctx} \compJudge \tmReturn{\glsi{Pure}} : \glsi{Type} }
+    &\Tsem{ \glsi{Ctx} \compJudge \tmReturn{\glsi{Pure}} \colon \glsi{Type} }
     =
-    \glsi{monadUnit} \comp \sem{ \glsi{Ctx} \pureJudge \glsi{Pure} : \glsi{Type} }
-    : \sem{ \glsi{Ctx} } \to \glsi{Monad}\sem{\glsi{Type}}\\[4pt]
+    \glsi{monadUnit} \comp \Tsem{ \glsi{Ctx} \pureJudge \glsi{Pure} \colon \glsi{Type} }
+    \colon \Tsem{ \glsi{Ctx} } \to \glsi{Monad}\Tsem{\glsi{Type}}
+\\[4pt]
 %
-    &\sem{ \glsi{Ctx} \compJudge \tmTo{\glsi{Comp}}{\glsi{Var}}{\glsii{Comp}} \!:\! \glsii{Type} }
-    =
-    \SHARP{\sem{ \glsi{Ctx} \ctxCons \glsi{Var} \!:\! \glsi{Type}  \compJudge \glsii{Comp} \!:\! \glsii{Type} }}
+    &\Tsem{ \glsi{Ctx} \compJudge \tmTo{\glsi{Comp}}{\glsi{Var}}{\glsii{Comp}}
+      \colon \glsii{Type} }
+    \\
+    &\quad=
+    \SHARP{\Tsem{ \glsi{Ctx} \ctxCons \glsi{Var} \colon \glsi{Type}
+        \compJudge \glsii{Comp} \colon \glsii{Type} }}
     \comp
     \str
     \comp
-    \cccPairing{ \id_{\sem{\glsi{Ctx}}} }{ \sem{ \glsi{Ctx} \compJudge \glsi{Comp} \!:\! \glsi{Type}} }
-    : \sem{\Gamma} \to \glsi{Monad}\sem{\glsii{Type}}
-    \\[4pt]
+    \cccPairing{ \id_{\Tsem{\glsi{Ctx}}} }{ \Tsem{ \glsi{Ctx} \compJudge
+        \glsi{Comp} \colon \glsi{Type}} }
+    \colon \Tsem{\Gamma} \to \glsi{Monad}\Tsem{\glsii{Type}}
+\\[4pt]
 %
-    &\sem{ \glsi{Ctx} \compJudge 
-          \tmApp{\glsi{Pure}}{\glsii{Pure}} : \glsii{Type} }
+    &\Tsem{ \glsi{Ctx} \compJudge 
+          \tmApp{\glsi{Pure}}{\glsii{Pure}} \colon \glsii{Type} }
     =
     \ev
     \comp
     \glsi{cccPairing}\,
-      \sem{ \glsi{Ctx} \pureJudge \glsi{Pure} : \tyArrow{\glsi{Type}}{\glsii{Type}} }
+      \Tsem{ \glsi{Ctx} \pureJudge \glsi{Pure} \colon \tyArrow{\glsi{Type}}{\glsii{Type}} }
     \,\glsii{cccPairing}\,
-      \sem{ \glsi{Ctx} \pureJudge \glsii{Pure} : \glsi{Type} }
+      \Tsem{ \glsi{Ctx} \pureJudge \glsii{Pure} \colon \glsi{Type} }
     \,\glsiii{cccPairing}
-    : \sem{\Gamma} \to \glsi{Monad}\sem{\glsii{Type}}
-    \\[4pt]
+    \colon \Tsem{\Gamma} \to \glsi{Monad}\Tsem{\glsii{Type}}
+\\[4pt]
 %
-    &\sem{ \glsi{Ctx} \compJudge 
+    &\Tsem{ \glsi{Ctx} \compJudge 
           \tmPm{\glsi{Pure}}{\glsii{Var}}{\glsi{Var}}{\glsi{Comp}}
-          : \glsiii{Type} }
-    =\\
-    &\hspace{\leftadjust}
+          \colon \glsiii{Type} }
+\\
+    &\quad=
     \mathmakebox[\longest][r]{
-      \sem{ \glsi{Ctx} \ctxCons \glsi{Var} 
-           : \glsi{Type} \ctxCons \glsii{Var} 
-           : \glsii{Type} \compJudge \glsi{Comp} 
-           : \glsiii{Type}}
+      \Tsem{ \glsi{Ctx} \ctxCons \glsi{Var} 
+        \colon \glsi{Type} \ctxCons \glsii{Var} 
+        \colon \glsii{Type} \compJudge \glsi{Comp} 
+        \colon \glsiii{Type}}
       \comp
       \cccPairing{
-        \id_{\sem\Gamma}
+        \id_{\Tsem\Gamma}
       }{
-        \sem{ \glsi{Ctx} \pureJudge \glsi{Pure} 
-              : \tyProd{\glsi{Type}}{\glsii{Type}} } 
+        \Tsem{ \glsi{Ctx} \pureJudge \glsi{Pure} 
+          \colon \tyProd{\glsi{Type}}{\glsii{Type}} } 
       }
-      : \sem{\glsi{Ctx}} \to \glsi{Monad}\sem{\glsiii{Type}}
+      \colon \Tsem{\glsi{Ctx}} \to \glsi{Monad}\Tsem{\glsiii{Type}}
     }
-    \\[4pt]
+\\[4pt]
 %
-    &\sem{ \glsi{Ctx} \mathbin{\glsi{CompJudge}} \tmCase{\glsi{Pure}}{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\glsii{Comp}} : \glsiii{Type} }
-    =
+    &\Tsem{ \glsi{Ctx} \mathbin{\glsi{CompJudge}}
+      \tmCase{\glsi{Pure}}{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\glsii{Comp}}
+      \colon \glsiii{Type} }
+    \\
+    &\quad=
     \big[\,
-        \sem{ \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}{\glsi{Comp}}{\glsiii{Type}} }
+        \Tsem{ \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} \colon \glsi{Type}}{\glsi{Comp}}{\glsiii{Type}} }
     \,,\,
-        \sem{ \cJudge{\glsi{Ctx} \ctxCons \glsii{Var} : \glsii{Type}}{\glsii{Comp}}{\glsiii{Type}} }
+        \Tsem{ \cJudge{\glsi{Ctx} \ctxCons \glsii{Var} \colon \glsii{Type}}{\glsii{Comp}}{\glsiii{Type}} }
     \,\big]
-    \comp
-    \\&\hspace{\leftadjust}
-    \mathmakebox[\longest][r]{
-      \gls{distl}
+    \\&\qquad\qquad\comp
+      \mathrm{dist}%\gls{distl}
       \comp
       \cccPairing{
-          \id_{\sem{\glsi{Ctx}}}
+          \id_{\Tsem{\glsi{Ctx}}}
       }{
-        \sem{ \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\tySum{\glsi{Type}}{\glsii{Type}}} }
+        \Tsem{ \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\tySum{\glsi{Type}}{\glsii{Type}}} }
       }
-      : \sem{\glsi{Ctx}} \to \glsi{Monad}\sem{\glsiii{Type}}
-    }
+      \colon \Tsem{\glsi{Ctx}} \to \glsi{Monad}\Tsem{\glsiii{Type}}
   \end{align*}
   \caption{Computations}
   \label{fig:base-sem-d}
 \end{subfigure}
 
-\caption{Semantics of the base calculus}
+\caption{Base calculus semantics}
 \label{fig:base-sem}
 \end{figure}

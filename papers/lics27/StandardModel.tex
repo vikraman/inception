@@ -45,8 +45,8 @@ Consider the following natural isomorphisms:
 \cpsh D^\V(n)
 \iso \Set^\F\big(\yon(n)\times\yon(1),\cpsh D\big)
 \iso \Set^\F\big(\yon(n+1),\cpsh D\big)
+\iso \cpsh D(n+1)
 \iso D
-\iso \cpsh D(n)
 \enspace.
 \end{array}\]
 \end{proof}
@@ -77,6 +77,16 @@ $\concrete- \colon (\V\times\cpsh D)^\V \to (\V\times\cpsh D) + \cpsh D$
 be the canonical isomorphism.
 \end{theorem}
 \begin{proof}[Proof (indication).]
-  \mfnote{\ldots writing in progress \ldots}
+One checks that 
+$\big(\, 
+   (\V\times\cpsh D) 
+ \,,\, 
+   \mathrm{rec}_{ (\V\times\cpsh D) }
+ \,,\, 
+   \mathrm{inc}_{ (\V\times\cpsh D) }
+ \big)$
+is a $(\V,\cpsh D)$-inception algebra and that the unique homomorphism from it
+to a $(\V,\cpsh D)$-inception algebra $(A,\mathrm{rec}_A,\mathrm{inc}_A)$ is 
+$\mathrm{rec}_A\colon \V\times\cpsh D\to A$.
 \end{proof}
 

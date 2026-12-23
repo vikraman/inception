@@ -18,6 +18,7 @@
 \end{subfigure}
 
 \begin{subfigure}{0.95\linewidth}
+  \mfnote{I don't understand the first rule and the role of $\vdash^p$.}
   \begin{mathpar}
 
     \inferrule
@@ -36,7 +37,8 @@
        \colon \gls{ParamType}}
 
   \end{mathpar}
-  \caption{Additional typing rules for data and values}
+  \caption{Typing %Additional typing 
+    rules for data and values}
   \label{fig:inc-terms-b}
 \end{subfigure}
 
@@ -60,7 +62,7 @@
         \colon \glsi{Type}}
 
   \end{mathpar}
-  \caption{Additional typing rules for effectful terms (computations)}
+  \caption{Typing rules for computations}%Additional typing rules for effectful terms (computations)}
   \label{fig:inc-terms-c}
 \end{subfigure}
 
@@ -69,7 +71,9 @@
 \end{figure}
 
 The inception calculus is an extension of the fine-grained base calculus presented in \Cref{sec:BackgroundEffCalc}.
-It is parametrised by an algebraic theory $\gls{Theory} = (\glsi{Signature}, \glsi{Equations})$, where $\glsi{Signature} = (\gls{Ops}, \glsii{arity})$ is a signature with \gls{Ops} a set of operators and $\glsii{arity} : \gls{Ops} \to \mathbb{N}$ an arity function, and $\glsi{Equations}$ is a set of equations on terms generated from \glsi{Signature}.
+It is parametrised by an algebraic theory $\gls{Theory} = (\glsi{Signature},
+\glsi{Equations})$, where $\glsi{Signature} = (\gls{Ops}, \glsii{arity})$ is a
+signature with \gls{Ops} a set of operators and $\glsii{arity} \colon \gls{Ops} \to \mathbb{N}$ an arity function, and $\glsi{Equations}$ is a set of equations on terms generated from \glsi{Signature}.
 To the types in \Cref{fig:base-terms-a} we add a type \gls{LabelType} for labels of branching points and a type \gls{ParamType} of data terms by which the calculus is parametrised.
 Data terms are regarded as values and generic data terms are denoted by the letter \gls{data}. 
 Every data term is either a variable or an operation on variables; constants are recarded as nullary operations.
@@ -82,7 +86,7 @@ Similar to \gls{SubOp} and \gls{VarOp} in the substitution calculus (\cf \Cref{s
   \begin{mathpar}
   \inferrule
     {\cJudge{\glsi{Ctx}}{\glsi{Comp}}{\glsi{Type}}\\
-     \cJudge{\glsi{Ctx} \ctxCons \glsii{Var} : \gls{ParamType}}{\glsii{Comp}}{\glsi{Type}}}
+     \cJudge{\glsi{Ctx} \ctxCons \glsii{Var} \colon \gls{ParamType}}{\glsii{Comp}}{\glsi{Type}}}
     {\eqComp{\glsi{Ctx}}{\tmInc{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\glsii{Comp}}}{\glsi{Comp}}{\glsi{Type}}}
   \end{mathpar}
   \caption{Weakening}
@@ -93,8 +97,8 @@ Similar to \gls{SubOp} and \gls{VarOp} in the substitution calculus (\cf \Cref{s
   \begin{mathpar}
   \inferrule
     { \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\gls{ParamType}}\\
-      \cJudge{\glsi{Ctx} \ctxCons \glsii{Var} : \gls{ParamType}}{\glsii{Comp}}{\glsi{Type}} }
-    {\eqComp{\glsi{Ctx}}{\tmInc{\glsi{Var}}{\tmRec{\glsi{Var}}{\glsi{Pure}}}{\glsii{Var}}{\glsii{Comp}}}{\subst{\glsii{Comp}}{\glsi{Var}}{\glsi{Pure}}}{\glsi{Type}}}
+      \cJudge{\glsi{Ctx} \ctxCons \glsii{Var} \colon \gls{ParamType}}{\glsii{Comp}}{\glsi{Type}} }
+    {\eqComp{\glsi{Ctx}}{\tmInc{\glsi{Var}}{\tmRec{\glsi{Var}}{\glsi{Pure}}}{\glsii{Var}}{\glsii{Comp}}}{\subst{\glsii{Comp}}{\glsii{Var}}{\glsi{Pure}}}{\glsi{Type}}}
   \end{mathpar}
   \caption{Substitution}
   \label{fig:inc-eq-subst}
@@ -103,7 +107,7 @@ Similar to \gls{SubOp} and \gls{VarOp} in the substitution calculus (\cf \Cref{s
   \begin{subfigure}{0.99\linewidth}
   \begin{mathpar}
   \inferrule
-    { \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \gls{LabelType}}{\glsi{Comp}}{\glsi{Type}}\\
+    { \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} \colon \gls{LabelType}}{\glsi{Comp}}{\glsi{Type}}\\
       \pJudge{\glsi{Ctx}}{\glsii{Pure}}{\gls{LabelType}} }
     {\eqComp{\glsi{Ctx}}{\tmInc{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\tmRec{\glsii{Pure}}{\glsii{Var}}}}{\subst{\glsi{Comp}}{\glsi{Var}}{\glsii{Pure}}}{\glsi{Type}}}
   \end{mathpar}
@@ -113,10 +117,14 @@ Similar to \gls{SubOp} and \gls{VarOp} in the substitution calculus (\cf \Cref{s
 
   \begin{subfigure}{0.99\linewidth}
   \begin{mathpar}
+%
+\hide{%%% BEGIN HIDE !!!
   \inferrule
-    { \cJudge{\glsi{Ctx} \ctxCons {\glsi{Var}}_1 : \gls{LabelType} \ctxCons {\glsi{Var}}_2 : \gls{LabelType}}{{\glsi{Comp}}_1}{\glsi{Type}}\\
-      \cJudge{\glsi{Ctx} \ctxCons {\glsii{Var}}_1 : \gls{LabelType} \ctxCons {\glsii{Var}}_2 : \gls{ParamType}}{{\glsi{Comp}}_2}{\glsi{Type}}\\
-  \cJudge{\glsi{Ctx} \ctxCons {\glsiii{Var}} : \gls{ParamType}}{{\glsii{Comp}}}{\glsi{Type}}\\
+    { \cJudge{\glsi{Ctx} \ctxCons {\glsi{Var}}_1 \colon \gls{LabelType}
+        \ctxCons {\glsi{Var}}_2 \colon \gls{LabelType}}{{\glsi{Comp}}_1}{\glsi{Type}}\\
+      \cJudge{\glsi{Ctx} \ctxCons {\glsii{Var}}_1 \colon \gls{LabelType}
+        \ctxCons {\glsii{Var}}_2 \colon \gls{ParamType}}{{\glsi{Comp}}_2}{\glsi{Type}}\\
+  \cJudge{\glsi{Ctx} \ctxCons {\glsiii{Var}} \colon \gls{ParamType}}{{\glsii{Comp}}}{\glsi{Type}}\\
        }
     {\eqComp
         {\glsi{Ctx} }
@@ -144,6 +152,25 @@ Similar to \gls{SubOp} and \gls{VarOp} in the substitution calculus (\cf \Cref{s
         }
         {\glsi{Type}}
     }
+}%%% END HIDE !!!
+%
+\inferrule
+{\Gamma, x_2 \colon \gls{LabelType}, x_1\colon \gls{LabelType} 
+ \vdash^c M_1 \colon X
+ \\
+ \Gamma, x_2 \colon \gls{LabelType}, y_1\colon \gls{ParamType} 
+ \vdash^c M_2 \colon X
+ \\
+ \Gamma, z\colon \gls{ParamType} \vdash^c N\colon X
+ }
+{\Gamma \vdash^c 
+ \mathsf{inc}\big(x_2.\mathsf{inc}(x_1.M_1,y_1.M_2),z.N\big)
+ \approx 
+ \mathsf{inc}\big(
+   x_1.  \mathsf{inc}( x_2. M_1 , z.N ) , 
+   y_1. \mathsf{inc} ( x_2. M_2 , z.N )
+   \big)
+ }
   \end{mathpar}
   \caption{Associativity}
   \label{fig:inc-eq-assoc}
@@ -155,20 +182,20 @@ Similar to \gls{SubOp} and \gls{VarOp} in the substitution calculus (\cf \Cref{s
     {
       \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\gls{LabelType}}\\
       \pJudge{\glsi{Ctx}}{\glsii{Pure}}{\gls{ParamType}}\\
-      \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \gls{LabelType}}{\glsi{Comp}}{\glsi{Type}}
+      \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} \colon \glsi{Type}}{\glsi{Comp}}{\glsii{Type}}
     }
     {\eqComp
         {\glsi{Ctx} }
-        {\tmTo{\tmRec{\glsi{Pure}}{\glsii{Pure}}}{\glsi{Var}}{\glsi{Comp}}}
-        {\tmRec{\glsi{Pure}}{\glsii{Pure}}}
-        {\glsi{Type}}
+        {\tmTo{\mathsf{rec}_X(V,W)}{\glsi{Var}}{\glsi{Comp}}}
+        {\mathsf{rec}_Y({\glsi{Pure}},{\glsii{Pure}})}
+        {\glsii{Type}}
     }
 
   \inferrule
     {
-      \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \gls{LabelType}}{{\glsi{Comp}}_1}{\glsi{Type}}\\
-      \cJudge{\glsi{Ctx} \ctxCons \glsii{Var} : \gls{ParamType}}{{\glsi{Comp}}_2}{\glsi{Type}}\\
-      \cJudge{\glsi{Ctx} \ctxCons \glsiii{Var} : \glsi{Type}}{\glsii{Comp}}{\glsii{Type}}
+      \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} \colon \gls{LabelType}}{{\glsi{Comp}}_1}{\glsi{Type}}\\
+      \cJudge{\glsi{Ctx} \ctxCons \glsii{Var} \colon \gls{ParamType}}{{\glsi{Comp}}_2}{\glsi{Type}}\\
+      \cJudge{\glsi{Ctx} \ctxCons \glsiii{Var} \colon \glsi{Type}}{\glsii{Comp}}{\glsii{Type}}
     }
     {
       \eqComp
@@ -189,7 +216,7 @@ Similar to \gls{SubOp} and \gls{VarOp} in the substitution calculus (\cf \Cref{s
         {\glsii{Type}}
     }
   \end{mathpar}
-  \caption{Algebraicity laws}
+  \caption{Algebraic laws}
   \label{fig:inc-eq-alg}
   \end{subfigure}
 
@@ -204,11 +231,13 @@ Intuitively, these equations can be understood as follows:
   \item Weakening (\Cref{fig:inc-eq-weak}): Introducing a branching point with the label variable \glsi{Var} not occurring on the default branch \glsi{Comp} behaves just the same as the default branch itself, since no jump can be made.
   \item Substitution (\Cref{fig:inc-eq-subst}): Introducing a branching point with the default branch being a jump passing a value \glsi{Pure} to the alternative branch \glsii{Comp} is the same as substituting \glsi{Pure} into the variable \glsii{Var} expecting the data on the alternative branch \glsii{Comp}.
   \item Extensionality (\Cref{fig:inc-eq-ext}): Having a jump \tmRec{\glsii{Pure},\glsii{Var}} on an alternative branch that immediately passes on the data it receives in \glsii{Var} to an earlier branching point (to whose label \glsii{Pure} would evaluate) is the same as jumping to that earlier branching point directly.
-  \item Associativity (\Cref{fig:inc-eq-assoc}): When branching inside a default branch into ${\glsi{Comp}}_1$ and ${\glsi{Comp}}_2$ and having a alternative branch \glsii{Comp}, there are four possibilities.
+  \item Associativity (\Cref{fig:inc-eq-assoc}): 
+    \mfnote{I corrected the rule in the figure.  I guess this needs revision}
+    When branching inside a default branch into ${\glsi{Comp}}_1$ and ${\glsi{Comp}}_2$ and having a alternative branch \glsii{Comp}, there are four possibilities.
     (1) no jump to \glsii{Comp} happens, (2) a jump from ${\glsi{Comp}}_1$ to \glsii{Comp}, (3) two jumps from ${\glsi{Comp}}_1$ to ${\glsi{Comp}}_2$ to \glsii{Comp} happen, or (4) a jump from ${\glsi{Comp}}_1$ to ${\glsi{Comp}}_2$ happens, but no jump from ${\glsi{Comp}}_2$ to \glsii{Comp}.
     Considering all options, one can see that in each case this is the same as branching into ${\glsi{Comp}}_1$ and \glsii{Comp} on the default branch and into ${\glsi{Comp}}_2$ and \glsii{Comp} on the alternative one.
-  \item Algebraicity Law I (\Cref{fig:inc-eq-alg}): Sequencing a jump \tmRec{\glsi{Pure}}{\glsii{Pure}} with another computation \glsi{Comp} is the same as just doing the jump, because \glsi{Comp} is never reached.
-  \item Algebraicity Law II (\Cref{fig:inc-eq-alg}): Branching into ${\glsi{Comp}}_1$ and ${\glsi{Comp}}_2$ and then continuing with a computation \glsii{Comp} is the same as continuing with \glsii{Comp} on either branch.
+  \item Algebraic Law I (\Cref{fig:inc-eq-alg}): Sequencing a jump \tmRec{\glsi{Pure}}{\glsii{Pure}} with another computation \glsi{Comp} is the same as just doing the jump, because \glsi{Comp} is never reached.
+  \item Algebraic Law II (\Cref{fig:inc-eq-alg}): Branching into ${\glsi{Comp}}_1$ and ${\glsi{Comp}}_2$ and then continuing with a computation \glsii{Comp} is the same as continuing with \glsii{Comp} on either branch.
 \end{itemize}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -224,8 +253,9 @@ We now introduce our running example that we will keep coming back to in the fol
   \mathbin{\glsi{CompJudge}} {\glsi{Comp}}_{\textsf{Ex}} \colon \gls{ParamType}$.
   \[
     \begin{aligned}
-      {\glsi{Comp}}_{\textsf{Ex}} := {}& \tmTo{\tmReturn{(\tmLam{{\glsi{Var}}_1}{\tmReturn{({\glsi{Var}}_1 \mathop{\glsi{dataPlus}} 1)}})}}{{\glsii{Var}}_1}{} \\
-      & \tmInc
+      {\glsi{Comp}}_{\textsf{Ex}} := {}& \tmTo{\tmReturn{(\tmLam{{\glsi{Var}}_1}{\tmReturn{({\glsi{Var}}_1 \mathop{\glsi{dataPlus}} 1)}})}}{{\glsii{Var}}_1}{} 
+      %\\ & 
+      \tmInc
           {\glsiii{Var}}{\tmTo{\tmRec{\glsiii{Var}}{2}}{{\glsii{Var}}_2}{\tmReturn{5}}}
           {{\glsi{Var}}_2}{\tmApp{{\glsii{Var}}_1}{{\glsi{Var}}_2}}
     \end{aligned}
@@ -247,7 +277,8 @@ We now introduce our running example that we will keep coming back to in the fol
   By the first algebraicity law from \Cref{fig:inc-eq-alg} we get the following equation:
   \[
     \eqComp
-      {{\gls{EmptyCtx} \ctxCons {\glsii{Var}}_1 : \gls{ParamType} \ctxCons \glsiii{Var} : \gls{LabelType}}}
+      {{\gls{EmptyCtx} \ctxCons {\glsii{Var}}_1 \colon \gls{ParamType}
+          \ctxCons \glsiii{Var} \colon \gls{LabelType}}}
       {\tmTo{\tmRec{\glsiii{Var}}{2}}{{\glsii{Var}}_2}{\tmReturn{5}}}
       {\tmRec{\glsiii{Var}}{2}}
       {\gls{ParamType}}
@@ -255,7 +286,7 @@ We now introduce our running example that we will keep coming back to in the fol
   By congruence (\cf~Appendix~\ref{sec:AppendixEqTheory}, \Cref{fig:eq-cong}) of the equational theory, we get:
   \[
     \eqComp
-      {\gls{EmptyCtx} \ctxCons {\glsii{Var}}_1 : \gls{ParamType}}
+      {\gls{EmptyCtx} \ctxCons {\glsii{Var}}_1 \colon \gls{ParamType}}
       {\tmInc
           {\glsiii{Var}}{\tmTo{\tmRec{\glsiii{Var}}{2}}{{\glsii{Var}}_2}{\tmReturn{5}}}
           {{\glsi{Var}}_2}{\tmApp{{\glsii{Var}}_1}{{\glsi{Var}}_2}}}
@@ -267,7 +298,7 @@ We now introduce our running example that we will keep coming back to in the fol
   Then, by the substitution rule (\Cref{fig:inc-eq-subst}), we get:
   \[
     \eqComp
-      {\gls{EmptyCtx} \ctxCons {\glsii{Var}}_1 : \gls{ParamType}}
+      {\gls{EmptyCtx} \ctxCons {\glsii{Var}}_1 \colon \gls{ParamType}}
       {\tmInc
           {\glsiii{Var}}{\tmRec{\glsiii{Var}}{2}}
           {{\glsi{Var}}_2}{\tmApp{{\glsii{Var}}_1}{{\glsi{Var}}_2}}}
