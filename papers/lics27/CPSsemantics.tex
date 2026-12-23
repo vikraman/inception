@@ -101,29 +101,29 @@ k
 
 \begin{subfigure}{0.97\linewidth}
 \[\begin{array}{l}
-\sem{ \gls{LabelType} }_{\K_{(V\times\overline D)}} 
-=\ V
+\sem{ \gls{LabelType} }_{\K_{(\V\times\cpsh D)}} 
+=\ \V
 \quad,\enspace\quad
-\sem{ \gls{ParamType} }_{\K_{(V\times\overline D)}} 
-=\ \overline D
+\sem{ \gls{ParamType} }_{\K_{(\V\times\cpsh D)}} 
+=\ \cpsh D
 %
 \\[4mm]
 %
 {\LSEM 
    \glsi{Ctx} \mathbin{\glsi{CompJudge}} 
    \tmRec{\glsi{Pure}}{\glsii{Pure}} : \glsi{Type} 
- \RSEM}_{\K_{(V\times\overline D)}}
+ \RSEM}_{\K_{(\V\times\cpsh D)}}
  \; \rho \;k \,
 = 
 \big(\,
   {\LSEM 
      \Gamma \vdash^v \glsi{Pure} \colon \gls{LabelType} 
-   \RSEM}_{\K_{V\times\overline D}}
+   \RSEM}_{\K_{\V\times\cpsh D}}
   \; \rho\; 
   \,,\,
   {\LSEM 
     \Gamma \vdash^v \glsii{Pure} \colon \gls{ParamType} 
-   \RSEM}_{\K_{(V\times\overline D)}}
+   \RSEM}_{\K_{(\V\times\cpsh D)}}
   \; \rho
 \,\big) 
 %
@@ -131,15 +131,16 @@ k
 %
 {\LSEM \glsi{Ctx} \mathbin{\glsi{CompJudge}}
   \tmInc{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\glsii{Comp}} : \glsi{Type} 
- \RSEM}_{\K_{(V\times\overline D)}}
+ \RSEM}_{\K_{(\V\times\cpsh D)}}
 \;\rho \;k 
 \\[4mm]
 \qquad=
 \begin{array}[t]{l}
 \mathrm{case}\ 
     \Big\lfloor
-      \lambda v\colon V.\
-        \sem{\Gamma,x\colon\gls{LabelType}\vdash^c M\colon X}_{\K_{(V\times\overline D)}}
+      \lambda v\colon \V.\
+        \sem{\Gamma,x\colon\gls{LabelType}\vdash^c M\colon
+          X}_{\K_{(\V\times\cpsh D)}}
         \;(\rho,v)\;k
     \,\Big\rfloor
 \ \mathrm{of}
@@ -150,12 +151,12 @@ k
 \quad\quad
 \mathrm{inr}(d).\
 \sem{\Gamma,y\colon\gls{ParamType}\vdash^c N\colon X}
-  _{\K_{(V\times\overline D)}}
+  _{\K_{(\V\times\cpsh D)}}
 \;(\rho,d)\;k
 \end{array}
 \end{array}\]
 
-\caption{CPS semantics of $(V,\overline D)$-inceptions}
+\caption{CPS semantics of $(\V,\cpsh D)$-inceptions}
 \label{fig:cps-inceptions}
 
 \end{subfigure}
@@ -164,8 +165,8 @@ k
 \label{fig:cps}
 \end{figure}
 
-the initial $(V,\overline D)$-inception algebra $V\times\overline D$ gives a
+the initial $(\V,\cpsh D)$-inception algebra $\V\times\cpsh D$ gives a
 computational interpretation (CPS-translation) for the continuation monad
-$K_{V\times\overline{D}}$ 
+$K_{\V\times\cpsh{D}}$ 
 
 

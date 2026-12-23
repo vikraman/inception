@@ -63,11 +63,11 @@ language, as follows:
 \[\begin{array}{l}
   i\colon\V, d\colon\cpsh D 
   \,\vdash\,
-  \mathrm{rec}_{(V,\cpsh D)} (i,d) = (i,d)
+  \mathrm{rec}_{(V\times\cpsh D)} (i,d) = (i,d)
   \\[2mm]
   f\colon(\V\times\cpsh D)^\V , g\colon(\V\times\cpsh D)^{\cpsh D}
   \,\vdash\,
-  \mathrm{inc}_{(V,\cpsh D)} (f,g)
+  \mathrm{inc}_{(V\times\cpsh D)} (f,g)
   = 
   \mathrm{case}\ \concrete f \ \mathrm{of}\ 
   \big(\,\mathrm{inl}(i,d).\,(i,d) \,,\, \mathrm{inr}(d).\,g(d)\,\big)
