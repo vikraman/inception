@@ -1,106 +1,175 @@
+As it is well known, call-by-value CPS (Continuation-Passing Style) semantics
+arises from continuation monads $\K_R$ on bicartesian closed
+categories~\cite{Moggi?}.  For completeness, the semantic interpretation of
+computations 
+$\sem{ \Gamma \vdash^c M \colon X }_{K_R} 
+ \colon \sem{ \Gamma }_{K_R} \to R^{\big(R^{\sem{ X }_{K_R}}\big)}$
+of the fine-grained base calculus is given in
+Figure~\ref{fig:cps-finegrained}.
 
+\mfnote{
+  \ldots writing in progress \ldots 
+  Kock~\cite{kockStrongFunctorsMonoidal1972} \ldots 
+}
+
+The CPS translation of inceptions is given in \Cref{fig:cps}.
+
+\begin{figure}[!ht]
+
+\begin{subfigure}{0.97\linewidth}
+\[\begin{array}{l}
+{\LSEM 
+   \glsi{Ctx} \mathbin{\glsi{CompJudge}} 
+   \tmReturn{\glsi{Pure}} \colon \glsi{Type} 
+\RSEM}_{\K_R} \; \rho \; k 
+=
+k\; \big(\, {\LSEM \Gamma \vdash^v \glsi{Pure} \colon X \RSEM}_{\K_R}
+\; \rho\, \big) 
+%
+\\[2mm]
+%
+{\LSEM \glsi{Ctx} \mathbin{\glsi{CompJudge}}
+  \tmTo{\glsi{Comp}}{y}{\glsii{Comp}} \colon \glsi{Type}
+\RSEM}_{\K_R}
+\;\rho \;k
+\\[1mm]
+\quad=\
+{\LSEM{\Gamma \vdash^c \glsi{Comp}\colon Y} \RSEM}_{\K_R}
+\; \rho \; 
+\big(\, 
+  \lambda y\colon\sem{Y}_{\K_R}.\, 
+    {\LSEM{\Gamma, y\colon Y\vdash^c \glsii{Comp}\colon X} \RSEM_{\K_R}} 
+    \; (\rho,y)\; k 
+\,\big)
+%
+\\[2mm]
+%
+{\LSEM 
+   \glsi{Ctx} \mathbin{\glsi{CompJudge}}
+   \tmApp{\glsi{Pure}}{\glsii{Pure}} \colon \glsi{Type} 
+\RSEM}_{\K_R} \;\rho \;k 
+=
+\big(\,{\LSEM \Gamma \vdash^v 
+  {\glsi{Pure}} \colon Y\Rightarrow X \RSEM}_{\K_R}\;\rho\,\big)\, 
+\big(\,{\LSEM \Gamma \vdash^v 
+  {\glsii{Pure}} \colon Y \RSEM}_{\K_R}\; \rho\,\big)\; k
+%
+\\[2mm]
+%
+{\LSEM \glsi{Ctx} \mathbin{\glsi{CompJudge}}
+  \tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}} : \glsi{Type}
+  \RSEM}_{\K_R} \;\rho \;k 
+\\[1mm]
+\qquad=\ 
+\sem{
+  \Gamma, x_1\colon X_1, x_2\colon X_2 \vdash^c \glsi{Comp} \colon X 
+}_{\K_R}\; 
+(\rho\,,\, 
+ \LSEM \Gamma \vdash ^v \glsi{Pure} \colon X_1\times X_2\RSEM_{\K_R}\; \rho)\;
+k 
+%
+\\[2mm]
+%
+{\LSEM \glsi{Ctx} \mathbin{\glsi{CompJudge}}
+  \tmCase{\glsi{Pure}}{x_1}{\glsi{Comp}}{x_2}{\glsii{Comp}} :
+  \glsi{Type} \RSEM}_{\K_R} \;\rho \;k 
+\\[1mm]
+\qquad=
+\begin{array}[t]{l}
+\mathrm{case}\ 
+  \sem{\Gamma\vdash^v \glsi{Pure}\colon X_1+X_2}_{\K_R}\ \rho\ 
+\mathrm{of}
+\\[1mm]
+\quad\mathrm{inl}(v_1).\,
+  \LSEM {\Gamma,x_1\colon X_1\vdash^c \glsi{Comp}\colon X} \RSEM _{\K_R}
+  \; (\rho,v_1) \; k
+\\[1mm]
+\quad\mathrm{inr}(v_2).\,
+  \LSEM {\Gamma, x_2\colon X_2\vdash^c \glsii{Comp}\colon X} \RSEM _{\K_R}
+  \; (\rho,v_2) \; k
+\end{array}
+\end{array}\]
+
+\caption{CPS semantics of fine-grained based calculus computations, for 
+  %an environment 
+  $\rho:\sem{\Gamma}_{\K_R}$ and 
+  %a continuation 
+  $k:R^{\sem X_{K_R}}$}
+\label{fig:cps-finegrained}
+
+\end{subfigure}
+
+\begin{subfigure}{0.97\linewidth}
+\[\begin{array}{l}
+\sem{ \ell }_{\K_{(V\times\overline D)}} 
+=\ V
+\quad,\enspace\quad
+\sem{ \gls{ParamType} }_{\K_{(V\times\overline D)}} 
+=\ \overline D
+%
+\\[4mm]
+%
+{\LSEM 
+   \glsi{Ctx} \mathbin{\glsi{CompJudge}} 
+   \tmRec{\glsi{Pure}}{\glsii{Pure}} : \glsi{Type} 
+ \RSEM}_{\K_{(V\times\overline D)}}
+ \; \rho \;k \,
+= 
+\big(\,
+  {\LSEM 
+     \Gamma \vdash^v \glsi{Pure} \colon \ell 
+   \RSEM}_{\K_{V\times\overline D}}
+  \; \rho\; 
+  \,,\,
+  {\LSEM 
+    \Gamma \vdash^v \glsii{Pure} \colon \gls{ParamType} 
+   \RSEM}_{\K_{(V\times\overline D)}}
+  \; \rho
+\,\big) 
+%
+\\[4mm]
+%
+{\LSEM \glsi{Ctx} \mathbin{\glsi{CompJudge}}
+  \tmInc{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\glsii{Comp}} : \glsi{Type} 
+ \RSEM}_{\K_{(V\times\overline D)}}
+\;\rho \;k 
+\\[2mm]
+\qquad=
+\begin{array}[t]{l}
+\mathrm{let} \ 
+  (j,d) = \ 
+  \,\downarrow\!
+    \big(\,
+      \lambda v\colon V.\
+        \sem{\Gamma,x\colon\ell\vdash^c M\colon X}_{\K_{(V\times\overline D)}}
+        \;(\rho,v)\;k
+    \,\big) 
+\ \mathrm{in}
+\\[2mm]
+\quad\mathrm{case}\ j \ \mathrm{of}
+\\[2mm]
+\quad\quad
+\mathrm{inl}(i).\ (i,d)
+\\[2mm]
+\quad\quad
+\mathrm{inr}(\,).\
+\sem{\Gamma,y\colon\gls{ParamType}\vdash^c N\colon X}
+  _{\K_{(V\times\overline D)}}
+\;(\rho,d)\;k
+\end{array}
+\end{array}\]
+
+\caption{CPS semantics of $(V,\overline D)$-inceptions}
+\label{fig:cps-inceptions}
+
+\end{subfigure}
+
+\caption{CPS semantics of computations}
+\label{fig:cps}
+\end{figure}
 
 the initial $(V,\overline D)$-inception algebra $V\times\overline D$ gives a
 computational interpretation (CPS-translation) for the continuation monad
 $K_{V\times\overline{D}}$ 
 
-\cite{kockStrongFunctorsMonoidal1972}
 
-The CPS translation of effectful inception terms is given in \Cref{fig:cps}.
-
-\begin{figure}[!ht]
-
-\begin{subfigure}{0.97\linewidth}
-\mfnote{ \ldots to be revised \ldots possibly omit it \ldots }
-\begin{align*}
-{\LSEM \glsi{Ctx} \mathbin{\glsi{CompJudge}} \tmReturn{\glsi{Pure}} : \glsi{Type} \RSEM} &= \gls{monadUnit} \mathbin{\gls{compose}} {\LSEM \glsi{Pure} \RSEM} 
-\\
-{\LSEM \glsi{Ctx} \mathbin{\glsi{CompJudge}} \tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}} : \glsi{Type} \RSEM} &= {\LSEM {\glsi{Comp}} \RSEM} \mathbin{\gls{compose}} \gls{assoc} \mathbin{\gls{compose}} \langle \gls{id} , \LSEM \glsi{Pure} \RSEM \rangle
-\\
-{\LSEM \glsi{Ctx} \mathbin{\glsi{CompJudge}} \tmCase{\glsi{Pure}}{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\glsii{Comp}} : \glsi{Type} \RSEM} &= [\, \LSEM {\glsi{Comp}} \RSEM \,,\, \LSEM {\glsii{Comp}} \RSEM \,] \comp \gls{distl} \comp \cccPairing{\id}{\glsi{Pure}} 
-\\
-{\LSEM \glsi{Ctx} \mathbin{\glsi{CompJudge}} \tmTo{\glsi{Comp}}{\glsi{Var}}{\glsii{Comp}} : \glsi{Type}\RSEM} &= \SHARP{\LSEM {\glsii{Comp}} \RSEM} \mathbin{\gls{compose}} \gls{str} \mathbin{\gls{compose}} \langle \gls{id} , {\LSEM {\glsi{Comp}} \RSEM} \rangle
-\\
-{\LSEM \glsi{Ctx} \mathbin{\glsi{CompJudge}} \tmApp{\glsi{Pure}}{\glsii{Pure}} : \glsi{Type} \RSEM} &= \gls{ev} \mathbin{\gls{compose}} \langle {\LSEM {\glsi{Pure}} \RSEM} , {\LSEM {\glsii{Pure}} \RSEM} \rangle
-\\
-{\LSEM \glsi{Ctx} \mathbin{\glsi{CompJudge}} \tmRec{\glsi{Pure}}{\glsii{Pure}} : \glsi{Type} \RSEM} &= {\gls{recMorph}}_{\glsi{Type}} \mathbin{\gls{compose}} \langle{\LSEM \glsi{Pure} \RSEM},{\LSEM \glsii{Pure} \RSEM}\rangle
-\\
-{\LSEM \glsi{Ctx} \mathbin{\glsi{CompJudge}} \tmInc{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\glsii{Comp}} : \glsi{Type} \RSEM} &= \gls{incMorph}_{\glsi{Type}} \mathbin{\gls{compose}} \langle \gls{curry} {\LSEM {\glsi{Comp}} \RSEM} , \gls{curry} {\LSEM {\glsii{Comp}} \RSEM} \rangle
-\end{align*}
-where ${\gls{recMorph}}_{\glsi{Type}} = \lambda (v,p).\,\lambda k.\,(v,p)$ and
-${\gls{incMorph}}_{\glsi{Type}} 
- = \ldots$
-
-\caption{Computations 
-  $\glsi{Ctx} \mathbin{\glsi{CompJudge}} \glsi{Comp} : \glsi{Type}$ as
-  morphisms 
-  ${\LSEM \glsi{Comp} \RSEM} 
-   \colon 
-   {\LSEM \glsi{Ctx} \RSEM} 
-   \to
-   \CONTM{\gls{varPresheaf}\times\overline D}\LSEM \glsi{Type} \RSEM$ 
-  in ${\Set}^{\gls{CatOfCtx}}$} 
-\label{fig:cps-a}
-\end{subfigure}
-
-\begin{subfigure}{0.97\linewidth}
-\mfnote{ \ldots under revision \ldots }
-\begin{align*}
-{\LSEM 
-   \glsi{Ctx} \mathbin{\glsi{CompJudge}} 
-   \tmReturn{\glsi{Pure}} \colon \glsi{Type} 
-\RSEM} \; \rho \; k 
-&= 
-k\; \big(\, {\LSEM \Gamma \vdash^v \glsi{Pure} \colon X \RSEM}\, \rho\, \big) 
-\\[1mm]
-%{\LSEM \glsi{Ctx} \mathbin{\glsi{CompJudge}}
-%  \tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}} : \glsi{Type}
-%  \RSEM} \;\rho \;k &= {\LSEM {\glsi{Comp}} \RSEM}\, (\rho,\, \pi_1 \LSEM
-%\glsi{Pure} \RSEM,\, \pi_2 \LSEM \glsi{Pure} \RSEM)\, k 
-\\[1mm]
-%{\LSEM \glsi{Ctx} \mathbin{\glsi{CompJudge}}
-%  \tmCase{\glsi{Pure}}{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\glsii{Comp}} :
-%  \glsi{Type} \RSEM} \;\rho \;k &= [\, \LSEM {\glsi{Comp}} \RSEM \,,\, \LSEM
-%{\glsii{Comp}} \RSEM \,]\; (\gls{distl} (\rho, {\glsi{Pure}} \rho))\; k
-\\[1mm]
-%{\LSEM \glsi{Ctx} \mathbin{\glsi{CompJudge}}
-%  \tmTo{\glsi{Comp}}{\glsi{Var}}{\glsii{Comp}} : \glsi{Type}\RSEM} \;\rho \;k
-%&= {\LSEM {\glsi{Comp}} \RSEM}\, \rho\, (\lambda v. (\SHARP{\LSEM
-%  {\glsii{Comp}} \RSEM} \mathbin{\gls{compose}} \gls{str})\, (\rho,\,
-%\eta\,v)\, k) 
-\\[1mm]
-{\LSEM 
-   \glsi{Ctx} \mathbin{\glsi{CompJudge}}
-   \tmApp{\glsi{Pure}}{\glsii{Pure}} \colon \glsi{Type} 
-\RSEM} \;\rho \;k 
-&= 
-\big(\,{\LSEM \Gamma \vdash^v 
-  {\glsi{Pure}} \colon Y\Rightarrow X \RSEM}\,\rho\,\big)\, 
-\big(\,{\LSEM \Gamma \vdash^v 
-  {\glsii{Pure}} \colon Y \RSEM}\, \rho\,\big)\; k
-\\[1mm]
-{\LSEM 
-   \glsi{Ctx} \mathbin{\glsi{CompJudge}} 
-   \tmRec{\glsi{Pure}}{\glsii{Pure}} : \glsi{Type} 
- \RSEM} 
-\; \rho \;k 
-&= 
-\big(\,
-  {\LSEM \Gamma \vdash^v \glsi{Pure} \colon \ell \RSEM}\, \rho\, 
-  \,,\,
-  {\LSEM \Gamma \vdash^v \glsii{Pure} \colon \gls{ParamType} \RSEM}\, \rho
-\,\big) 
-\\[1mm]
-%{\LSEM \glsi{Ctx} \mathbin{\glsi{CompJudge}} \tmInc{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\glsii{Comp}} : \glsi{Type} \RSEM} \;\rho \;k 
-%&= 
-%{\LSEM {\glsi{Comp}} \RSEM}\, (\rho,\, \lambda p.\,({\LSEM {\glsii{Comp}} \RSEM}\, (\rho,\, p)\, k))\, k
-\end{align*}
-
-\caption{Interpretations from \Cref{fig:cps-a} applied to an environment
-  $\rho:\sem{\Gamma}$ and a continuation $k:(V\times\overline D)^{\sem{X}}$} 
-\label{fig:cps-b}
-\end{subfigure}
-
-\caption{CPS semantics}
-\label{fig:cps}
-\end{figure}
