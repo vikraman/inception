@@ -1,10 +1,14 @@
 \documentclass[a4paper,UKenglish,cleveref]{lipics-v2021}
 
 \usepackage{morewrites}
+\makeatletter
+\newcommand*{\lipicstitle}{Inceptions: Jumps with data-passing}
+\newcommand*{\lipicsauthor}{V. Choudhury, G. Feierabend, M. Fiore}
+\makeatother
 
 \bibliographystyle{plainurl}% the mandatory bibstyle
 
-\title{Inceptions: Jumps with data-passing} %TODO
+\title{\lipicstitle} %TODO
 
 \author%
 {Vikraman Choudhury}%
@@ -27,7 +31,7 @@
 {...}%TODO
 {}%
 
-\authorrunning{V. Choudhury, G. Feierabend, M. Fiore} %TODO mandatory. First: Use abbreviated first/middle names. Second (only in severe cases): Use first author plus 'et al.'
+\authorrunning{\lipicsauthor} %TODO mandatory. First: Use abbreviated first/middle names. Second (only in severe cases): Use first author plus 'et al.'
 
 \Copyright{Vikraman Choudhury, Gregor Feierabend, Marcelo Fiore} %TODO mandatory, please use full first names. LIPIcs license is "CC-BY";  http://creativecommons.org/licenses/by/3.0/
 
@@ -183,6 +187,12 @@ Lorem ipsum \dots
 
 \clearpage
 \appendix
+
+% restore lipics document header
+\makeatletter
+\renewcommand{\leftmark}{\lipicstitle}
+\renewcommand{\rightmark}{\lipicsauthor}
+\makeatother
 
 \section{Appendix}
 I have added a glossary in \verb+glossary.tex+.
