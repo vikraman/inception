@@ -10,13 +10,18 @@
 \newcommand{\ev}{{\glsi{ev}}}
 \newcommand{\str}{{\glsi{str}}}
 \newcommand{\op}{\mathrm{op}}
-\newcommand{\sem}[1]{[\![ #1 ]\!]}
+\newcommand{\sem}[1]{\LSEM  #1 \RSEM}
+\newcommand{\Tsem}[1]{\sem{ #1 }_T}
 
 \newcommand{\embto}{\hookrightarrow}
 
+\newcommand{\yon}{\mathrm{y}}
 \newcommand{\Set}{{\mathbf{Set}}}
 \newcommand{\F}{{\glsi{CatOfCtx}}}
 \newcommand{\K}{\mathrm{K}} % continuation monad
+\newcommand{\V}{{\mathrm{V}}} % presheaf of variables
+\newcommand{\cpsh}[1]{\overline{#1}} % constant presheaf
+\newcommand{\concrete}[1]{\lfloor #1 \rfloor}
 
 \newcommand{\alg}[2]{\lscat{#2}^{#1}}%{#1\mathrm{\text{-}alg}}
 \newcommand{\powalg}[2]{#1^{(#2)}}%{#1^{\pitchfork #2}}
