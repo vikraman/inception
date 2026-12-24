@@ -73,7 +73,17 @@ language, as follows:
   \big(\,\mathrm{inl}(i,d).\,(i,d) \,,\, \mathrm{inr}(d).\,g(d)\,\big)
 \end{array}\]
 where we let 
-$\concrete- \colon (\V\times\cpsh D)^\V \to (\V\times\cpsh D) + \cpsh D$
+\[
+ \concrete- 
+ \colon 
+ (\V\times\cpsh D)^\V 
+ \xrightarrow{\ \iso \ }
+ \V^\V \times \cpsh D^\V 
+ \xrightarrow{\ \iso \ }
+ (\V+1) \times \cpsh D
+ \xrightarrow{\ \iso \ }
+ (\V\times\cpsh D) + \cpsh D
+\]
 be the canonical isomorphism.
 \end{theorem}
 \begin{proof}[Proof (indication).]

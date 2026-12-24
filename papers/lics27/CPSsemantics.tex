@@ -139,18 +139,18 @@ k
 \begin{array}[t]{l}
 \mathrm{case}\ 
     \Big\lfloor
-      \lambda v\colon \V.\
+      \lambda j\colon \V.\
         \sem{\Gamma,x\colon\gls{LabelType}\vdash^c M\colon
           X}_{\K_{(\V\times\cpsh D)}}
-        \;(\rho,v)\;k
+        \;(\rho,j)\;k
     \,\Big\rfloor
 \ \mathrm{of}
 \\[2mm]
-\quad\quad
-\mathrm{inl}(i,d).\ (i,d)
+\quad
+\mathrm{inl}(r\colon\V\times\cpsh D).\ r
 \\[2mm]
-\quad\quad
-\mathrm{inr}(d).\
+\quad
+\mathrm{inr}(d\colon\cpsh D).\
 \sem{\Gamma,y\colon\gls{ParamType}\vdash^c N\colon X}
   _{\K_{(\V\times\cpsh D)}}
 \;(\rho,d)\;k
