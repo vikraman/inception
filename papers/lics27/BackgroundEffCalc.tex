@@ -49,7 +49,23 @@ Computations are \gls{ReturnOp} (coercing a value into a computation), \gls{Push
 \begin{subfigure}{0.95\linewidth}
   \begin{mathpar}
     \inferrule
-      {(\glsi{Var} \colon \glsi{Type}) \mathbin{\glsi{Member}} \glsi{Ctx}}
+      { }
+      {\memJudge{\glsi{Var}}{\glsi{Ctx} \ctxCons \glsi{Var} \colon \glsi{Type}}{\glsi{Type}}}
+
+    \inferrule
+      {\memJudge{\glsi{Var}}{\glsi{Ctx}}{\glsi{Type}} \\
+       (\glsi{Var} \neq \glsii{Var})}
+      {\memJudge{\glsi{Var}}{\glsi{Ctx} \ctxCons \glsii{Var} \colon \glsii{Type}}{\glsi{Type}}}
+
+  \end{mathpar}
+  \caption{Typing rules for membership}
+  \label{fig:base-mem}
+\end{subfigure}
+
+\begin{subfigure}{0.95\linewidth}
+  \begin{mathpar}
+    \inferrule
+      {\memJudge{\glsi{Var}}{\glsi{Ctx}}{\glsi{Type}}}
       {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Var} \colon \glsi{Type}}
 
     \inferrule
