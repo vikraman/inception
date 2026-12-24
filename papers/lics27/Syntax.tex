@@ -19,6 +19,8 @@
 
 \begin{subfigure}{0.95\linewidth}
   \mfnote{I don't understand the first rule and the role of $\vdash^p$.}
+  \vspace{-20pt}
+  \gfnote{I reformatted the first rule and fixed the third rule. See also \Cref{fig:base-mem}.}
   \begin{mathpar}
 
     \inferrule
@@ -32,7 +34,7 @@
       {\paramJudge{\glsi{Ctx}}{\tmOp{\gls{op}}{{\glsi{data}}_1 ,\, \dots ,\, {\glsi{data}}_{\opArity{\gls{op}}}}} }
 
     \inferrule
-      {\gls{data} \in \gls{Data}}
+      {\paramJudge{\glsi{Ctx}}{\gls{data}}}
       {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \tmDat{\gls{data}} 
        \colon \gls{ParamType}}
 
