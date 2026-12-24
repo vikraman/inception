@@ -11,9 +11,17 @@ of the base calculus is given in Figure~\ref{fig:cps-finegrained}.
   Kock~\cite{kockStrongFunctorsMonoidal1972} \ldots 
 }
 
-The CPS translation of inceptions is given in \Cref{fig:cps}.
+\mfnote{ 
+  \ldots the $(R^P,P)$-inception algebra $R$ of Lemma~\ref{} gives a
+  computational interpretation (CPS-translation) for the continuation monad
+  $K_R$ \ldots the CPS translation of inceptions is given in
+  \Cref{fig:cps-inceptions} \ldots
+}
+
+
 
 \begin{figure}[!ht]
+\hrule
 
 \begin{subfigure}{0.97\linewidth}
 \[\begin{array}{l}
@@ -89,84 +97,61 @@ k
 \end{array}
 \end{array}\]
 
-\caption{CPS semantics of %fine-grained 
-  base calculus computations, where 
-  %for an environment 
-  $\rho:\sem{\Gamma}_{\K_R}$ and 
-  %a continuation 
-  $k:R^{\sem X_{K_R}}$}
+\caption{Base calculus}
 \label{fig:cps-finegrained}
 
 \end{subfigure}
 
 \begin{subfigure}{0.97\linewidth}
 \[\begin{array}{l}
-\sem{ \gls{LabelType} }_{\K_{(\V\times\cpsh D)}} 
-=\ \V
+\sem{ \gls{LabelType} }_{\K_R}
+=\ R^P
 \quad,\enspace\quad
-\sem{ \gls{ParamType} }_{\K_{(\V\times\cpsh D)}} 
-=\ \cpsh D
+\sem{ \gls{ParamType} }_{\K_R}
+=\ P
 %
 \\[4mm]
 %
 {\LSEM 
    \glsi{Ctx} \mathbin{\glsi{CompJudge}} 
    \tmRec{\glsi{Pure}}{\glsii{Pure}} : \glsi{Type} 
- \RSEM}_{\K_{(\V\times\cpsh D)}}
+ \RSEM}_{\K_R}
  \; \rho \;k \,
-= 
+=\ 
+{\LSEM \Gamma \vdash^v \glsi{Pure} \colon \gls{LabelType} \RSEM}_{\K_R}
+\; \rho \;
 \big(\,
-  {\LSEM 
-     \Gamma \vdash^v \glsi{Pure} \colon \gls{LabelType} 
-   \RSEM}_{\K_{\V\times\cpsh D}}
-  \; \rho\; 
-  \,,\,
-  {\LSEM 
-    \Gamma \vdash^v \glsii{Pure} \colon \gls{ParamType} 
-   \RSEM}_{\K_{(\V\times\cpsh D)}}
+  {\LSEM \Gamma \vdash^v \glsii{Pure} \colon \gls{ParamType} \RSEM}_{\K_R}
   \; \rho
-\,\big) 
+\,\big)
 %
 \\[4mm]
 %
 {\LSEM \glsi{Ctx} \mathbin{\glsi{CompJudge}}
   \tmInc{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\glsii{Comp}} : \glsi{Type} 
- \RSEM}_{\K_{(\V\times\cpsh D)}}
+ \RSEM}_{\K_R}
 \;\rho \;k 
 \\[4mm]
-\qquad=
-\begin{array}[t]{l}
-\mathrm{case}\ 
-    \Big\lfloor
-      \lambda j\colon \V.\
-        \sem{\Gamma,x\colon\gls{LabelType}\vdash^c M\colon
-          X}_{\K_{(\V\times\cpsh D)}}
-        \;(\rho,j)\;k
-    \,\Big\rfloor
-\ \mathrm{of}
-\\[2mm]
-\quad
-\mathrm{inl}(r\colon\V\times\cpsh D).\ r
-\\[2mm]
-\quad
-\mathrm{inr}(d\colon\cpsh D).\
-\sem{\Gamma,y\colon\gls{ParamType}\vdash^c N\colon X}
-  _{\K_{(\V\times\cpsh D)}}
-\;(\rho,d)\;k
-\end{array}
+\quad=\
+\sem{\Gamma,x\colon\gls{LabelType}\vdash^c M\colon X}_{\K_R}
+\;
+\big(\, \rho \,,\, 
+  \lambda p\colon P.\
+    \sem{\Gamma,y\colon\gls{ParamType}\vdash^c N\colon X}_{\K_R}\;(\rho,p)\;k
+\,\big)
+\ k
 \end{array}\]
 
-\caption{CPS semantics of $(\V,\cpsh D)$-inceptions}
+\caption{Inceptions}
 \label{fig:cps-inceptions}
 
 \end{subfigure}
 
-\caption{CPS semantics of computations}
+\caption{CPS semantics of computations, where $\rho:\sem{\Gamma}_{\K_R}$ and
+  $k:R^{\sem X_{K_R}}$} 
 \label{fig:cps}
-\end{figure}
 
-the initial $(\V,\cpsh D)$-inception algebra $\V\times\cpsh D$ gives a
-computational interpretation (CPS-translation) for the continuation monad
-$K_{\V\times\cpsh{D}}$ 
+\vspace*{4mm}\hrule
+\end{figure}
 
 

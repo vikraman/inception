@@ -3,7 +3,8 @@ of an algebraic-like structure that supports free constructions
 %, and hence monads, 
 under standard assumptions~\cite{fioreConstructionFreeAlgebras2009,fioreQuotientsInductiveTypes2022}.  
 %
-This sections recalls the needed basic monadic theory of equational systems.
+This sections briefly recalls the needed basic %monadic 
+theory. %of equational systems.
 
 \begin{definition}[Functor algebras]
 An $F$-algebra for an endofunctor $F$ on a category $\lscat S$ is a pair
@@ -34,9 +35,8 @@ pair $L,R$; that is, the full subcategory of $\alg{F}{S}$ consisting of the
 $F$-algebras $(A,\alpha)$ such that $L(A,\alpha) = R(A,\alpha)$.
 \end{definition}
 
-\mfnote{
-  \ldots presentable categories and accessible functors \ldots
-}
+Equational systems over presentable categories and accessible functors have
+monadic categories of algebras.
 
 \begin{theorem}[{\protect\cite[Sections~5 and~6]{fioreConstructionFreeAlgebras2009}}]
 \label{Theorem:EquationalSystemMonadicity}
@@ -44,8 +44,9 @@ Let $E = (F,G;L,R)$ be an equational system on a presentable category
 $\lscat S$ with $F$ and $G$ accessible.  Then, the embedding 
 $\alg{E}{S} \embto \alg{F}{S}$ has a left adjoint, the forgetful functors 
 $\alg{F}{S} \to \lscat S$ and $\alg{E}{S} \to \lscat S$ are monadic, their
-induced monads are accessible and, consequently, $\alg{F}{S}$ and $\alg{E}{S}$
-are presentable.
+induced monads %$T$ and $T_E$ 
+are accessible and, consequently, $\alg{F}{S}$ and $\alg{E}{S}$ are
+presentable.
 \end{theorem}
 
 

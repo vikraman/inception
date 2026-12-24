@@ -7,9 +7,9 @@ We will start by formally defining the syntax of this base language in \Cref{sec
 
 Note that some term constructors (such as \glsi{InlOp} and \glsi{InrOp}) have \emph{optional} subscripts, which will often be omitted.
 Furthermore, weakening of terms is always left implicit.
+%
 \gf{(Maybe move the previous two sentences to introduction.)}
-
-\clearpage
+%
 
 \subsubsection{Syntax}\label{sec:EffCalcSyntax}
 
@@ -30,6 +30,7 @@ Computations are \gls{ReturnOp} (coercing a value into a computation), \gls{Push
 %Finally, $\tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}}$ is the pattern-match operator for eliminating products, binding the components of $\glsi{Pure}$ to $\glsi{Var}$ and $\glsii{Var}$ in $\glsi{Comp}$.
 
 \begin{figure}[!hb]
+\hrule
 
 \begin{subfigure}{0.97\linewidth}
   \begin{align*}
@@ -147,17 +148,43 @@ Computations are \gls{ReturnOp} (coercing a value into a computation), \gls{Push
 \caption{Base %Fine-grained base 
   calculus}
 \label{fig:base-terms}
+
+\vspace*{4mm}\hrule
 \end{figure}
 
 \subsubsection{Semantics}\label{sec:EffCalcSemantics}
 
-The standard denotational semantics of the base calculus relies on the categorical structure provided by a cartesian closed category $(\glsi{semCat},\glsi{cccTerminal},\glsi{cccTimes},\glsi{cccExp})$ with coproducts (\glsi{catPlus}) equipped with a strong monad $(\glsi{Monad},\glsi{monadUnit},\glsi{monadMul},\glsi{str})$~\cite{moggiNotionsComputationMonads1991}.
-While the cartesian closed structure gives interpretation to type structure, the strong monad encapsulates and provides interpretation for effectful computations, with which the base calculus can be extended. 
+The denotational semantics of the base calculus relies on the categorical
+structure provided by a bicartesian closed category
+$( \glsi{semCat}, \glsi{cccTerminal}, \glsi{cccTimes}, \glsi{cccExp},
+   \glsi{catPlus} )$ 
+equipped with a strong monad 
+$( \glsi{Monad}, \glsi{monadUnit}, \SHARP{(-)},
+   \glsi{str})$~\cite{moggiNotionsComputationMonads1991}.
 %
-Value judgements are interpreted in the category $\glsi{semCat}$ and computation judgements in the Kleisli category $\kleisliCat{\glsi{semCat}}{\glsi{Monad}}$.
-\Cref{fig:base-sem} shows the full definition of the semantics of the base calculus.
+While the cartesian closed structure gives interpretation to type structure,
+the strong monad encapsulates and provides interpretation for effectful
+computations, with which the base calculus can be extended. 
+%
+Value judgements are interpreted in the category $\glsi{semCat}$ and
+computation judgements in the Kleisli category
+$\kleisliCat{\glsi{semCat}}{\glsi{Monad}}$.  \Cref{fig:base-sem} shows the
+full definition of the semantics of the base calculus following the notational
+conventions below.
+
+\begin{notation}
+In a bicartesian closed category, we write $\pi_1\colon A_1\times A_2\to A_1$
+and $\pi_2\colon A_1\times A_2 \to A_2$ for the product projections, and
+$\ev\colon A^B\times B\to A$ for the evaluation map.  For a map 
+$f \colon A'\times A\to B$, we let $\lambda'(f) \colon A\to B^{A'}$ and
+$\lambda(f) \colon A'\to B^{A}$ be the exponential transposes respectively
+abstracting on the first and second arguments.  We further write
+$\mathrm{inl}_{A,B}: A\to A+B$ and $\mathrm{inr}_{A,B}: B\to A+B$ for the
+coproduct structure maps.
+\end{notation}
 
 \begin{figure}[!hb]
+\hrule
 \begin{subfigure}{0.99\linewidth}
   \[ 
     \Tsem{\gls{UnitType}} = \glsi{cccTerminal}
@@ -336,4 +363,5 @@ Value judgements are interpreted in the category $\glsi{semCat}$ and computation
 
 \caption{Base calculus semantics}
 \label{fig:base-sem}
+\vspace*{4mm}\hrule
 \end{figure}

@@ -1,4 +1,6 @@
 \begin{figure}[!ht]
+\hrule
+
 \begin{subfigure}{0.97\linewidth}
   \begin{align*}
     \text{Types:} && \glsi{Type}, \glsii{Type}, \glsiii{Type} &:=\;
@@ -18,13 +20,12 @@
 \end{subfigure}
 
 \begin{subfigure}{0.95\linewidth}
-  \mfnote{I don't understand the first rule and the role of $\vdash^p$.}
-  \vspace{-20pt}
-  \gfnote{I reformatted the first rule and fixed the third rule. See also \Cref{fig:base-mem}.}
+  \mfnote{why do we have some extra space after $\vdash^p$?}
   \begin{mathpar}
 
     \inferrule
-      {\memJudge{\glsi{Var}}{\glsi{Ctx}}{\gls{ParamType}}}
+      {(\glsi{Var}\colon\gls{ParamType})\in\glsi{Ctx}}
+      %{\memJudge{\glsi{Var}}{\glsi{Ctx}}{\gls{ParamType}}}
       {\paramJudge{\glsi{Ctx}}{\glsi{Var}}}
 
     \inferrule
@@ -70,6 +71,8 @@
 
 \caption{Inception calculus}
 \label{fig:inc-terms}
+
+\vspace*{4mm}\hrule
 \end{figure}
 
 The inception calculus is an extension of the fine-grained base calculus presented in \Cref{sec:BackgroundEffCalc}.
@@ -83,7 +86,9 @@ Every data term is either a variable or an operation on variables; constants are
 Similar to \gls{SubOp} and \gls{VarOp} in the substitution calculus (\cf \Cref{sec:InceptionCalculus}), \tmInc{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\glsii{Comp}} introduces a branching point labelled by \glsi{Var} with a \emph{default branch} \glsi{Comp} and an \emph{alternative branch} \glsii{Comp}, which has a free variable \glsii{Var}.
 \tmRec{\glsi{Pure}}{\glsii{Pure}} jumps to a branching point labelled by the variable that \glsi{Pure} evaluates to and assigns (the result of evaluating) \glsii{Pure} to the free variable on the alternative branch.
 
-\begin{figure}[t]
+\begin{figure}[!ht]
+\hrule
+
   \begin{subfigure}{0.99\linewidth}
   \begin{mathpar}
   \inferrule
@@ -224,6 +229,8 @@ Similar to \gls{SubOp} and \gls{VarOp} in the substitution calculus (\cf \Cref{s
 
 \caption{Equational theory}
 \label{fig:inc-eq}
+
+\vspace*{4mm}\hrule
 \end{figure}
 
 The inception calculus is subject to an equational theory, which is mostly standard and can be found in Appendix~\ref{sec:AppendixEqTheory}.
@@ -234,7 +241,8 @@ Intuitively, these equations can be understood as follows:
   \item Substitution (\Cref{fig:inc-eq-subst}): Introducing a branching point with the default branch being a jump passing a value \glsi{Pure} to the alternative branch \glsii{Comp} is the same as substituting \glsi{Pure} into the variable \glsii{Var} expecting the data on the alternative branch \glsii{Comp}.
   \item Extensionality (\Cref{fig:inc-eq-ext}): Having a jump \tmRec{\glsii{Pure},\glsii{Var}} on an alternative branch that immediately passes on the data it receives in \glsii{Var} to an earlier branching point (to whose label \glsii{Pure} would evaluate) is the same as jumping to that earlier branching point directly.
   \item Associativity (\Cref{fig:inc-eq-assoc}): 
-    \mfnote{I corrected the rule in the figure.  I guess this needs revision}
+    \mfnote{I corrected the rule in the figure.  I guess this needs revision
+      \ldots}
     When branching inside a default branch into ${\glsi{Comp}}_1$ and ${\glsi{Comp}}_2$ and having a alternative branch \glsii{Comp}, there are four possibilities.
     (1) no jump to \glsii{Comp} happens, (2) a jump from ${\glsi{Comp}}_1$ to \glsii{Comp}, (3) two jumps from ${\glsi{Comp}}_1$ to ${\glsi{Comp}}_2$ to \glsii{Comp} happen, or (4) a jump from ${\glsi{Comp}}_1$ to ${\glsi{Comp}}_2$ happens, but no jump from ${\glsi{Comp}}_2$ to \glsii{Comp}.
     Considering all options, one can see that in each case this is the same as branching into ${\glsi{Comp}}_1$ and \glsii{Comp} on the default branch and into ${\glsi{Comp}}_2$ and \glsii{Comp} on the alternative one.

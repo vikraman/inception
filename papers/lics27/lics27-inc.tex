@@ -106,6 +106,7 @@
 \end{abstract}
 
 \section{Introduction}
+
 \dots
 \begin{itemize}
   \item motivation (correctness-by-construction approach: starting with target semantics and designing the language accordingly)
@@ -113,13 +114,17 @@
 \end{itemize}
 \dots
 
-new notation for \gls{LabelType}: \raisebox{.75mm}{$\widetilde{\wp}$} 
+\mfnote{
+New notation for \gls{LabelType}: Please change it to
+\raisebox{.75mm}{$\widetilde{\wp}$} 
+}
 
 \clearpage
 \vfill
 \section{Background}
 
-\subsection{Fine-grained base calculus: Syntax and semantics}%
+\subsection{Base %Fine-grained base 
+  calculus: Syntax and semantics}%
 \label{sec:BackgroundEffCalc}
 \input{BackgroundEffCalc}
 
@@ -140,13 +145,16 @@ new notation for \gls{LabelType}: \raisebox{.75mm}{$\widetilde{\wp}$}
 \label{sec:InceptionCalculusSemantics}
 \input{Semantics}
 
-\section{The standard model and continuation-passing style}
 
-\subsection{The standard model}
-\input{StandardModel}
-
-\subsection{CPS semantics}
+\subsection{Continuation-passing-style semantics}
 \input{CPSsemantics}
+
+%\mfnote{
+%
+%\section{A non-standard model and continuation-passing style}
+%\input{NonStandardModelAndCPS}
+%
+%}
 
 \clearpage
 \section{Abstract machine}

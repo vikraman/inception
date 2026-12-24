@@ -129,15 +129,6 @@ $X\times Y$.
 \subsubsection{Inception algebras}
 \label{sec:SemanticsInceptionAlgebras}
 
-\begin{notation}
-In a cartesian closed category, we write $\pi_1\colon A_1\times A_2\to A_1$
-and $\pi_2\colon A_1\times A_2 \to A_2$ for the product projections, and
-$\ev\colon A^B\times B\to A$ for the evaluation map.  Further, for a map 
-$f \colon A'\times A\to B$, we let $\lambda'(f) \colon A\to B^{A'}$ and
-$\lambda(f) \colon A'\to B^{A}$ be the exponential transposes respectively
-abstracting on the first and second arguments.
-\end{notation}
-
 \begin{definition}[Inception algebra~\cite{fioreAlgebraicTheoriesControl2014}]
 \label{Definition:InceptionAlgebra}
 For exponentiable objects $L$ and $P$ in a cartesian category, an
@@ -253,12 +244,19 @@ f\colon (A^L\times A^P)^{\color{blue}L} , h\colon A^{\color{blue}P}
   calculus ??? \ldots
 }
 
-\mfnote{
-  Example: $(0,0)$-inception algebras are pointed objects.
-}
+\begin{example}
+\begin{enumerate}
+\item 
+  In a cartesian category with initial object $0$, $(0,0)$-inception
+  algebras are pointed objects.  
+\item
+  In the presheaf model of abstract syntax with variable binding $\Set^\F$, 
+  $(\yon(1),1)$-inception algebras are equivalently substitution
+  algebras~\cite[Definition~3.1]{fioreAbstractSyntaxVariable1999}.
+\end{enumerate}
+\end{example}
 
-\mfnote{
-  \begin{proposition}[\cite{FioreIHP}]
+\begin{lemma}[\cite{FioreIHP}]
   For every pair of objects $P$ and $R$ of a cartesian closed category, the
   structure 
   \[ 
@@ -269,8 +267,10 @@ f\colon (A^L\times A^P)^{\color{blue}L} , h\colon A^{\color{blue}P}
     R^{R^P} \times R^P
   \]
   is an $(R^P,P)$-inception algebra.
-  \end{proposition}
-}
+\end{lemma}
+\begin{proof}[Proof (indication).]
+  \mfnote{\ldots}
+\end{proof}
 
 Inception algebras in bicartesian closed categories can be readily encoded as
 an equational system.
@@ -345,62 +345,86 @@ Corollary~\ref{Corollary:StrongEquationalSystemMonad} and
 Proposition~\ref{Proposition:IncAlgEqSysIsStrong}.
 \end{proof}
 
-\mfnote{
-  \ldots the semantic interpretation of the inception calculus in a
-  cartesian closed presentable category \ldots
+Let $L$ and $P$ be objects of a bicartesian closed category $\lscat S$ for
+which the category of $(L,P)$-inception algebras is monadic over $\lscat S$.
+Consider a strong monad morphism $\tau \colon T_{(L,P)} \to T$ from the
+induced strong monad $T_{(L,P)}$ on $\lscat S$ to a strong monad
+$(T,\eta,\mu,\mathrm{str})$ on $\lscat S$.  Then, for every $A$ in $\lscat S$,
+the object $SA$ of $\lscat S$ acquires the $T_{(L,P)}$-algebra stucture
+\[
+T_{(L,P)}TA \xrightarrow{\tau_{TA}} TTA \xrightarrow{\mu_A} TA
+\]
+equivalently presented by an $(L,P)$-inception algebra 
+\[
+L\times P 
+  \xrightarrow{\ \mathrm{rec}_{TA}\ } 
+TA 
+  \xleftarrow{\ \mathrm{inc}_{TA}\ }
+(TA)^L \times (TA)^P
+\enspace.
+\]
+In this context, the inception calculus has the categorical semantics given in
+Figure~\ref{fig:MonadicSemanticsOfComputations}.
+
+\begin{figure}[!ht]
+\hrule
 
 \[\begin{array}{l}
-\sem{\gls{LabelType}}_{T_{(L,P)}} = L
-\quad,\qquad
-\sem{\gls{ParamType}}_{T_{(L,P)}} = P
+\sem{\gls{LabelType}}_{T} = L
+\enspace,\quad
+\sem{\gls{ParamType}}_{T} = P
 %
-\\[2mm]
+\\[3mm]
 %
 \sem{ \glsi{Ctx} \mathbin{\glsi{CompJudge}} {\gls{RecOp}}_{\glsi{Type}} 
-      (\glsi{Pure}, \glsii{Pure}) \colon \glsi{Type} }_{T_{(L,P)}}
-\\[1mm]
-\quad=
-\begin{array}{l}
-{\rec}_{T_{(L,P)}\sem{X}_{T_{(L,P)}}}
+      (\glsi{Pure}, \glsii{Pure}) \colon \glsi{Type} }_T
+=
+{\rec}_{T(\sem{X}_T}
 \comp
 \big\langle\,
 \sem{ 
   \glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} \colon \gls{LabelType}
-}_{T_{(L,P)}}
+}_{T}
 \,,\,
 \sem{ 
   \glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsii{Pure} \colon \gls{ParamType} 
-}_{T_{(L,P)}}
+}_{T}
 \,\big\rangle
 %\colon \sem\Gamma \to T\sem{X}
-\end{array}
 %
-\\[2mm]
+\\[3mm]
 %
 \sem{ \glsi{Ctx} \mathbin{\glsi{CompJudge}} {\gls{IncOp}}_{\glsi{Type}} 
       (\glsi{Var}.\glsi{Comp} , \glsii{Var}.\glsii{Comp}) \colon \glsi{Type} 
-}_{T_{(L,P)}}
-\\[1mm]
-\quad=
-\begin{array}[t]{l}
-{\inc}_{T\sem X}
+}_{T}
+=
+{\inc}_{T\sem X_{T}}
 \comp
 \big\langle\,
 \lambda
   \sem{ \glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsi{Var} \colon \gls{LabelType}
         \mathbin{\glsi{CompJudge}} \glsi{Comp} \colon \glsi{Type} 
-  }_{T_{(L,P)}}
+  }_{T}
 \,,\,
 \lambda
   \sem{ \glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsii{Var} \colon \gls{ParamType} 
         \mathbin{\glsi{CompJudge}} \glsii{Comp} \colon \glsi{Type} 
-  }_{T_{(L,P)}}
+  }_{T}
 \,\big\rangle
 %\colon \sem\Gamma\to T\sem X
-\end{array}
 \end{array}\]
 
-\ldots soundness: the equational laws are validated by construction \ldots
+\caption{Monadic semantics of computations}
+\label{fig:MonadicSemanticsOfComputations}
+
+\vspace*{4mm}\hrule
+\end{figure}
+
+\mfnote{
+
+\ldots soundness theorem: the equational laws are validated by construction
+\ldots 
+
 }
 
 
