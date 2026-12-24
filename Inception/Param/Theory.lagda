@@ -1,3 +1,4 @@
+\begin{code}
 module Inception.Param.Theory where
 
 open import Data.Fin using (Fin)
@@ -8,14 +9,23 @@ open import Inception.Prelude
 --------------------------------------------------------------------------
 -- signatures
 
+\end{code}
+%<*Sig>
+\begin{code}
 record Sig : Set₁ where
   field
     Op : Set
     ar : Op → ℕ
+\end{code}
+%</Sig>
+\begin{code}
 
 --------------------------------------------------------------------------
 -- terms
 
+\end{code}
+%<*Term>
+\begin{code}
 module _ (Σ : Sig) where
 
   open Sig Σ
@@ -23,26 +33,41 @@ module _ (Σ : Sig) where
   data Term (n : ℕ) : Set where
     var : Fin n → Term n
     pop : (o : Op) → Vec (Term n) (ar o) → Term n
+\end{code}
+%</Term>
+\begin{code}
 
 --------------------------------------------------------------------------
 -- equational signatures
 
+\end{code}
+%<*EqSig>
+\begin{code}
 record EqSig : Set₁ where
   field
     Eq : Set
     fv : Eq → ℕ
+\end{code}
+%</EqSig>
+\begin{code}
 
 open EqSig
 
 --------------------------------------------------------------------------
 -- theories
 
+\end{code}
+%<*Theory>
+\begin{code}
 record Theory : Set₁ where
   field
     sig : Sig
     eqs : EqSig
     lhs : (e : eqs .Eq) → Term sig (eqs .fv e)
     rhs : (e : eqs .Eq) → Term sig (eqs .fv e)
+\end{code}
+%</Theory>
+\begin{code}
 
   open Sig sig public
   open EqSig eqs public
@@ -77,3 +102,4 @@ record Model (𝕋 : Theory) : Set₁ where
     sat    : (e : eqs .Eq) (ρ : Fin (eqs .fv e) → Interp.𝒟 interp) → ⟦_⟧ᵗ interp (lhs e) ρ ≡ ⟦_⟧ᵗ interp (rhs e) ρ
 
   open Interp interp public
+\end{code}
