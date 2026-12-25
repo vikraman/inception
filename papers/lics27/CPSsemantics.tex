@@ -1,9 +1,11 @@
+\subsection{Continuation-passing-style semantics}
+
 As it is well known, call-by-value CPS (Continuation-Passing Style) semantics
 arises from continuation monads $\K_R$ on bicartesian closed
 categories~\cite{Moggi?}.  For completeness, the semantic interpretation of
 computations 
-$\sem{ \Gamma \vdash^c M \colon X }_{K_R} 
- \colon \sem{ \Gamma }_{K_R} \to R^{\big(R^{\sem{ X }_{K_R}}\big)}$
+$\nnsem{ \Gamma \vdash^c M \colon X }{K_R} 
+ \colon \nnsem{ \Gamma }{K_R} \to R^{R^{\nnsem{ X }{K_R}}}$
 of the base calculus is given in Figure~\ref{fig:cps-finegrained}.
 
 \mfnote{
@@ -18,81 +20,79 @@ of the base calculus is given in Figure~\ref{fig:cps-finegrained}.
   \Cref{fig:cps-inceptions} \ldots
 }
 
-
-
 \begin{figure}[!ht]
 \hrule
 
 \begin{subfigure}{0.97\linewidth}
 \[\begin{array}{l}
-{\LSEM 
+\nnsem{
    \glsi{Ctx} \mathbin{\glsi{CompJudge}} 
    \tmReturn{\glsi{Pure}} \colon \glsi{Type} 
-\RSEM}_{\K_R} \; \rho \; k 
+}{\K_R} \; \rho \; k 
 =
-k\; \big(\, {\LSEM \Gamma \vdash^v \glsi{Pure} \colon X \RSEM}_{\K_R}
+k\; \big(\, \nnsem{ \Gamma \vdash^v \glsi{Pure} \colon X }{\K_R}
 \; \rho\, \big) 
 %
 \\[2mm]
 %
-{\LSEM \glsi{Ctx} \mathbin{\glsi{CompJudge}}
+\nnsem{ \glsi{Ctx} \mathbin{\glsi{CompJudge}}
   \tmTo{\glsi{Comp}}{y}{\glsii{Comp}} \colon \glsi{Type}
-\RSEM}_{\K_R}
+}{\K_R}
 \;\rho \;k
 \\[1mm]
 \quad=\
-{\LSEM{\Gamma \vdash^c \glsi{Comp}\colon Y} \RSEM}_{\K_R}
+\nnsem{ \Gamma \vdash^c \glsi{Comp}\colon Y }{\K_R}
 \; \rho \; 
 \big(\, 
-  \lambda y\colon\sem{Y}_{\K_R}.\, 
-    {\LSEM{\Gamma, y\colon Y\vdash^c \glsii{Comp}\colon X} \RSEM_{\K_R}} 
+  \lambda y\colon\nnsem{Y}{\K_R}.\, 
+    \nnsem{\Gamma, y\colon Y\vdash^c \glsii{Comp}\colon X}{\K_R} 
     \; (\rho,y)\; k 
 \,\big)
 %
 \\[2mm]
 %
-{\LSEM 
+\nnsem{ 
    \glsi{Ctx} \mathbin{\glsi{CompJudge}}
    \tmApp{\glsi{Pure}}{\glsii{Pure}} \colon \glsi{Type} 
-\RSEM}_{\K_R} \;\rho \;k 
+}{\K_R} \;\rho \;k 
 =
-\big(\,{\LSEM \Gamma \vdash^v 
-  {\glsi{Pure}} \colon Y\Rightarrow X \RSEM}_{\K_R}\;\rho\,\big)\, 
-\big(\,{\LSEM \Gamma \vdash^v 
-  {\glsii{Pure}} \colon Y \RSEM}_{\K_R}\; \rho\,\big)\; k
+\big(\,\nnsem{\Gamma \vdash^v 
+  {\glsi{Pure}} \colon Y\Rightarrow X }{\K_R}\;\rho\,\big)\, 
+\big(\,\nnsem{ \Gamma \vdash^v 
+  {\glsii{Pure}} \colon Y }{\K_R}\; \rho\,\big)\; k
 %
 \\[2mm]
 %
-{\LSEM \glsi{Ctx} \mathbin{\glsi{CompJudge}}
+\nnsem{ \glsi{Ctx} \mathbin{\glsi{CompJudge}}
   \tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}} : \glsi{Type}
-  \RSEM}_{\K_R} \;\rho \;k 
+  }{\K_R} \;\rho \;k 
 \\[1mm]
 \qquad=\ 
-\sem{
+\nnsem{
   \Gamma, x_1\colon X_1, x_2\colon X_2 \vdash^c \glsi{Comp} \colon X 
-}_{\K_R}\; 
+}{\K_R}\; 
 (\rho\,,\, 
- \LSEM \Gamma \vdash ^v \glsi{Pure} \colon X_1\times X_2\RSEM_{\K_R}\; \rho)\;
+\nnsem{\Gamma \vdash ^v \glsi{Pure} \colon X_1\times X_2}{\K_R}\; \rho)\;
 k 
 %
 \\[2mm]
 %
-{\LSEM \glsi{Ctx} \mathbin{\glsi{CompJudge}}
+\nnsem{ \glsi{Ctx} \mathbin{\glsi{CompJudge}}
   \tmCase{\glsi{Pure}}{x_1}{\glsi{Comp}}{x_2}{\glsii{Comp}} :
-  \glsi{Type} \RSEM}_{\K_R} \;\rho \;k 
+  \glsi{Type} }{\K_R} \;\rho \;k 
 \\[1mm]
 \qquad=
 \begin{array}[t]{l}
 \mathrm{case}\ 
-  \sem{\Gamma\vdash^v \glsi{Pure}\colon X_1+X_2}_{\K_R}\ \rho\ 
+  \nnsem{\Gamma\vdash^v \glsi{Pure}\colon X_1+X_2}{\K_R}\ \rho\ 
 \mathrm{of}
 \\[1mm]
 \quad\mathrm{inl}(v_1).\,
-  \LSEM {\Gamma,x_1\colon X_1\vdash^c \glsi{Comp}\colon X} \RSEM _{\K_R}
+  \nnsem{ \Gamma,x_1\colon X_1\vdash^c \glsi{Comp}\colon X }{\K_R}
   \; (\rho,v_1) \; k
 \\[1mm]
 \quad\mathrm{inr}(v_2).\,
-  \LSEM {\Gamma, x_2\colon X_2\vdash^c \glsii{Comp}\colon X} \RSEM _{\K_R}
+  \nnsem{\Gamma, x_2\colon X_2\vdash^c \glsii{Comp}\colon X}{\K_R}
   \; (\rho,v_2) \; k
 \end{array}
 \end{array}\]
@@ -104,40 +104,40 @@ k
 
 \begin{subfigure}{0.97\linewidth}
 \[\begin{array}{l}
-\sem{ \gls{LabelType} }_{\K_R}
+\nnsem{ \gls{LabelType} }{\K_R}
 =\ R^P
 \quad,\enspace\quad
-\sem{ \gls{ParamType} }_{\K_R}
+\nnsem{ \gls{ParamType} }{\K_R}
 =\ P
 %
-\\[4mm]
+\\[3mm]
 %
-{\LSEM 
+\nnsem{ 
    \glsi{Ctx} \mathbin{\glsi{CompJudge}} 
    \tmRec{\glsi{Pure}}{\glsii{Pure}} : \glsi{Type} 
- \RSEM}_{\K_R}
+ }{\K_R}
  \; \rho \;k \,
 =\ 
-{\LSEM \Gamma \vdash^v \glsi{Pure} \colon \gls{LabelType} \RSEM}_{\K_R}
+\nnsem{\Gamma \vdash^v \glsi{Pure} \colon \gls{LabelType} }{\K_R}
 \; \rho \;
 \big(\,
-  {\LSEM \Gamma \vdash^v \glsii{Pure} \colon \gls{ParamType} \RSEM}_{\K_R}
+\nnsem{\Gamma \vdash^v \glsii{Pure} \colon \gls{ParamType} }{\K_R}
   \; \rho
 \,\big)
 %
-\\[4mm]
+\\[3mm]
 %
-{\LSEM \glsi{Ctx} \mathbin{\glsi{CompJudge}}
+\nnsem{ \glsi{Ctx} \mathbin{\glsi{CompJudge}}
   \tmInc{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\glsii{Comp}} : \glsi{Type} 
- \RSEM}_{\K_R}
+ }{\K_R}
 \;\rho \;k 
-\\[4mm]
+\\[3mm]
 \quad=\
-\sem{\Gamma,x\colon\gls{LabelType}\vdash^c M\colon X}_{\K_R}
+\nnsem{\Gamma,x\colon\gls{LabelType}\vdash^c M\colon X}{\K_R}
 \;
 \big(\, \rho \,,\, 
   \lambda p\colon P.\
-    \sem{\Gamma,y\colon\gls{ParamType}\vdash^c N\colon X}_{\K_R}\;(\rho,p)\;k
+    \nnsem{\Gamma,y\colon\gls{ParamType}\vdash^c N\colon X}{\K_R}\;(\rho,p)\;k
 \,\big)
 \ k
 \end{array}\]
@@ -147,8 +147,8 @@ k
 
 \end{subfigure}
 
-\caption{CPS semantics of computations, where $\rho:\sem{\Gamma}_{\K_R}$ and
-  $k:R^{\sem X_{K_R}}$} 
+\caption{CPS semantics of computations, where $\rho:\nnsem{\Gamma}{\K_R}$ and
+  $k:R^{\nnsem X{K_R}}$} 
 \label{fig:cps}
 
 \vspace*{4mm}\hrule

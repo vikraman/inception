@@ -8,7 +8,7 @@ viewpoint from the theory of inception algebras~\cite{fioreAlgebraicTheoriesCont
 of equational systems~\cite{fioreConstructionFreeAlgebras2009}
 (Section~\ref{sec:SemanticsStrongEquationalSystems}).
 
-\subsubsection{Strong equational systems}
+\subsection{Strong equational systems}
 \label{sec:SemanticsStrongEquationalSystems}
 
 This section extends the monadic theory of equational systems
@@ -126,8 +126,12 @@ structure on the free $E$-algebra $(T(X\times Y),\tau_{X\times Y})$ on
 $X\times Y$.
 \end{proof}
 
-\subsubsection{Inception algebras}
+\subsection{Inception monads}
 \label{sec:SemanticsInceptionAlgebras}
+
+\mfnote{
+  \ldots
+}
 
 \begin{definition}[Inception algebra~\cite{fioreAlgebraicTheoriesControl2014}]
 \label{Definition:InceptionAlgebra}
@@ -240,8 +244,8 @@ f\colon (A^L\times A^P)^{\color{blue}L} , h\colon A^{\color{blue}P}
 \end{definition}
 
 \mfnote{
-  \ldots give intuitive reading of the axioms in connection to the inception
-  calculus ??? \ldots
+  \ldots the equational theory of the inception calculus stems from inception
+  algebras \ldots 
 }
 
 \begin{example}
@@ -336,7 +340,8 @@ and using Remark~\ref{CheckRemark}.
 \begin{corollary}
 For objects $L$ and $P$ of a cartesian closed presentable category $\lscat S$, 
 the category of $(L,P)$-inception algebras is monadic over $\lscat S$ and the
-induced monad $T_{(L,P)}$ is strong.
+induced monad %$T_{(L,P)}$ 
+is strong.
 \end{corollary}
 \begin{proof}
 Follows from Theorem~\ref{Theorem:EquationalSystemMonadicity}, noting that the
@@ -345,12 +350,26 @@ Corollary~\ref{Corollary:StrongEquationalSystemMonad} and
 Proposition~\ref{Proposition:IncAlgEqSysIsStrong}.
 \end{proof}
 
-Let $L$ and $P$ be objects of a bicartesian closed category $\lscat S$ for
-which the category of $(L,P)$-inception algebras is monadic over $\lscat S$.
-Consider a strong monad morphism $\tau \colon T_{(L,P)} \to T$ from the
-induced strong monad $T_{(L,P)}$ on $\lscat S$ to a strong monad
-$(T,\eta,\mu,\mathrm{str})$ on $\lscat S$.  Then, for every $A$ in $\lscat S$,
-the object $SA$ of $\lscat S$ acquires the $T_{(L,P)}$-algebra stucture
+\subsection{Monadic semantics}
+
+\mfnote{
+  \ldots
+}
+
+\begin{definition}
+\begin{enumerate}
+\item
+An $(L,P)$-inception monad, denoted $T_{(L,P)}$, is one induced by a monadic
+category of $(L,P)$-inception algebras.
+\item
+A parametrized inception monad is as a strong monad under an inception monad;
+that is, a strong monad $T$ together with a strong monad morphism
+$T_{(L,P)}\to T$.
+\end{enumerate}
+\end{definition}
+
+For every parametrized inception monad $\tau \colon T_{(L,P)} \to T$, every
+object $TA$ acquires the $T_{(L,P)}$-algebra stucture
 \[
 T_{(L,P)}TA \xrightarrow{\tau_{TA}} TTA \xrightarrow{\mu_A} TA
 \]
@@ -370,46 +389,46 @@ Figure~\ref{fig:MonadicSemanticsOfComputations}.
 \hrule
 
 \[\begin{array}{l}
-\sem{\gls{LabelType}}_{T} = L
+\nnsem{\gls{LabelType}}{T} = L
 \enspace,\quad
-\sem{\gls{ParamType}}_{T} = P
+\nnsem{\gls{ParamType}}{T} = P
 %
 \\[3mm]
 %
-\sem{ \glsi{Ctx} \mathbin{\glsi{CompJudge}} {\gls{RecOp}}_{\glsi{Type}} 
-      (\glsi{Pure}, \glsii{Pure}) \colon \glsi{Type} }_T
+\nnsem{ \glsi{Ctx} \mathbin{\glsi{CompJudge}} {\gls{RecOp}}_{\glsi{Type}} 
+        (\glsi{Pure}, \glsii{Pure}) \colon \glsi{Type} }T
 =
-{\rec}_{T(\sem{X}_T}
+{\rec}_{T\nnsem{X}T}
 \comp
 \big\langle\,
-\sem{ 
+\nnsem{ 
   \glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} \colon \gls{LabelType}
-}_{T}
+}{T}
 \,,\,
-\sem{ 
+\nnsem{ 
   \glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsii{Pure} \colon \gls{ParamType} 
-}_{T}
+}{T}
 \,\big\rangle
 %\colon \sem\Gamma \to T\sem{X}
 %
 \\[3mm]
 %
-\sem{ \glsi{Ctx} \mathbin{\glsi{CompJudge}} {\gls{IncOp}}_{\glsi{Type}} 
+\nnsem{ \glsi{Ctx} \mathbin{\glsi{CompJudge}} {\gls{IncOp}}_{\glsi{Type}} 
       (\glsi{Var}.\glsi{Comp} , \glsii{Var}.\glsii{Comp}) \colon \glsi{Type} 
-}_{T}
+}{T}
 =
-{\inc}_{T\sem X_{T}}
+{\inc}_{T\nnsem{X}{T}}
 \comp
 \big\langle\,
 \lambda
-  \sem{ \glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsi{Var} \colon \gls{LabelType}
-        \mathbin{\glsi{CompJudge}} \glsi{Comp} \colon \glsi{Type} 
-  }_{T}
+  \nnsem{ \glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsi{Var} \colon \gls{LabelType}
+          \mathbin{\glsi{CompJudge}} \glsi{Comp} \colon \glsi{Type} 
+  }{T}
 \,,\,
 \lambda
-  \sem{ \glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsii{Var} \colon \gls{ParamType} 
+  \nnsem{ \glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsii{Var} \colon \gls{ParamType}
         \mathbin{\glsi{CompJudge}} \glsii{Comp} \colon \glsi{Type} 
-  }_{T}
+  }{T}
 \,\big\rangle
 %\colon \sem\Gamma\to T\sem X
 \end{array}\]

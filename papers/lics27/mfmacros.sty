@@ -11,7 +11,9 @@
 \newcommand{\str}{{\glsi{str}}}
 \newcommand{\op}{\mathrm{op}}
 \newcommand{\sem}[1]{\LSEM  #1 \RSEM}
-\newcommand{\Tsem}[1]{\sem{ #1 }_T}
+\newcommand{\nsem}[2]{\LSEM  #1 \RSEM_{#2}} % named \sem
+\newcommand{\nnsem}[2]{\LSEM  #1 \RSEM} % unnamed \sem
+\newcommand{\Tsem}[1]{\LSEM #1 \RSEM}%{\sem{ #1 }_T}
 
 \newcommand{\embto}{\hookrightarrow}
 
