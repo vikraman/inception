@@ -1,14 +1,15 @@
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{syntax-macros}
 
-% types
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Types
 \newcommand{\tyUnit}{\ensuremath{\gls{UnitType}}}
 \newcommand{\tyArrow}[2]{\ensuremath{#1 \mathbin{\glsi{ArrowType}} #2}}
 \newcommand{\tyProd}[2]{\ensuremath{#1 \mathbin{\glsi{ProdType}} #2}}
 \newcommand{\tySum}[2]{\ensuremath{#1 \mathbin{\glsi{SumType}} #2}}
 
-\newcommand{\pureJudge}{\ensuremath{\mathbin{\glsi{PureJudge}}}}
-\newcommand{\compJudge}{\ensuremath{\mathbin{\glsi{CompJudge}}}}
+%\newcommand{\pureJudge}{\ensuremath{\mathbin{\glsi{PureJudge}}}}
+%\newcommand{\compJudge}{\ensuremath{\mathbin{\glsi{CompJudge}}}}
 
 \newcommand{\pJudge}[3]{\ensuremath{#1 \mathbin{\glsi{PureJudge}} #2 \mathbin{:} #3}}
 \newcommand{\cJudge}[3]{\ensuremath{#1 \mathbin{\glsi{CompJudge}} #2 \mathbin{:} #3}}

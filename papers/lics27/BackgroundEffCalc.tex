@@ -36,7 +36,7 @@ Computations are \gls{ReturnOp} (coercing a value into a computation), \gls{Push
 \begin{subfigure}{0.97\linewidth}
   \begin{align*}
     \text{Contexts:} && \glsi{Ctx}, \glsii{Ctx}, \glsiii{Ctx} &:=\;
-    \gls{EmptyCtx} \mid \glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsi{Var} \colon \glsi{Type}\\
+    \gls{EmptyCtx} \mid \glsi{Ctx} \ctxCons \glsi{Var} \colon \glsi{Type}\\
     \text{Types:} && \glsi{Type}, \glsii{Type}, \glsiii{Type} &:=\; \gls{UnitType} \mid \gls{ArrowType} \mid \gls{ProdType} \mid \gls{SumType}
     \\
     \text{Values:} && \glsi{Pure}, \glsii{Pure} &:=\; \glsi{Var} \mid \tmUnit \mid \tmLam{\glsi{Var}}{\glsi{Comp}} \mid \tmPair{\glsi{Pure}}{\glsii{Pure}} \mid \tmInl[\glsi{Type}]{\glsi{Pure}} \mid \tmInr[\glsi{Type}]{\glsi{Pure}}
@@ -68,33 +68,28 @@ Computations are \gls{ReturnOp} (coercing a value into a computation), \gls{Push
   \begin{mathpar}
     \inferrule
       {\memJudge{\glsi{Var}}{\glsi{Ctx}}{\glsi{Type}}}
-      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Var} \colon \glsi{Type}}
+      {\pJudge{\glsi{Ctx}}{\glsi{Var}}{\glsi{Type}}}
 
     \inferrule
-      {\glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsi{Var} \colon \glsi{Type}
-        \mathbin{\glsi{CompJudge}} \glsi{Comp} \colon \glsii{Type}}
-      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \tmLam{\glsi{Var}}{\glsi{Comp}}
-        \colon \glsi{Type} \mathbin{\glsi{ArrowType}} \glsii{Type}}
+      {\cJudge{\glsi{Ctx} \ctxCons \glsi{Var} \colon \glsi{Type}}{\glsi{Comp}}{\glsii{Type}}}
+      {\pJudge{\glsi{Ctx}}{\tmLam{\glsi{Var}}{\glsi{Comp}}}{\tyArrow{\glsi{Type}}{\glsii{Type}}}}
 
     \inferrule
       { }
-      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \tmUnit \colon \gls{UnitType}}
+      {\pJudge{\glsi{Ctx}}{\tmUnit}{\gls{UnitType}}}
 
     \inferrule
-      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} \colon \glsi{Type} \\
-        \glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsii{Pure} \colon \glsii{Type}}
-      {\glsi{Ctx} \mathbin{\glsi{PureJudge}}
-        \tmPair{\glsi{Pure}}{\glsii{Pure}} \colon \glsi{Type} \mathbin{\glsi{ProdType}} \glsii{Type}}
+      {\pJudge{\glsi{Ctx}}{\glsi{Pure}}{\glsi{Type}} \\
+        \pJudge{\glsi{Ctx}}{\glsii{Pure}}{\glsii{Type}}}
+      {\pJudge{\glsi{Ctx}}{\tmPair{\glsi{Pure}}{\glsii{Pure}}}{\tyProd{\glsi{Type}}{\glsii{Type}}}}
 
     \inferrule
-      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} \colon \glsi{Type}}
-      {\glsi{Ctx} \mathbin{\glsi{PureJudge}}
-        \tmInl[\glsii{Type}]{\glsi{Pure}} \colon \glsi{Type} \mathbin{\glsi{SumType}} \glsii{Type}}
+      {\pJudge{\glsi{Ctx}}{\glsi{Pure}}{\glsi{Type}}}
+      {\pJudge{\glsi{Ctx}}{\tmInl[\glsii{Type}]{\glsi{Pure}}}{\tySum{\glsi{Type}}{\glsii{Type}}}}
 
     \inferrule
-      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} \colon \glsii{Type}}
-      {\glsi{Ctx} \mathbin{\glsi{PureJudge}}
-        \tmInr[\glsi{Type}]{\glsi{Pure}} \colon \glsi{Type} \mathbin{\glsi{SumType}} \glsii{Type}}
+      {\pJudge{\glsi{Ctx}}{\glsi{Pure}}{\glsii{Type}}}
+      {\pJudge{\glsi{Ctx}}{\tmInr[\glsi{Type}]{\glsi{Pure}}}{\tySum{\glsi{Type}}{\glsii{Type}}}}
 
   \end{mathpar}
   \caption{Typing rules for values}
@@ -104,42 +99,31 @@ Computations are \gls{ReturnOp} (coercing a value into a computation), \gls{Push
 \begin{subfigure}{0.95\linewidth}
   \begin{mathpar}
     \inferrule
-      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} \colon \glsi{Type}}
-      {\glsi{Ctx} \mathbin{\glsi{CompJudge}} \tmReturn{\glsi{Pure}} \colon \glsi{Type}}
+      {\pJudge{\glsi{Ctx}}{\glsi{Pure}}{\glsi{Type}}}
+      {\cJudge{\glsi{Ctx}}{\tmReturn{\glsi{Pure}}}{\glsi{Type}}}
 
     \inferrule
-      {\glsi{Ctx} \mathbin{\glsi{CompJudge}} \glsi{Comp} \colon \glsi{Type} \\
-        \glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsi{Var} \colon \glsi{Type}
-        \mathbin{\glsi{CompJudge}} \glsii{Comp} \colon \glsii{Type}}
-      {\glsi{Ctx} \mathbin{\glsi{CompJudge}}
-        \tmTo{\glsi{Comp}}{\glsi{Var}}{\glsii{Comp}} \colon \glsii{Type}}
+      {\cJudge{\glsi{Ctx}}{\glsi{Comp}}{\glsi{Type}} \\
+        \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} \colon \glsi{Type}} {\glsii{Comp}}{\glsii{Type}}}
+      {\cJudge{\glsi{Ctx}}{\tmTo{\glsi{Comp}}{\glsi{Var}}{\glsii{Comp}}}{\glsii{Type}}}
 
     \inferrule
-      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} \colon \glsi{Type}
-        \mathbin{\glsi{ArrowType}} \glsii{Type} \\ \glsi{Ctx}
-        \mathbin{\glsi{PureJudge}} \glsii{Pure} \colon \glsi{Type}}
-      {\glsi{Ctx} \mathbin{\glsi{CompJudge}} \tmApp{\glsi{Pure}}{\glsii{Pure}}
-        \colon \glsii{Type}}
+      {\pJudge{\glsi{Ctx}}{\glsi{Pure}}{\tyArrow{\glsi{Type}}{\glsii{Type}}} \\
+       \pJudge{\glsi{Ctx}}{\glsii{Pure}}{\glsi{Type}}}
+      {\cJudge{\glsi{Ctx}}{\tmApp{\glsi{Pure}}{\glsii{Pure}}}{\glsii{Type}}}
 
     \inferrule
-      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} \colon \glsi{Type}
-        \mathop{\glsi{ProdType}} \glsii{Type} \\ \glsi{Ctx}
-        \mathbin{\glsi{CtxCons}} \glsi{Var} \colon \glsi{Type}
-        \mathbin{\glsi{CtxCons}} \glsii{Var} \colon \glsii{Type}
-        \mathbin{\glsi{CompJudge}} \glsi{Comp} \colon \glsiii{Type}}
-      {\glsi{Ctx} \mathbin{\glsi{CompJudge}}
-        \tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}} \colon \glsiii{Type}}
+      {\pJudge{\glsi{Ctx}}{\glsi{Pure}}{\tyProd{\glsi{Type}}{\glsii{Type}}} \\
+       \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} \colon \glsi{Type}
+        \ctxCons \glsii{Var} \colon \glsii{Type}}{\glsi{Comp}}{\glsiii{Type}}}
+      {\cJudge{\glsi{Ctx}}{\tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}}}{\glsiii{Type}}}
 
     \inferrule
-      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} \colon \glsi{Type}
-        \mathop{\glsi{SumType}} \glsii{Type} \\
-        \glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsi{Var} \colon \glsi{Type} 
-        \mathbin{\glsi{CompJudge}} \glsi{Comp} \colon \glsiii{Type} \\
-        \glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsii{Var} \colon \glsii{Type} 
-        \mathbin{\glsi{CompJudge}} \glsii{Comp} \colon \glsiii{Type} \\
+      {\pJudge{\glsi{Ctx}}{\glsi{Pure}}{\tySum{\glsi{Type}}{\glsii{Type}}} \\
+        \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} \colon \glsi{Type}}{\glsi{Comp}}{\glsiii{Type}} \\
+        \cJudge{\glsi{Ctx} \ctxCons \glsii{Var} \colon \glsii{Type}}{\glsii{Comp}}{\glsiii{Type}} \\
         }
-      {\glsi{Ctx} \mathbin{\glsi{CompJudge}}
-        \tmCase{\glsi{Pure}}{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\glsii{Comp}} \colon \glsiii{Type}} 
+      {\cJudge{\glsi{Ctx}}{\tmCase{\glsi{Pure}}{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\glsii{Comp}}}{\glsiii{Type}}} 
 
   \end{mathpar}
   \caption{Typing rules for computations}
@@ -224,40 +208,40 @@ coproduct structure maps.
 
 \begin{subfigure}{0.99\linewidth}
   \begin{align*}
-    &\Tsem{ {\glsi{Var}}_1 \colon {\glsi{Type}}_1 \ctxCons \ldots \ctxCons
-      {\glsi{Var}}_n \colon {\glsi{Type}}_n \pureJudge {\glsi{Var}}_i \colon {\glsi{Type}}_i }
+    &\Tsem{ \pJudge{{\glsi{Var}}_1 \colon {\glsi{Type}}_1 \ctxCons \ldots \ctxCons
+      {\glsi{Var}}_n \colon {\glsi{Type}}_n}{{\glsi{Var}}_i}{{\glsi{Type}}_i} }
     =
     {\glsiii{proj}}_i 
     \colon {\textstyle \prod_{k=1}^n \Tsem{ {\glsi{Type}}_k }\to \Tsem{{\glsi{Type}}_i}}\\
 %
-    &\Tsem{ \glsi{Ctx} \pureJudge \tmLam{\glsi{Var}}{\glsi{Comp}} \colon \tyArrow{\glsi{Type}}{\glsii{Type}} }
+    &\Tsem{ \pJudge{\glsi{Ctx}}{\tmLam{\glsi{Var}}{\glsi{Comp}}}{\tyArrow{\glsi{Type}}{\glsii{Type}}} }
     =
     \glsi{LamOp}
     \Tsem{ \glsi{Ctx} \ctxCons \glsi{Var} \colon \glsi{Type}
       \mathbin{\glsi{CompJudge}} \glsi{Comp} \colon {\glsii{Type}} }
     \colon \Tsem{\glsi{Ctx}} \to \cccExpObj{(\glsi{Monad}\Tsem{\glsii{Type}})}{\Tsem{\glsi{Type}}}\\
 %
-    &\Tsem{ \glsi{Ctx} \pureJudge \gls{UnitTerm} \colon \gls{UnitType} }
+    &\Tsem{ \pJudge{\glsi{Ctx}}{\gls{UnitTerm}}{\gls{UnitType}} }
     = 
     \ \glsi{cccTerminalElem}
     \colon \Tsem{ \glsi{Ctx} } \to \glsi{cccTerminal}\\
 %
-    &\Tsem{ \glsi{Ctx} \pureJudge \tmPair{V}{W} \colon \tyProd{\glsi{Type}}{\glsii{Type}} }
+    &\Tsem{ \pJudge{\glsi{Ctx}}{\tmPair{V}{W}}{\tyProd{\glsi{Type}}{\glsii{Type}}} }
     =
-    \cccPairing {\Tsem{\glsi{Ctx} \pureJudge \glsi{Pure} \colon \glsi{Type}}}
-    {\Tsem{ \glsi{Ctx} \pureJudge \glsii{Pure} \colon \glsii{Type}}}
+    \cccPairing { \Tsem{ \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\glsi{Type}} } }
+                { \Tsem{ \pJudge{\glsi{Ctx}}{\glsii{Pure}}{\glsii{Type}} } }
     \colon \Tsem{\glsi{Ctx}} \to \Tsem{\glsi{Type}} \cccTimes \Tsem{\glsii{Type}}\\
-    &\Tsem{ \glsi{Ctx} \pureJudge \tmInl[\glsii{Type}]{V} \colon \tySum{\glsi{Type}}{\glsii{Type}} }
+    &\Tsem{ \pJudge{\glsi{Ctx}}{\tmInl[\glsii{Type}]{V}}{\tySum{\glsi{Type}}{\glsii{Type}}} }
     =
     {\glsi{inl}}_{\Tsem{X},\Tsem{\glsii{Type}}} 
     \comp
-    {\Tsem{\glsi{Ctx} \pureJudge \glsi{Pure} \colon \glsi{Type}}}
+    {\Tsem{ \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\glsi{Type}}} }
     \colon \Tsem{\glsi{Ctx}} \to \Tsem{\glsi{Type}} \mathbin{\glsi{catPlus}} \Tsem{\glsii{Type}}\\
-    &\Tsem{ \glsi{Ctx} \pureJudge \tmInr[\glsi{Type}]{V} \colon \tySum{\glsi{Type}}{\glsii{Type}} }
+    &\Tsem{ \pJudge{\glsi{Ctx}}{\tmInr[\glsi{Type}]{V}}{\tySum{\glsi{Type}}{\glsii{Type}}} }
     =
     {\glsi{inr}}_{\Tsem{\glsi{Type}},\Tsem{Y}} 
     \comp 
-    {\Tsem{\glsi{Ctx} \pureJudge \glsi{Pure} \colon \glsi{Type}}}
+    \Tsem{ \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\glsi{Type}} }
     \colon \Tsem{\glsi{Ctx}} \to \Tsem{\glsi{Type}} \mathbin{\glsi{catPlus}} \Tsem{\glsii{Type}}
   \end{align*}
   \caption{Values}
@@ -268,16 +252,14 @@ coproduct structure maps.
 \setlength{\leftadjust}{6.7em} 
 \newlength{\longest}
 \settowidth{\longest}{$
-  \Tsem{ \glsi{Ctx} \ctxCons \glsi{Var} 
+  \Tsem{ \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} 
     \colon \glsi{Type} \ctxCons \glsii{Var} 
-    \colon \glsii{Type} \compJudge \glsi{Comp} 
-    \colon \glsiii{Type}}
+    \colon \glsii{Type}}{\glsi{Comp}}{\glsiii{Type}} }
   \comp
   \cccPairing{
     \id_{\Tsem\Gamma}
   }{
-    \Tsem{ \glsi{Ctx} \pureJudge \glsi{Pure} 
-      \colon \tyProd{\glsi{Type}}{\glsii{Type}} } 
+    \Tsem{ \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\tyProd{\glsi{Type}}{\glsii{Type}}} } 
   }
   \colon \Tsem{\glsi{Ctx}} \to \glsi{Monad}\Tsem{\glsiii{Type}}
   $
@@ -285,55 +267,47 @@ coproduct structure maps.
 
 \begin{subfigure}{0.97\linewidth}
   \begin{align*}
-    &\Tsem{ \glsi{Ctx} \compJudge \tmReturn{\glsi{Pure}} \colon \glsi{Type} }
+    &\Tsem{ \cJudge{\glsi{Ctx}}{\tmReturn{\glsi{Pure}}}{\glsi{Type}} }
     =
-    \glsi{monadUnit} \comp \Tsem{ \glsi{Ctx} \pureJudge \glsi{Pure} \colon \glsi{Type} }
+    \glsi{monadUnit} \comp \Tsem{ \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\glsi{Type}} }
     \colon \Tsem{ \glsi{Ctx} } \to \glsi{Monad}\Tsem{\glsi{Type}}
 \\[4pt]
 %
-    &\Tsem{ \glsi{Ctx} \compJudge \tmTo{\glsi{Comp}}{\glsi{Var}}{\glsii{Comp}}
-      \colon \glsii{Type} }
+    &\Tsem{ \cJudge{\glsi{Ctx}}{\tmTo{\glsi{Comp}}{\glsi{Var}}{\glsii{Comp}}}{\glsii{Type}} }
     \\
     &\quad=
-    \SHARP{\Tsem{ \glsi{Ctx} \ctxCons \glsi{Var} \colon \glsi{Type}
-        \compJudge \glsii{Comp} \colon \glsii{Type} }}
+    \SHARP{\Tsem{ \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} \colon \glsi{Type}}{\glsii{Comp}}{\glsii{Type}} }}
     \comp
     \str
     \comp
-    \cccPairing{ \id_{\Tsem{\glsi{Ctx}}} }{ \Tsem{ \glsi{Ctx} \compJudge
-        \glsi{Comp} \colon \glsi{Type}} }
+    \cccPairing{ \id_{\Tsem{\glsi{Ctx}}} }{ \Tsem{ \cJudge{\glsi{Ctx}}{\glsi{Comp}}{\glsi{Type}}} }
     \colon \Tsem{\Gamma} \to \glsi{Monad}\Tsem{\glsii{Type}}
 \\[4pt]
 %
-    &\Tsem{ \glsi{Ctx} \compJudge 
-          \tmApp{\glsi{Pure}}{\glsii{Pure}} \colon \glsii{Type} }
+    &\Tsem{ \cJudge{\glsi{Ctx}}{\tmApp{\glsi{Pure}}{\glsii{Pure}}}{\glsii{Type}} }
     =
     \ev
     \comp
     \glsi{cccPairing}\,
-      \Tsem{ \glsi{Ctx} \pureJudge \glsi{Pure} \colon \tyArrow{\glsi{Type}}{\glsii{Type}} }
+      \Tsem{ \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\tyArrow{\glsi{Type}}{\glsii{Type}}} }
     \,\glsii{cccPairing}\,
-      \Tsem{ \glsi{Ctx} \pureJudge \glsii{Pure} \colon \glsi{Type} }
+      \Tsem{ \pJudge{\glsi{Ctx}}{\glsii{Pure}}{\glsi{Type}} }
     \,\glsiii{cccPairing}
     \colon \Tsem{\Gamma} \to \glsi{Monad}\Tsem{\glsii{Type}}
 \\[4pt]
 %
-    &\Tsem{ \glsi{Ctx} \compJudge 
-          \tmPm{\glsi{Pure}}{\glsii{Var}}{\glsi{Var}}{\glsi{Comp}}
-          \colon \glsiii{Type} }
+    &\Tsem{ \cJudge{\glsi{Ctx}}{\tmPm{\glsi{Pure}}{\glsii{Var}}{\glsi{Var}}{\glsi{Comp}}}{\glsiii{Type}} }
 \\
     &\quad=
     \mathmakebox[\longest][r]{
-      \Tsem{ \glsi{Ctx} \ctxCons \glsi{Var} 
+      \Tsem{ \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} 
         \colon \glsi{Type} \ctxCons \glsii{Var} 
-        \colon \glsii{Type} \compJudge \glsi{Comp} 
-        \colon \glsiii{Type}}
+        \colon \glsii{Type}}{\glsi{Comp}}{\glsiii{Type}} }
       \comp
       \cccPairing{
         \id_{\Tsem\Gamma}
       }{
-        \Tsem{ \glsi{Ctx} \pureJudge \glsi{Pure} 
-          \colon \tyProd{\glsi{Type}}{\glsii{Type}} } 
+        \Tsem{ \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\tyProd{\glsi{Type}}{\glsii{Type}}} } 
       }
       \colon \Tsem{\glsi{Ctx}} \to \glsi{Monad}\Tsem{\glsiii{Type}}
     }
