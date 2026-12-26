@@ -33,9 +33,6 @@
     { \wkext{\glsi{Ctx}}{\glsii{Ctx}} }
     { \wkext{\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}{\glsii{Ctx}} }
   \end{mathpar}
-%  \caption{Context extensions}
-%  \label{fig:wkext-intro}
-%  \end{subfigure}
 
 \caption{Context extensions}
 \label{fig:wk}
@@ -304,3 +301,108 @@
 \caption{Transitions of the optimised abstract machine}
 \label{fig:o-transitions}
 \end{figure}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{figure}[!ht]
+
+  \begin{subfigure}{0.97\linewidth}
+    \begin{align*}
+      &\Wksem{\wkext{\glsi{Ctx}}{\glsi{Ctx}}} =
+        \id_{\Tsem{\glsi{Ctx}}}\\[4pt]
+      %
+      &\Wksem{\wkext{\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}{\glsii{Ctx}}} =
+        \Wksem{\wkext{\glsi{Ctx}}{\glsii{Ctx}}}
+        \comp {\glsi{proj}}
+    \end{align*}
+    \caption{Context extensions}
+  \end{subfigure}
+
+  \begin{subfigure}{0.97\linewidth}
+    \begin{align*}
+      &\EsemO{\omenvJudge{\gls{EmptyCtx}}{\gls{EmptyOMEnv}}} =
+        \glsi{cccTerminalElem}\\[4pt]
+      %
+      &\EsemO{\omenvJudge{\glsi{Ctx} \ctxCons {\glsi{Var}} : {\glsi{Type}}}
+                       {\glsi{OMEnv} \omenvCons[\glsi{Var}]{\glsi{Pure}}}} =
+        \cccPairing
+          {\EsemO{\omenvJudge{\glsi{Ctx}}{\glsi{OMEnv}}}}
+          {\VsemO{\glsi{Pure}}\,\EsemO{\omenvJudge{\glsi{Ctx}}{\glsi{OMEnv}}}}\\[4pt]
+      %
+      &\EsemO{\omenvJudge{\glsi{Ctx} \ctxCons \glsii{Var} : \gls{LabelType}}
+                       {\glsi{OMEnv} \omenvLCons[\glsii{Var}]{\glsi{Var}}{\glsii{Comp}}
+                          {\glsi{wkextSymb}}{\glsi{OStack}}}}
+      \\
+      &\quad=
+        \cccPairing
+          {\EsemO{\omenvJudge{\glsi{Ctx}}{\glsi{OMEnv}}}}
+          {\lambda \glsi{semVar} \colon \!\PObj.\,
+            \Tsem{\cJudge{\glsi{Ctx} \ctxCons \glsi{Var} \colon \!\gls{ParamType}}
+                        {\glsii{Comp}\!}
+                        {\!\glsiii{Type}}}\,
+            \cccPairing{\EsemO{\omenvJudge{\glsi{Ctx}}{\glsi{OMEnv}}}}
+                       {\glsi{semVar}\!}\,
+            \KsemO{\ostackJudge[\gls{ResultType}]{\glsii{Ctx}}{\glsi{OStack}\!}{\!\glsiii{Type}}}\,
+            \bigl({\Wksem{\wkext{\glsi{Ctx}}{\glsii{Ctx}}}\,
+                   \EsemO{\omenvJudge{\glsi{Ctx}}{\glsi{OMEnv}}}}\bigr)\!}
+    \end{align*}
+    \caption{Machine environments}
+  \end{subfigure}
+
+  \begin{subfigure}{0.97\linewidth}
+    \begin{align*}
+      &\KcsemO{\ostackJudge[\gls{ResultType}]
+               {\gls{EmptyCtx}}{\emptyOStack}{\gls{ResultType}}} =
+        \lambda \glsi{semEnv} \colon \Tsem{\gls{EmptyCtx}}.\
+        \id_{\contMonad{\Tsem{\gls{ResultType}}}}\\[4pt]
+      %
+      &\KcsemO{\ostackJudge[\gls{ResultType}]
+               {\glsi{Ctx}}
+               {\ostackPush{\glsi{Var}}{\glsi{Comp}}{\glsi{wkextSymb}}{\glsi{OStack}}}
+               {\glsi{Type}}}
+      \\
+      &\quad=
+        \lambda \glsi{semEnv} \colon \Tsem{\glsi{Ctx}}.\
+          \KcsemO{\ostackJudge[\gls{ResultType}]{\glsii{Ctx}}{\glsi{OStack}}{\glsii{Type}}}\,
+            \bigl({\Wksem{\wkext{\glsi{Ctx}}{\glsii{Ctx}}}\,\glsi{semEnv}}\bigr)
+          \comp \SHARP{\Tsem{\cJudge{\glsi{Ctx} \ctxCons \glsi{Var} \colon \glsi{Type}}
+                                     {\glsi{Comp}}
+                                     {\glsii{Type}}}}
+          \comp \str
+          \comp \cccPairing{\const{\glsi{semEnv}}}
+                           {\id_{\contMonad{\Tsem{\glsi{Type}}}}}\\[4pt]
+      %
+      &\KsemO{\ostackJudge[\gls{ResultType}]{\glsi{Ctx}}{\glsi{OStack}}{\glsi{Type}}} =
+        \lambda \glsi{semEnv} \colon \Tsem{\glsi{Ctx}}.\,
+        \lambda \glsi{semVar} \colon \Tsem{\glsi{Type}}.\
+          \KcsemO{\ostackJudge[\gls{ResultType}]{\glsi{Ctx}}{\glsi{OStack}}{\glsi{Type}}}\,
+          \glsi{semEnv}\,
+          (\glsi{monadUnit}\,\glsi{semVar})\,\initialCont
+    \end{align*}
+    \caption{Continuation stacks}
+  \end{subfigure}
+
+  \begin{subfigure}{0.97\linewidth}
+    \begin{align*}
+      &\SsemO{\ostateJudge[\gls{ResultType}]
+             {\OSTATEV{\glsi{OMEnv}}{\glsi{Pure}}{\glsi{wkextSymb}}{\glsi{OStack}}}} =
+        (\glsi{monadUnit}\,
+          \VsemO{\glsi{Pure}}\,\EsemO{\omenvJudge{\glsi{Ctx}}{\glsi{OMEnv}}})\,
+        \KsemO{\ostackJudge[\gls{ResultType}]{\glsii{Ctx}}{\glsi{OStack}}{\glsi{Type}}}\,
+        \bigl({\Wksem{\wkext{\glsi{Ctx}}{\glsii{Ctx}}}\,
+               \EsemO{\omenvJudge{\glsi{Ctx}}{\glsi{OMEnv}}}}\bigr)\\[4pt]
+      %
+      &\SsemO{\ostateJudge[\gls{ResultType}]
+             {\OSTATE{\glsi{OMEnv}}{\glsi{Comp}}{\glsi{wkextSymb}}{\glsi{OStack}}}} =
+        \Tsem{\cJudge{\glsi{Ctx}}{\glsi{Comp}}{\glsi{Type}}}\,
+        \EsemO{\omenvJudge{\glsi{Ctx}}{\glsi{OMEnv}}}\,
+        \KsemO{\ostackJudge[\gls{ResultType}]{\glsii{Ctx}}{\glsi{OStack}}{\glsi{Type}}}\,
+        \bigl({\Wksem{\wkext{\glsi{Ctx}}{\glsii{Ctx}}}\,
+               \EsemO{\omenvJudge{\glsi{Ctx}}{\glsi{OMEnv}}}}\bigr)
+    \end{align*}
+    \caption{Machine states}
+  \end{subfigure}
+
+\caption{Denotational semantics of the machine data of the optimised machine}
+\label{fig:omachine-sem}
+\end{figure}
+

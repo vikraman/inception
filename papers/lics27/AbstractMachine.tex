@@ -232,36 +232,38 @@
 
   \begin{subfigure}{0.97\linewidth}
     \begin{align*}
-      \Vsem{\mvalJudge{\mvalUnit}{\tyUnit}} & =
+      &\Vsem{\mvalJudge{\mvalUnit}{\tyUnit}} =
         \glsi{cccTerminalElem}\\[4pt]
       %
-      \Vsem{\mvalJudge{\mvalDat{\glsi{data}}}{\gls{ParamType}}} & =
+      &\Vsem{\mvalJudge{\mvalDat{\glsi{data}}}{\gls{ParamType}}} =
         \PSem{\paramJudge{\gls{EmptyCtx}}{\glsi{data}}}\,\glsi{cccTerminalElem}\\[4pt]
       %
-      \Vsem{\mvalJudge{\mvalPair{\glsi{MVal}}{\glsii{MVal}}}
-                       {\tyProd{\glsi{Type}}{\glsii{Type}}}} & =
+      &\Vsem{\mvalJudge{\mvalPair{\glsi{MVal}}{\glsii{MVal}}}
+                       {\tyProd{\glsi{Type}}{\glsii{Type}}}} =
         \cccPairing
           {\Vsem{\mvalJudge{\glsi{MVal}}{\glsi{Type}}}}
           {\Vsem{\mvalJudge{\glsii{MVal}}{\glsii{Type}}}}\\[4pt]
       %
-      \Vsem{\mvalJudge{\mvalInl[{\glsii{Type}}]{\glsi{MVal}}}
-                       {\tySum{\glsi{Type}}{\glsii{Type}}}} & =
+      &\Vsem{\mvalJudge{\mvalInl[{\glsii{Type}}]{\glsi{MVal}}}
+                       {\tySum{\glsi{Type}}{\glsii{Type}}}} =
         \glsi{inl}\,\Vsem{\mvalJudge{\glsi{MVal}}{\glsi{Type}}}\\[4pt]
       %
-      \Vsem{\mvalJudge{\mvalInr[{\glsi{Type}}]{\glsi{MVal}}}
-                       {\tySum{\glsi{Type}}{\glsii{Type}}}} & =
+      &\Vsem{\mvalJudge{\mvalInr[{\glsi{Type}}]{\glsi{MVal}}}
+                       {\tySum{\glsi{Type}}{\glsii{Type}}}} =
         \glsi{inr}\,\Vsem{\mvalJudge{\glsi{MVal}}{\glsii{Type}}}\\[4pt]
       %
-      \Vsem{\mvalJudge{\mvalClo{\glsi{MEnv}}{\glsi{Var}}{\glsi{Comp}}}
-                       {\tyArrow{\glsi{Type}}{\glsii{Type}}}} & =
+      &\Vsem{\mvalJudge{\mvalClo{\glsi{MEnv}}{\glsi{Var}}{\glsi{Comp}}}
+                       {\tyArrow{\glsi{Type}}{\glsii{Type}}}} =
         (\glsi{curry}\,
           \Tsem{\cJudge{\glsi{Ctx} \ctxCons \glsi{Var} \colon \glsi{Type}}
                       {\glsi{Comp}}
                       {\glsii{Type}}})\,
         \Esem{\menvJudge{\glsi{Ctx}}{\glsi{MEnv}}}\\[4pt]
       %
-      \Vsem{\mvalJudge{\jumpMVal{\glsi{MEnv}}{\glsi{Var}}{\glsi{Comp}}{\glsi{Stack}}}
-                       {\gls{LabelType}}} & =
+      &\Vsem{\mvalJudge{\jumpMVal{\glsi{MEnv}}{\glsi{Var}}{\glsi{Comp}}{\glsi{Stack}}}
+                       {\gls{LabelType}}}
+      \\
+      &\quad=
         \lambda \glsi{semVar} \colon \PObj.\,
           \Tsem{\cJudge{\glsi{Ctx} \ctxCons \glsi{Var} \colon \gls{ParamType}}
                       {\glsi{Comp}}
@@ -274,11 +276,11 @@
 
   \begin{subfigure}{0.97\linewidth}
     \begin{align*}
-      \Esem{\menvJudge{\gls{EmptyCtx}}{\gls{EmptyMEnv}}} & =
+      &\Esem{\menvJudge{\gls{EmptyCtx}}{\gls{EmptyMEnv}}} =
         \glsi{cccTerminalElem}\\[4pt]
       %
-      \Esem{\menvJudge{\glsi{Ctx} \ctxCons {\glsi{Var}} : {\glsi{Type}}}
-                       {\glsi{MEnv} \menvCons{\glsi{MVal}}}} & =
+      &\Esem{\menvJudge{\glsi{Ctx} \ctxCons {\glsi{Var}} : {\glsi{Type}}}
+                       {\glsi{MEnv} \menvCons{\glsi{MVal}}}} =
         \cccPairing
           {\Esem{\menvJudge{\glsi{Ctx}}{\glsi{MEnv}}}}
           {\Vsem{\mvalJudge{\glsi{MVal}}{\glsi{Type}}}}
@@ -288,21 +290,23 @@
 
   \begin{subfigure}{0.97\linewidth}
     \begin{align*}
-      \Kcsem{\stackJudge[\gls{ResultType}]{\emptyStack}{\gls{ResultType}}} & =
+      &\Kcsem{\stackJudge[\gls{ResultType}]{\emptyStack}{\gls{ResultType}}} =
         \id_{\contMonad{\Tsem{\gls{ResultType}}}}\\[4pt]
       %
-      \Kcsem{\stackJudge[\gls{ResultType}]
+      &\Kcsem{\stackJudge[\gls{ResultType}]
               {\stackPush{\glsi{MEnv}}{\glsi{Var}}{\glsi{Comp}}{\glsi{Stack}}}
-              {\glsi{Type}}} & =
+              {\glsi{Type}}}
+      \\
+      &\quad=
         \Kcsem{\stackJudge[\gls{ResultType}]{\glsi{Stack}}{\glsii{Type}}}
-        \comp \SHARP{\Tsem{\cJudge{\glsi{Ctx} \ctxCons \glsi{Var} \colon \!\glsi{Type}}
+        \comp \SHARP{\Tsem{\cJudge{\glsi{Ctx} \ctxCons \glsi{Var} \colon \glsi{Type}}
                                    {\glsi{Comp}}
                                    {\glsii{Type}}}}
         \comp \str
         \comp \cccPairing{\const{\Esem{\menvJudge{\glsi{Ctx}}{\glsi{MEnv}}}}}
-                         {\id_{\contMonad{\Tsem{\glsi{Type}}}}\!}\\[4pt]
+                         {\id_{\contMonad{\Tsem{\glsi{Type}}}}}\\[4pt]
       %
-      \Ksem{\stackJudge[\gls{ResultType}]{\glsi{Stack}}{\glsi{Type}}} & =
+      &\Ksem{\stackJudge[\gls{ResultType}]{\glsi{Stack}}{\glsi{Type}}} =
         \lambda \glsi{semVar} \colon \Tsem{\glsi{Type}}.\
           \Kcsem{\stackJudge[\gls{ResultType}]{\glsi{Stack}}{\glsi{Type}}}\,
           (\glsi{monadUnit}\,\glsi{semVar})\,\initialCont
@@ -312,13 +316,13 @@
 
   \begin{subfigure}{0.97\linewidth}
     \begin{align*}
-      \Ssem{\stateJudge[\gls{ResultType}]
-             {\STATEV{\glsi{MVal}}{\glsi{Stack}}}} & =
+      &\Ssem{\stateJudge[\gls{ResultType}]
+             {\STATEV{\glsi{MVal}}{\glsi{Stack}}}} =
         (\glsi{monadUnit}\,\Vsem{\mvalJudge{\glsi{MVal}}{\glsi{Type}}})\,
         \Ksem{\stackJudge[\gls{ResultType}]{\glsi{Stack}}{\glsi{Type}}}\\[4pt]
       %
-      \Ssem{\stateJudge[\gls{ResultType}]
-             {\STATE{\glsi{MEnv}}{\glsi{Comp}}{\glsi{Stack}}}} & =
+      &\Ssem{\stateJudge[\gls{ResultType}]
+             {\STATE{\glsi{MEnv}}{\glsi{Comp}}{\glsi{Stack}}}} =
         \Tsem{\cJudge{\glsi{Ctx}}{\glsi{Comp}}{\glsi{Type}}}\,
         \Esem{\menvJudge{\glsi{Ctx}}{\glsi{MEnv}}}\,
         \Ksem{\stackJudge[\gls{ResultType}]{\glsi{Stack}}{\glsi{Type}}}
@@ -326,6 +330,6 @@
     \caption{Machine states}
   \end{subfigure}
 
-\caption{Denotational semantics of machine data}
+\caption{Denotational semantics of the machine data}
 \label{fig:machine-sem}
 \end{figure}

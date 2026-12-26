@@ -58,7 +58,8 @@
 \NewDocumentCommand{\ostackJudge}{O{{\glsi{ResultType}}} m m m}%
 {#2 \ensuremath{\mathop{{\glsi{OStackJudge}}}\IfValueT{#1}{_{#1}} #3 : #4}}
 
-\newcommand{\ostateJudge}[1]{\ensuremath{\glsi{OStateJudge} #1}}
+\NewDocumentCommand{\ostateJudge}{O{{\glsi{ResultType}}} m}%
+{\ensuremath{\glsi{OStateJudge}\IfValueT{#1}{_{#1}} #2}}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % weakenings
@@ -71,7 +72,7 @@
 
 %\newcommand{\wk}[2]{#1 \supseteq #2}
 
-\newcommand{\wkext}[2]{#1 \glsi{WkExt} #2}
+\newcommand{\wkext}[2]{\ensuremath{#1 \mathop{\glsi{WkExt}} #2}}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % constructors
@@ -245,11 +246,18 @@
 
 %TODO: glossary
 \newcommand{\PObj}{P}
-\newcommand{\Vsem}[1]{\llbracket #1 \rrbracket^{\mathsf{v}}}
-\newcommand{\Esem}[1]{\llbracket #1 \rrbracket^{\mathsf{e}}}
+\newcommand{\Vsem}[1]{\llbracket #1 \rrbracket}
+\newcommand{\Esem}[1]{\llbracket #1 \rrbracket}
 \newcommand{\Kcsem}[1]{\llbracket #1 \rrbracket^{\mathsf{cs}}}
-\newcommand{\Ksem}[1]{\llbracket #1 \rrbracket^{\mathsf{k}}}
-\newcommand{\Ssem}[1]{\llbracket #1 \rrbracket^{\mathsf{s}}}
+\newcommand{\Ksem}[1]{\llbracket #1 \rrbracket}
+\newcommand{\Ssem}[1]{\llbracket #1 \rrbracket}
+%
+\newcommand{\VsemO}[1]{\llbracket #1 \rrbracket}
+\newcommand{\EsemO}[1]{\llbracket #1 \rrbracket}
+\newcommand{\KcsemO}[1]{\llbracket #1 \rrbracket^{\mathsf{cs}}}
+\newcommand{\KsemO}[1]{\llbracket #1 \rrbracket}
+\newcommand{\SsemO}[1]{\llbracket #1 \rrbracket}
+\newcommand{\Wksem}[1]{\llbracket #1 \rrbracket}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % convenience macros
