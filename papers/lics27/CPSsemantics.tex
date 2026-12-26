@@ -60,6 +60,7 @@ structure on $R$.  This is, in the internal language, given as follows:
 \end{align*}
 Thus, the resulting interpretation is that given in \Cref{fig:cps-inceptions}.
 
+\hide{% BEGIN HIDE
 \begin{figure}[!htb]
 \hrule
 
@@ -193,5 +194,126 @@ k
 
 \vspace*{4mm}\hrule
 \end{figure}
+} % END HIDE
 
+\begin{figure}[!htb]
+\hrule
+
+\begin{subfigure}{0.97\linewidth}
+\[\begin{array}{l}
+\nnsem{
+  \cJudge{\glsi{Ctx}}{\tmReturn{\glsi{Pure}}}{\glsi{Type}}
+}{\K_R} \; \glsi{semEnv} \; \glsi{semCont}
+=
+\glsi{semCont}\; \big(\, \nnsem{ \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\glsi{Type}} }{\K_R}
+\; \glsi{semEnv}\, \big) 
+%
+\\[2mm]
+%
+  \nnsem{ \cJudge{\glsi{Ctx}}{\tmTo{\glsi{Comp}}{y}{\glsii{Comp}}}{\glsi{Type}} }{\K_R}
+  \;\glsi{semEnv} \;\glsi{semCont}
+\\[1mm]
+\quad=\
+  \nnsem{ \cJudge{\glsi{Ctx}}{\glsi{Comp}}{\glsii{Type}}}{\K_R}
+  \; \glsi{semEnv} \; 
+\big(\, 
+  \lambda \glsi{semVar}\colon\nnsem{\glsii{Type}}{\K_R}.\, 
+    \nnsem{\cJudge{\glsi{Ctx} \ctxCons \glsii{Var}\colon \glsii{Type}}{\glsii{Comp}}{\glsi{Type}}}{\K_R} 
+    \; (\glsi{semEnv},\glsi{semVar})\; \glsi{semCont} 
+\,\big)
+%
+\\[2mm]
+%
+\nnsem{ 
+   \cJudge{\glsi{Ctx}}{\tmApp{\glsi{Pure}}{\glsii{Pure}}}{\glsi{Type}}
+}{\K_R} \;\glsi{semEnv} \;\glsi{semCont} 
+=
+\big(\,\nnsem{\pJudge{\glsi{Ctx}}{\glsi{Pure}}{\tyArrow{Y}{X}} }{\K_R}\;\glsi{semEnv}\,\big)\, 
+  \big(\,\nnsem{\pJudge{\glsi{Ctx}}{\glsii{Pure}}{\glsii{Type}} }{\K_R}\; \glsi{semEnv}\,\big)\; \glsi{semCont}
+%
+\\[2mm]
+%
+  \nnsem{ \cJudge{\glsi{Ctx}}{\tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}}}{\glsi{Type}} }{\K_R} \;\glsi{semEnv} \;\glsi{semCont}
+\\[1mm]
+\qquad=\ 
+\nnsem{
+  \cJudge{{\glsi{Ctx}}, \x_1\colon \X_1 \ctxCons \x_2\colon \X_2}{\glsi{Comp}}{\X}
+}{\K_R}\; 
+(\glsi{semEnv}\,,\, 
+\nnsem{\pJudge{\glsi{Ctx}}{\glsi{Pure}}{\tyProd{X_1}{X_2}}}{\K_R}\; \glsi{semEnv})\;
+\glsi{semCont} 
+%
+\\[2mm]
+%
+  \nnsem{ \cJudge{\glsi{Ctx}}{\tmCase{\glsi{Pure}}{x_1}{\glsi{Comp}}{x_2}{\glsii{Comp}}}{\glsi{Type}} }{\K_R} \;\glsi{semEnv} \;\glsi{semCont}
+\\[1mm]
+\qquad=
+\begin{array}[t]{l}
+\mathrm{case}\ 
+  \nnsem{ \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\tySum{\X_1}{\X_2}} }{\K_R}\ \glsi{semEnv}\ 
+\mathrm{of}
+\\[1mm]
+  \quad\glsi{inl}({\glsi{semVar}}_1).\,
+  \nnsem{ \cJudge{{\glsi{Ctx}} \ctxCons \x_1\colon \X_1}{\glsi{Comp}}{\X} }{\K_R}
+  \; (\glsi{semEnv},{\glsi{semVar}}_1) \; \glsi{semCont}
+\\[1mm]
+\quad\glsi{inr}({\glsi{semVar}}_2).\,
+  \nnsem{\cJudge{{\glsi{Ctx}} \ctxCons \x_2\colon \X_2}{\glsii{Comp}}{\X}}{\K_R}
+  \; (\glsi{semEnv},{\glsi{semVar}}_2) \; \glsi{semCont}
+\end{array}
+\end{array}\]
+
+\caption{Base calculus}
+\label{fig:cps-finegrained}
+
+\end{subfigure}
+
+\begin{subfigure}{0.97\linewidth}
+\[\begin{array}{l}
+\nnsem{ \gls{LabelType} }{\K_R}
+=\ {\glsi{ResultObj}}^{\glsi{ParamObj}}
+\quad,\enspace\quad
+\nnsem{ \gls{ParamType} }{\K_R}
+=\ \glsi{ParamObj}
+%
+\\[3mm]
+%
+\nnsem{ 
+   \cJudge{\glsi{Ctx}}{\tmRec{\glsi{Pure}}{\glsii{Pure}}}{\glsi{Type}}
+}{\K_R}
+\; \glsi{semEnv} \;\glsi{semCont} \,
+=\ 
+\nnsem{\pJudge{\glsi{Ctx}}{\glsi{Pure}}{\gls{LabelType}} }{\K_R}
+\; \glsi{semEnv} \;
+\big(\,
+\nnsem{\pJudge{\glsi{Ctx}}{\glsii{Pure}}{\gls{ParamType}} }{\K_R}
+\; \glsi{semEnv}
+\,\big)
+%
+\\[3mm]
+%
+\nnsem{ \cJudge{\glsi{Ctx}}{\tmInc{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\glsii{Comp}}}{\glsi{Type}} }{\K_R}
+\;\glsi{semEnv} \;\glsi{semCont}
+\\[3mm]
+\quad=\
+\nnsem{\cJudge{{\glsi{Ctx}} \ctxCons \x\colon\gls{LabelType}}{\glsi{Comp}}{\X}}{\K_R}
+\;
+\big(\, \rho \,,\, 
+  \lambda \glsi{semParam} \colon \glsi{ParamObj}.\
+    \nnsem{\cJudge{{\glsi{Ctx}} \ctxCons \y\colon\gls{ParamType}}{\glsii{Comp}}{\X}}{\K_R}\;(\glsi{semEnv},\glsi{semParam})\;\glsi{semCont}
+\,\big)
+\ \glsi{semCont}
+\end{array}\]
+
+\caption{Inceptions}
+\label{fig:cps-inceptions}
+
+\end{subfigure}
+
+\caption{CPS semantics of computations, where $\glsi{semEnv}:\nnsem{{\glsi{Ctx}}}{\K_R}$ and
+  $\glsi{semCont}:{\glsi{ResultObj}}^{\nnsem{\X}{\contMonad{\glsi{ResultObj}}}}$} 
+\label{fig:cps}
+
+\vspace*{4mm}\hrule
+\end{figure}
 
