@@ -303,7 +303,7 @@
                          {\id_{\contMonad{\Tsem{\glsi{Type}}}}\!}\\[4pt]
       %
       \Ksem{\stackJudge[\gls{ResultType}]{\glsi{Stack}}{\glsi{Type}}} & =
-        \lambda \glsi{semVar}.\
+        \lambda \glsi{semVar} \colon \Tsem{\glsi{Type}}.\
           \Kcsem{\stackJudge[\gls{ResultType}]{\glsi{Stack}}{\glsi{Type}}}\,
           (\glsi{monadUnit}\,\glsi{semVar})\,\initialCont
     \end{align*}
