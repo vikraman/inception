@@ -255,7 +255,9 @@ Intuitively, these equations can be understood as follows:
 We now introduce our running example that we will keep coming back to in the following sections.
 
 \begin{example}\label{ex:syntax-a}
-  Consider the inception calculus from \Cref{fig:inc-terms}, instantiated with the tuple $(\mathbb{N}, \{\gls{dataPlus}\} , \opArity{\_} = \{\gls{dataPlus} \mapsto 2\}, \opSem{\_} = \{n \mathop{\glsi{dataPlus}} m \mapsto n + m\})$ so that our data is given by the set of natural numbers on which we can perform the operation of addition.
+  %Consider the inception calculus from \Cref{fig:inc-terms}, instantiated with the tuple $(\mathbb{N}, \{\gls{dataPlus}\} , \opArity{\_} = \{\gls{dataPlus} \mapsto 2\}, \opSem{\_} = \{n \mathop{\glsi{dataPlus}} m \mapsto n + m\})$ so that our data is given by the set of natural numbers on which we can perform the operation of addition.
+  Consider the inception calculus from \Cref{fig:inc-terms}, instantiated with the theory $\glsi{ThEx} = ((\glsi{OpEx}, \glsiii{ArEx}), \glsi{EqEx})$ with $\glsi{OpEx} = \{\gls{dataPlus}\} , \glsi{ConstOne}, \glsi{ConstTwo}, \glsi{ConstThree}, \dots$ and $\opExArity{\_} = \{\glsi{dataPlus} \mapsto 2, \glsi{ConstOne} \mapsto 0, \glsi{ConstTwo} \mapsto 0, \glsi{ConstThree} \mapsto 0, \dots\}$ (\ie, a binary operator \glsi{dataPlus} and a constant for every natural number).
+  %
   To improve readibility we use notation like $\glsi{Var} \mathop{\glsi{dataPlus}} 1$ instead of $\tmOp{\glsi{dataPlus}}{\glsi{Var}, \tmDat{1}}$.
   Furthermore, we will omit the subscripts of \gls{IncOp} and \gls{RecOp} when they can be inferred. 
   The following program type checks as $\gls{EmptyCtx}

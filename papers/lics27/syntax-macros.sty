@@ -45,7 +45,7 @@
 \NewDocumentCommand{\stackJudge}{O{{\glsi{ResultType}}} m m}%
 {\ensuremath{\mathop{{\glsi{StackJudge}}}\IfValueT{#1}{_{#1}} #2 : #3}}
 
-\newcommand{\stateJudge}[1]{\ensuremath{\vdash #1}}
+\newcommand{\stateJudge}[1]{\ensuremath{\glsi{StateJudge} #1}}
 
 % for optimised machine
 
@@ -57,25 +57,23 @@
 \NewDocumentCommand{\ostackJudge}{O{{\glsi{ResultType}}} m m m}%
 {#2 \ensuremath{\mathop{{\glsi{OStackJudge}}}\IfValueT{#1}{_{#1}} #3 : #4}}
 
-\newcommand{\ostateJudge}[1]{\ensuremath{\vdash #1}}
+\newcommand{\ostateJudge}[1]{\ensuremath{\glsi{OStateJudge} #1}}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % weakenings
 
-\newcommand{\wkextId}{\textsf{wk-id}}
+\NewDocumentCommand{\wkextId}{o}{\ensuremath{{\glsi{wkextid}}\IfValueT{#1}{_{#1}}}}
 
-\NewDocumentCommand{\wkwkext}{o m}{\ensuremath{#2 \uparrow\IfValueT{#1}{_{#1}}}}
+\NewDocumentCommand{\wkwkext}{o m}{\ensuremath{#2 \glsi{WkWkExt}\IfValueT{#1}{_{#1}}}}
 
-\newcommand{\wkextTrans}[2]{\ensuremath{#2 \circ #1}}
+\newcommand{\wkextTrans}[2]{\ensuremath{#2 \glsi{WkExtTrans} #1}}
 
-\newcommand{\wk}[2]{#1 \supseteq #2}
+%\newcommand{\wk}[2]{#1 \supseteq #2}
 
-\newcommand{\wkext}[2]{#1 \supset #2}
+\newcommand{\wkext}[2]{#1 \glsi{WkExt} #2}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % constructors
-
-\newcommand{\shortmapsto}{\mathrel{\mapstochar\shortrightarrow}}
 
 \NewDocumentCommand{\omenvCons}{o m}%
 {\ensuremath{\mathbin{\glsi{OMEnvCons}} \IfValueT{#1}{#1\shortmapsto}} #2}
@@ -84,23 +82,26 @@
 {\ensuremath{\mathbin{\glsi{OMEnvLCons}}%
 \IfValueT{#1}{#1\shortmapsto}\glsii{OMEnvLCons}#2.#3,#4,#5\glsiii{OMEnvLCons}}}
 
-\newcommand{\omenvMap}{\ensuremath{\shortmapsto}}
+\newcommand{\jumpMVal}[3]{\ensuremath{\glsi{MValJump}(#1,#2,#3)}}
 
-\newcommand{\jumpMVal}[3]{\ensuremath{\gls{jumpMVal}(#1,#2,#3)}}
+\NewDocumentCommand{\menvCons}{o m}%
+{\ensuremath{\mathbin{\glsi{MEnvCons}} \IfValueT{#1}{#1\shortmapsto}} #2}
 
-\newcommand{\menvCons}{\ensuremath{\mathbin{\glsi{MEnvCons}}}}
-
-\newcommand\stackPush[4]{\ensuremath{[ #1, #2.#3 ] :: #4}}
+\newcommand\stackPush[4]{\ensuremath{\glsi{StackPush} #1 \glsii{StackPush} #2.#3 \glsiii{StackPush} #4}}
 
 \newcommand{\emptyStack}{\glsi{EmptyStack}}
 
 \newcommand{\emptyMEnv}{\glsi{EmptyMEnv}}
 
-\newcommand\ostackPush[4]{\ensuremath{[ #1.#2 , #3 ] :: #4}}
+\newcommand\STATE[3]{\ensuremath{\glsi{CState} #1\,\glsii{CState}\,#2\,\glsii{CState}\,#3 \glsiii{CState}}}
 
-\newcommand\OSTATE[4]{\ensuremath{\langle #1\,|\,#2\,|\,#3\,|\,#4 \rangle^c}}
+\newcommand\STATEV[2]{\ensuremath{\glsi{CStateV} #1\,\glsii{CStateV}\,#2 \glsiii{CStateV}}}
 
-\newcommand\OSTATEV[4]{\ensuremath{\langle #1\,|\,#2\,|\,#3\,|\,#4 \rangle^v}}
+\newcommand\ostackPush[4]{\ensuremath{\glsi{OStackPush} #1.#2 \glsii{OStackPush} #3 \glsiii{OStackPush} #4}}
+
+\newcommand\OSTATE[4]{\ensuremath{\glsi{OCState} #1\,\glsii{OCState}\,#2\,\glsii{OCState}\,#3\,\glsii{OCState}\,#4 \glsiii{OCState}}}
+
+\newcommand\OSTATEV[4]{\ensuremath{\glsi{OCStateV} #1\,\glsii{OCStateV}\,#2\,\glsii{OCStateV}\,#3\,\glsii{OCStateV}\,#4 \glsiii{OCStateV}}}
 
 \newcommand{\emptyOStack}{\glsi{EmptyOStack}}
 
@@ -126,14 +127,16 @@
 \linespread{1.3}\selectfont\raggedright #3}}}%
 }
 
-\newcommand\mtrans{\ensuremath{\mathbin{\gls{mtrans}}}}
+\newcommand\mtrans{\ensuremath{\mathbin{\glsi{mtrans}}}}
 
-\newcommand\omtrans{\ensuremath{\mathbin{\gls{omtrans}}}}
+\newcommand\omtrans{\ensuremath{\mathbin{\glsi{omtrans}}}}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % signature
 
 \newcommand{\opArity}[1]{\glsi{arity}#1\glsi{arity}}
+
+\newcommand{\opExArity}[1]{\glsi{ArEx}#1\glsii{ArEx}}
 
 \newcommand{\opSem}[1]{\glsi{opsem}#1\glsii{opsem}}
 
@@ -154,7 +157,7 @@
 
 \newcommand{\tmPm}[4]{\glsi{PmOp}\, #1 \;\glsii{PmOp}\; (#2, #3).\,#4}
 
-\newcommand{\tmDat}[1]{\glsadd{DatOp}#1}
+\newcommand{\tmDat}[1]{#1}
 
 \newcommand{\tmOp}[2]{\glsadd{OpOp}#1(#2)}
 

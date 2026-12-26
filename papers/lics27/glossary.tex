@@ -1,4 +1,5 @@
 \newcommand{\locallySmall}[1]{\ensuremath{\mathscr{#1}}}
+\newcommand{\shortmapsto}{\mathrel{\mapstochar\shortrightarrow}}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Theme: Syntax
@@ -7,8 +8,36 @@
 \newglossary[ilg]{theme-syntax}{syi}{syo}{Syntax}
 
 \glsxtrnewsymbol[type=theme-syntax, description={Theory},user1={\ensuremath{\mathbb{T}}}]{Theory}{\ensuremath{\mathbb{T}}}
-\glsxtrnewsymbol[type=theme-syntax, description={Theory},user1={\ensuremath{E}}]{Equations}{\ensuremath{E}}
-\glsxtrnewsymbol[type=theme-syntax, description={Theory},user1={\ensuremath{\Sigma}}]{Signature}{\ensuremath{\Sigma}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={An algebraic signature (\ie, a set of operations and an arity function)},user1={\ensuremath{\Sigma}}]{Signature}{\ensuremath{\Sigma}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Example theory},user1={\ensuremath{{\mathbb{T}}_{\textsf{Ex}}}}]{ThEx}{\ensuremath{{\mathbb{T}}_{\textsf{Ex}}}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Set of equations},user1={\ensuremath{E}}]{Equations}{\ensuremath{E}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Example set of equations},user1={\ensuremath{E_{\textsf{Ex}}}}]{EqEx}{\ensuremath{E_{\textsf{Ex}}}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Operation on data}]{OpOp}{\ensuremath{o(D_1, \dots, D_n)}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Set of operators}]{Ops}{\ensuremath{\mathscr{O}}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Example set of operators}, user1={\ensuremath{{\mathscr{O}}_{\textsf{ex}}}}]{OpEx}{\ensuremath{{\mathscr{O}}_{\textsf{ex}}}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Operator}]{op}{\ensuremath{o}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Arity of an operator $o$},user1={\ensuremath{|}},user2={\ensuremath{|\_|}}]{arity}{\ensuremath{|o|}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Arity of an example operator $o$},user1={\ensuremath{|}},user2={\ensuremath{|_{\textsf{Ex}}}},user3={\ensuremath{|\_|_{\textsf{Ex}}}}]{ArEx}{\ensuremath{|o|_{\textsf{Ex}}}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Natural number constant 1},user1={\ensuremath{\underline{1}}}]{ConstOne}{\ensuremath{\underline{1}}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Natural number constant 2},user1={\ensuremath{\underline{2}}}]{ConstTwo}{\ensuremath{\underline{2}}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Natural number constant 3},user1={\ensuremath{\underline{3}}}]{ConstThree}{\ensuremath{\underline{3}}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Example binary operator},user1={\ensuremath{\oplus}}]{dataPlus}{\ensuremath{n_1 \oplus n_2}}
+
+%%
 
 \glsxtrnewsymbol[type=theme-syntax, description={Return},user1={\ensuremath{\mathsf{return}}}]{ReturnOp}{\ensuremath{\mathsf{return}\; V}}
 \glsxtrnewsymbol[type=theme-syntax, description={Unit term}]{UnitTerm}{\ensuremath{()}}
@@ -32,21 +61,7 @@
 
 \glsxtrnewsymbol[type=theme-syntax, description={Pattern match},user1={\ensuremath{\mathsf{pm}}},user2={\ensuremath{\mathsf{as}}}]{PmOp}{\ensuremath{\mathsf{pm}\; V \;\mathsf{as}\; (x, y).\,M}}
 
-\glsxtrnewsymbol[type=theme-syntax, description={Data}]{DatOp}{\ensuremath{D}}
-
-\glsxtrnewsymbol[type=theme-syntax, description={Operation on data}]{OpOp}{\ensuremath{o(V_1, \dots, V_n)}}
-
-\glsxtrnewsymbol[type=theme-syntax, description={Set of operators}]{Ops}{\ensuremath{\mathscr{O}}}
-
-\glsxtrnewsymbol[type=theme-syntax, description={Operator}]{op}{\ensuremath{o}}
-
-\glsxtrnewsymbol[type=theme-syntax, description={Arity of an operator $o$},user1={\ensuremath{|}},user2={\ensuremath{|\_|}}]{arity}{\ensuremath{|o|}}
-
-\glsxtrnewsymbol[type=theme-syntax, description={Interpretation of an operator $o$},user1={\ensuremath{\llbracket}},user2={\rrbracket},user3={\ensuremath{\llbracket\_\rrbracket}}]{opsem}{\ensuremath{\llbracket o \rrbracket}}
-
-\glsxtrnewsymbol[type=theme-syntax, description={Set of data}]{Data}{\ensuremath{\mathscr{D}}}
-
-\glsxtrnewsymbol[type=theme-syntax, description={Element of data}, user1={\ensuremath{D}}, user2={\ensuremath{XXX}}]{data}{\ensuremath{D}}
+\glsxtrnewsymbol[type=theme-syntax, description={Generic element of data}, user1={\ensuremath{D}}, user2={\ensuremath{XXX}}]{data}{\ensuremath{D}}
 
 \glsxtrnewsymbol[type=theme-syntax, description={Pure term},user1={\ensuremath{V}},user2={\ensuremath{W}}]{Pure}{\ensuremath{V, W}}
 
@@ -71,6 +86,8 @@
 
 \newglossary[ilg]{theme-typing}{tpi}{tpo}{Typing}
 
+\glsxtrnewsymbol[type=theme-typing, description={Result Type},user1={\ensuremath{\mathscr{R}}}]{ResultType}{\ensuremath{\mathscr{R}}}
+
 \glsxtrnewsymbol[type=theme-typing, description={Context},user1={\ensuremath{\Gamma}},user2={\ensuremath{\Delta}},user3={\ensuremath{\Psi}}]{Ctx}{\ensuremath{\Gamma, \Delta, \Psi}}
 
 \glsxtrnewsymbol[type=theme-typing, description={Appending a type to a context},user1={\ensuremath{,}}]{CtxCons}{\ensuremath{\Gamma , X}}
@@ -87,6 +104,8 @@
 \glsxtrnewsymbol[type=theme-typing, description={Product type},user1={\ensuremath{\times}}]{ProdType}{\ensuremath{X \times Y}}
 
 \glsxtrnewsymbol[type=theme-typing, description={Sum type},user1={\ensuremath{+}}]{SumType}{\ensuremath{X + Y}}
+
+\glsxtrnewsymbol[type=theme-typing, description={Type of data}]{Data}{\ensuremath{\mathscr{D}}}
 
 \glsxtrnewsymbol[type=theme-typing, description={Dual type}]{CoType}{\ensuremath{\widetilde{X}}}
 
@@ -110,51 +129,78 @@
 
 \glsxtrnewsymbol[type=theme-typing, description={Substitution of values into computations},user1={\ensuremath{[}},user2={\ensuremath{:=}},user3={\ensuremath{]}}]{subst}{\ensuremath{M [x := V]}}
 
+\glsxtrnewsymbol[type=theme-typing, description={Typing judgement for machine environments}, user1={\ensuremath{{\vdash^e}}}]{OMEnvJudge}{\ensuremath{\Gamma {\vdash^e}_{\mathscr{R}} \gamma}}
+
+\glsxtrnewsymbol[type=theme-typing, description={Typing judgement for a stack}, user1={\ensuremath{{\vdash^s}}}]{OStackJudge}{\ensuremath{{\vdash^s}_{\mathscr{R}} K : X}}
+
+\glsxtrnewsymbol[type=theme-typing, description={Typing judgement for a machine state $\sigma$}, user1={\ensuremath{{\vdash}}}]{StateJudge}{\ensuremath{\vdash \sigma}}
+
+\glsxtrnewsymbol[type=theme-typing, description={Typing judgement for an optimised machine state $\sigma$}, user1={\ensuremath{{\vdash}}}]{OStateJudge}{\ensuremath{\vdash \sigma}}
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Theme: Machine
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \newglossary[ilg]{theme-machine}{mci}{mco}{Machine}
 
-\glsxtrnewsymbol[type=theme-machine, description={Pair of machine values},user1={\ensuremath{(}},user2={\ensuremath{)}}]{MValPairOp}{\ensuremath{(\mathbf{V}, \mathbf{W})}}
+% machine values
+\glsxtrnewsymbol[type=theme-machine, description={Generic machine value},user1={\ensuremath{\mathbf{V}}},user2={\ensuremath{\mathbf{W}}}]{MVal}{\ensuremath{\mathbf{V}, \mathbf{W}}}
 
 \glsxtrnewsymbol[type=theme-machine, description={Closure machine value},user1={\ensuremath{\textbf{clo}}}]{MValCloOp}{\ensuremath{\textbf{clo}(\gamma, M)}}
+
+\glsxtrnewsymbol[type=theme-machine, description={Pair of machine values},user1={\ensuremath{(}},user2={\ensuremath{)}}]{MValPairOp}{\ensuremath{(\mathbf{V}, \mathbf{W})}}
+
 \glsxtrnewsymbol[type=theme-machine, description={Left injection machine value},user1={\ensuremath{\textbf{inl}}}]{MValInlOp}{\ensuremath{\textbf{inl}\, \mathbf{V}}}
+
 \glsxtrnewsymbol[type=theme-machine, description={Right injection machine value},user1={\ensuremath{\textbf{inr}}}]{MValInrOp}{\ensuremath{\textbf{inr}\, \mathbf{V}}}
 
 \glsxtrnewsymbol[type=theme-machine, description={Unit machine value},user1={\ensuremath{\mathbf{()}}}]{MValUnit}{\ensuremath{\mathbf{()}}}
 
+\glsxtrnewsymbol[type=theme-machine, description={Machine value for a jump point},user1={\ensuremath{\mathbf{jump}}}]{MValJump}{\ensuremath{\mathbf{jump}(\gamma,M,K)}}
+
+% stacks
+\glsxtrnewsymbol[type=theme-machine, description={Generic Stack}, user1={\ensuremath{K}}]{Stack}{\ensuremath{K}}
+
 \glsxtrnewsymbol[type=theme-machine, description={Empty stack},user1={\ensuremath{\square}}]{EmptyStack}{\ensuremath{\square}}
+
+\glsxtrnewsymbol[type=theme-machine, description={Push operation on a stack},user1={\ensuremath{[}},user2={\ensuremath{,}},user3={\ensuremath{]::}}]{StackPush}{\ensuremath{[ \gamma , x.M ]:: K}}
+
+% machine environments
+\glsxtrnewsymbol[type=theme-machine, description={Machine environment},user1={\ensuremath{\gamma}},user2={\ensuremath{\delta}},user3={\ensuremath{\psi}}]{MEnv}{\ensuremath{\gamma, \delta, \psi}}
 
 \glsxtrnewsymbol[type=theme-machine, description={Empty machine environment},user1={\ensuremath{\diamond}}]{EmptyMEnv}{\ensuremath{\diamond}}
 
-\glsxtrnewsymbol[type=theme-machine, description={Type of machine states},user1={\textsf{State}}]{StateType}{\textsf{State}}
+\glsxtrnewsymbol[type=theme-machine, description={Appending a machine value to a machine environment},user1={\ensuremath{\cdot}}]{MEnvCons}{\ensuremath{\gamma \cdot x \shortmapsto \mathbf{V}}}
 
-\glsxtrnewsymbol[type=theme-machine, description={Response Type},user1={\ensuremath{\mathscr{R}}}]{ResultType}{\ensuremath{\mathscr{R}}}
+% helper functions
+\glsxtrnewsymbol[type=theme-machine, description={Looking up a machine value in a machine environment},user1={\ensuremath{{\textsf{lookup}}_1}},user2={\ensuremath{{\textsf{lookup}}_2}},user3={\textsf{lookup}}]{lookupFunc}{\ensuremath{\textsf{lookup}(\gamma, x)}}
 
-\glsxtrnewsymbol[type=theme-machine, description={TODO},user1={\ensuremath{\cdot}}]{MEnvCons}{\ensuremath{\cdot}}
-\glsxtrnewsymbol[type=theme-machine, description={Machine environment},user1={\ensuremath{\gamma}},user2={\ensuremath{\delta}},user3={\ensuremath{\psi}}]{MEnv}{\ensuremath{\gamma, \delta, \psi}}
-\glsxtrnewsymbol[type=theme-machine, description={TODO},user1={\ensuremath{{\textsf{lookup}}_1}},user2={\ensuremath{{\textsf{lookup}}_2}},user3={\textsf{lookup}}]{lookupFunc}{\ensuremath{\textsf{lookup}(\gamma, x)}}
-\glsxtrnewsymbol[type=theme-machine, description={TODO},user1={\ensuremath{{\textsf{eval}}_1}},user2={\ensuremath{{\textsf{eval}}_2}},user3={\textsf{eval}}]{evalFunc}{\ensuremath{\textsf{eval}(\gamma, V)}}
-\glsxtrnewsymbol[type=theme-machine, description={TODO}]{evalFuncJump}{\ensuremath{{\textsf{eval}}_{\textsf{jump}}}}
-\glsxtrnewsymbol[type=theme-machine, description={TODO}]{evalFuncClo}{\ensuremath{{\textsf{eval}}_{\textsf{clo}}}}
-\glsxtrnewsymbol[type=theme-machine, description={TODO}]{jumpMVal}{\underline{\textsf{jump}}}
-\glsxtrnewsymbol[type=theme-machine, description={TODO}]{cloMVal}{\underline{\textsf{clo}}}
-\glsxtrnewsymbol[type=theme-machine, description={TODO}, user1={\ensuremath{K}}]{Stack}{\ensuremath{K}}
-\newcommand\STATE[3]{\ensuremath{\langle #1\,|\,#2\,|\,#3 \rangle}}
-\newcommand\STATEV[2]{\ensuremath{\langle #1\,|\,#2 \rangle}}
+\glsxtrnewsymbol[type=theme-machine, description={Evaluating a value to a machine value in a machine environment},user1={\ensuremath{{\textsf{eval}}_1}},user2={\ensuremath{{\textsf{eval}}_2}},user3={\textsf{eval}}]{evalFunc}{\ensuremath{\textsf{eval}(\gamma, V)}}
 
-\glsxtrnewsymbol[type=theme-machine, description={Machine value},user1={\ensuremath{\mathbf{V}}},user2={\ensuremath{\mathbf{W}}}]{MVal}{\ensuremath{\mathbf{V}, \mathbf{W}}}
+% transitions
+\glsxtrnewsymbol[type=theme-machine, description={Generic machine state},user1={\ensuremath{\sigma}}]{cstate}{\ensuremath{\sigma}}
 
-\glsxtrnewsymbol[type=theme-machine, description={TODO}]{eval-trans}{\ensuremath{\xrightarrow{\textsf{eval}}}}
-\glsxtrnewsymbol[type=theme-machine, description={TODO}]{return-trans}{\ensuremath{\xrightarrow{\textsf{return}}}}
-\glsxtrnewsymbol[type=theme-machine, description={TODO}]{push-trans}{\ensuremath{\xrightarrow{\textsf{push}}}}
-\glsxtrnewsymbol[type=theme-machine, description={TODO}]{inc-trans}{\ensuremath{\xrightarrow{\textsf{inc}}}}
-\glsxtrnewsymbol[type=theme-machine, description={TODO}]{rec-trans}{\ensuremath{\xrightarrow{\textsf{rec}}}}
-\glsxtrnewsymbol[type=theme-machine, description={TODO}]{pm-trans}{\ensuremath{\xrightarrow{\textsf{pm}}}}
-\glsxtrnewsymbol[type=theme-machine, description={TODO}]{case-trans}{\ensuremath{\xrightarrow{\textsf{case}}}}
-\glsxtrnewsymbol[type=theme-machine, description={TODO}]{app-trans}{\ensuremath{\xrightarrow{\textsf{app}}}}
-\glsxtrnewsymbol[type=theme-machine, description={TODO}]{mtrans}{\ensuremath{\rightarrow}}
+\glsxtrnewsymbol[type=theme-machine, description={Machine state for computations},user1={\ensuremath{\langle}},user2={\ensuremath{|}},user3={\ensuremath{\rangle}}]{CState}{\ensuremath{\langle \gamma \,|\, M \,|\, K \rangle}}
+
+\glsxtrnewsymbol[type=theme-machine, description={Machine state for machine values},user1={\ensuremath{\langle}},user2={\ensuremath{|}},user3={\ensuremath{\rangle}}]{CStateV}{\ensuremath{\langle \mathbf{V} \,|\, K \rangle}}
+
+\glsxtrnewsymbol[type=theme-machine, description={Transition from state $\sigma_1$ to state $\sigma_2$},user1={\ensuremath{\rightarrow}}]{mtrans}{\ensuremath{\sigma_1 \rightarrow \sigma_2}}
+
+\glsxtrnewsymbol[type=theme-machine, description={Transition of the abstract machine}]{eval-trans}{\ensuremath{\xrightarrow{\textsf{eval}}}}
+
+\glsxtrnewsymbol[type=theme-machine, description={Transition of the abstract machine}]{return-trans}{\ensuremath{\xrightarrow{\textsf{return}}}}
+
+\glsxtrnewsymbol[type=theme-machine, description={Transition of the abstract machine}]{push-trans}{\ensuremath{\xrightarrow{\textsf{push}}}}
+
+\glsxtrnewsymbol[type=theme-machine, description={Transition of the abstract machine}]{inc-trans}{\ensuremath{\xrightarrow{\textsf{inc}}}}
+
+\glsxtrnewsymbol[type=theme-machine, description={Transition of the abstract machine}]{rec-trans}{\ensuremath{\xrightarrow{\textsf{rec}}}}
+
+\glsxtrnewsymbol[type=theme-machine, description={Transition of the abstract machine}]{pm-trans}{\ensuremath{\xrightarrow{\textsf{pm}}}}
+
+\glsxtrnewsymbol[type=theme-machine, description={Transition of the abstract machine}]{case-trans}{\ensuremath{\xrightarrow{\textsf{case}}}}
+
+\glsxtrnewsymbol[type=theme-machine, description={Transition of the abstract machine}]{app-trans}{\ensuremath{\xrightarrow{\textsf{app}}}}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Theme: Optimised machine
@@ -162,44 +208,52 @@
 
 \newglossary[ilg]{theme-optimised}{opi}{opo}{Machine}
 
-\glsxtrnewsymbol[type=theme-optimised, description={Pair of open machine values},user1={\ensuremath{(}},user2={\ensuremath{)}}]{OMValPairOp}{\ensuremath{(\mathbf{V}, \mathbf{W})}}
-\glsxtrnewsymbol[type=theme-optimised, description={Lambda open machine value},user1={\ensuremath{\textbf{lam}}}]{OMValLamOp}{\ensuremath{\textbf{lam}(\gamma, M)}}
-\glsxtrnewsymbol[type=theme-optimised, description={Left injection open machine value},user1={\ensuremath{\textbf{inl}}}]{OMValInlOp}{\ensuremath{\textbf{inl}\, \mathbf{V}}}
-\glsxtrnewsymbol[type=theme-optimised, description={Right injection open machine value},user1={\ensuremath{\textbf{inr}}}]{OMValInrOp}{\ensuremath{\textbf{inr}\, \mathbf{V}}}
-\glsxtrnewsymbol[type=theme-optimised, description={Unit open machine value},user1={\ensuremath{\mathbf{()}}}]{OMValUnit}{\ensuremath{\mathbf{()}}}
+\glsxtrnewsymbol[type=theme-optimised, description={Generic context weakening},user1={\ensuremath{\pi}}]{wkSymb}{\ensuremath{\pi}}
 
-\glsxtrnewsymbol[type=theme-optimised, description={Symbol for context weakening},user1={\ensuremath{\pi}}]{wkSymb}{\ensuremath{\pi}}
-\glsxtrnewsymbol[type=theme-optimised, description={Symbol for context extension},user1={\ensuremath{\pi}},user2={\ensuremath{\rho}}]{wkextSymb}{\ensuremath{\pi}}
+\glsxtrnewsymbol[type=theme-optimised, description={Generic context extension},user1={\ensuremath{\pi}}]{wkextSymb}{\ensuremath{\pi}}
 
-\glsxtrnewsymbol[type=theme-optimised, description={TODO},user1={\ensuremath{\cdot}}]{OMEnvCons}{\ensuremath{\cdot}}
-\glsxtrnewsymbol[type=theme-optimised, description={TODO},user1={\ensuremath{\cdot}},user2={\ensuremath{[}},user3={\ensuremath{]}}]{OMEnvLCons}{\ensuremath{\cdot[\dots,\dots,\dots]}}
+\glsxtrnewsymbol[type=theme-optimised, description={Identity context extension},user1={\textsf{wk-id}}]{wkextid}{\ensuremath{{\textsf{wk-id}}_\Gamma}}
 
-\glsxtrnewsymbol[type=theme-optimised, description={Typing judgement for machine environments}, user1={\ensuremath{{\vdash^e}}}]{OMEnvJudge}{\ensuremath{\Gamma {\vdash^e}_{\mathscr{R}} \gamma}}
+\glsxtrnewsymbol[type=theme-optimised, description={Context extension relation},user1={\ensuremath{\supset}}]{WkExt}{\ensuremath{\pi_1 \supset \pi_2}}
 
-\glsxtrnewsymbol[type=theme-optimised, description={Typing judgement for a stack}, user1={\ensuremath{{\vdash^s}}}]{OStackJudge}{\ensuremath{{\vdash^s}_{\mathscr{R}} K : X}}
+\glsxtrnewsymbol[type=theme-optimised, description={Composing context extensions $\pi_1$ and $\pi_2$},user1={\ensuremath{\circ}}]{WkExtTrans}{\ensuremath{\pi_2 \circ \pi_1}}
 
-\glsxtrnewsymbol[type=theme-optimised, description={Typing judgement for a machine value}, user1={\ensuremath{{\vdash^m}}}]{OMValJudge}{\ensuremath{{\vdash^m}_{\mathscr{R}} V : X}}
+\glsxtrnewsymbol[type=theme-optimised, description={Extending $\pi : \Gamma \supset \Delta$ to $(\pi \uparrow_X) : \Gamma , x : X \supset \Delta$},user1={\uparrow}]{WkWkExt}{\ensuremath{\pi \uparrow_X}}
 
-\glsxtrnewsymbol[type=theme-optimised, description={Open machine value},user1={\ensuremath{\mathbf{V}}},user2={\ensuremath{\mathbf{W}}}]{OMVal}{\ensuremath{\mathbf{V}, \mathbf{W}}}
+\glsxtrnewsymbol[type=theme-optimised, description={Generic open machine environment / telescope},user1={\ensuremath{\gamma}},user2={\ensuremath{\delta}},user3={\ensuremath{\psi}}]{OMEnv}{\ensuremath{\gamma, \delta, \psi}}
 
-\glsxtrnewsymbol[type=theme-optimised, description={TODO},user1={\ensuremath{{\textsf{eval}}_{\textsf{gc}}}}]{evalGcFunc}{\ensuremath{\ensuremath{{\textsf{eval}}_{\textsf{gc}}}}}
-\glsxtrnewsymbol[type=theme-optimised, description={TODO},user1={\ensuremath{\textsf{max}}}]{squashFunc}{\ensuremath{\ensuremath{\textsf{max}}}}
+\glsxtrnewsymbol[type=theme-optimised, description={Empty telescope},user1={\ensuremath{\diamond}}]{EmptyOMEnv}{\ensuremath{\diamond}}
 
-\glsxtrnewsymbol[type=theme-optimised, description={TODO}]{o-eval-trans}{\ensuremath{\xrightarrow{\textsf{eval}}}}
-\glsxtrnewsymbol[type=theme-optimised, description={TODO}]{o-return-trans}{\ensuremath{\xrightarrow{\textsf{return}}}}
-\glsxtrnewsymbol[type=theme-optimised, description={TODO}]{o-push-trans}{\ensuremath{\xrightarrow{\textsf{push}}}}
-\glsxtrnewsymbol[type=theme-optimised, description={TODO}]{o-inc-trans}{\ensuremath{\xrightarrow{\textsf{inc}}}}
-\glsxtrnewsymbol[type=theme-optimised, description={TODO}]{o-rec-trans}{\ensuremath{\xrightarrow{\textsf{rec}}}}
-\glsxtrnewsymbol[type=theme-optimised, description={TODO}]{o-pm-trans}{\ensuremath{\xrightarrow{\textsf{pm}}}}
-\glsxtrnewsymbol[type=theme-optimised, description={TODO}]{o-case-trans}{\ensuremath{\xrightarrow{\textsf{case}}}}
-\glsxtrnewsymbol[type=theme-optimised, description={TODO}]{o-app-trans}{\ensuremath{\xrightarrow{\textsf{app}}}}
-\glsxtrnewsymbol[type=theme-optimised, description={TODO}]{omtrans}{\ensuremath{\rightarrow}}
+\glsxtrnewsymbol[type=theme-optimised, description={Appending a value to a telescope},user1={\ensuremath{\cdot}}]{OMEnvCons}{\ensuremath{\gamma \cdot x \shortmapsto V}}
+
+\glsxtrnewsymbol[type=theme-optimised, description={Appending a jump point to a telescope},user1={\ensuremath{\cdot}},user2={\ensuremath{[}},user3={\ensuremath{]}}]{OMEnvLCons}{\ensuremath{\gamma \cdot x \shortmapsto [ M , \pi , K]}}
+
+\glsxtrnewsymbol[type=theme-optimised, description={Generic stack}, user1={\ensuremath{K}}]{OStack}{\ensuremath{K}}
 
 \glsxtrnewsymbol[type=theme-optimised, description={Empty stack},user1={\ensuremath{\square}}]{EmptyOStack}{\ensuremath{\square}}
-\glsxtrnewsymbol[type=theme-optimised, description={TODO}, user1={\ensuremath{K}}]{OStack}{\ensuremath{K}}
 
-\glsxtrnewsymbol[type=theme-optimised, description={Empty machine environment},user1={\ensuremath{\diamond}}]{EmptyOMEnv}{\ensuremath{\diamond}}
-\glsxtrnewsymbol[type=theme-optimised, description={Machine environment},user1={\ensuremath{\gamma}},user2={\ensuremath{\delta}},user3={\ensuremath{\psi}}]{OMEnv}{\ensuremath{\gamma, \delta, \psi}}
+\glsxtrnewsymbol[type=theme-machine, description={Push operation on a stack},user1={\ensuremath{[}},user2={\ensuremath{,}},user3={\ensuremath{]::}}]{OStackPush}{\ensuremath{[ x.M , \pi ]:: K}}
+
+\glsxtrnewsymbol[type=theme-optimised, description={Evaluates a value $V$ in a telescope $\pi(\gamma)$ and returns a resulting value $W$ in a telescope $\delta$ with $\delta = \pi_1(\gamma)$ as a triple $(\delta, W, \pi_1)$},user1={\ensuremath{{\textsf{eval}}_{\textsf{gc}}}}]{evalGcFunc}{\ensuremath{\ensuremath{{\textsf{eval}}_{\textsf{gc}}(\gamma, \pi, V)}}}
+
+\glsxtrnewsymbol[type=theme-optimised, description={Takes two telescopes $\delta_1$ and $\delta_2$ with $\delta = \pi_1(\gamma)$ and $\psi = \pi_2(\gamma)$ for some $\gamma$ and returns the larger telescope and the corresponding projection},user1={\ensuremath{\textsf{max}}}]{squashFunc}{\ensuremath{\ensuremath{\textsf{max}((\delta, \pi_1) , (\psi, \pi_2))}}}
+
+\glsxtrnewsymbol[type=theme-machine, description={Generic machine state of the optimised machine},user1={\ensuremath{\sigma}}]{ocstate}{\ensuremath{\sigma}}
+
+\glsxtrnewsymbol[type=theme-machine, description={Machine state for computations},user1={\ensuremath{\langle}},user2={\ensuremath{|}},user3={\ensuremath{\rangle^c}}]{OCState}{\ensuremath{\langle \gamma \,|\, M \,|\, \pi \,|\, K \rangle^c}}
+
+\glsxtrnewsymbol[type=theme-machine, description={Machine state for values},user1={\ensuremath{\langle}},user2={\ensuremath{|}},user3={\ensuremath{\rangle^v}}]{OCStateV}{\ensuremath{\langle \gamma \,|\, V \,|\, \pi \,|\, K \rangle^v}}
+
+\glsxtrnewsymbol[type=theme-optimised, description={Transition from state $\sigma_1$ to state $\sigma_2$},user1={\ensuremath{\rightarrow}}]{omtrans}{\ensuremath{\sigma_1 \rightarrow \sigma_2}}
+
+\glsxtrnewsymbol[type=theme-optimised, description={Transition of the abstract machine}]{o-eval-trans}{\ensuremath{\xrightarrow{\textsf{eval}}}}
+\glsxtrnewsymbol[type=theme-optimised, description={Transition of the abstract machine}]{o-return-trans}{\ensuremath{\xrightarrow{\textsf{return}}}}
+\glsxtrnewsymbol[type=theme-optimised, description={Transition of the abstract machine}]{o-push-trans}{\ensuremath{\xrightarrow{\textsf{push}}}}
+\glsxtrnewsymbol[type=theme-optimised, description={Transition of the abstract machine}]{o-inc-trans}{\ensuremath{\xrightarrow{\textsf{inc}}}}
+\glsxtrnewsymbol[type=theme-optimised, description={Transition of the abstract machine}]{o-rec-trans}{\ensuremath{\xrightarrow{\textsf{rec}}}}
+\glsxtrnewsymbol[type=theme-optimised, description={Transition of the abstract machine}]{o-pm-trans}{\ensuremath{\xrightarrow{\textsf{pm}}}}
+\glsxtrnewsymbol[type=theme-optimised, description={Transition of the abstract machine}]{o-case-trans}{\ensuremath{\xrightarrow{\textsf{case}}}}
+\glsxtrnewsymbol[type=theme-optimised, description={Transition of the abstract machine}]{o-app-trans}{\ensuremath{\xrightarrow{\textsf{app}}}}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Symbol definitions
@@ -211,8 +265,6 @@
 \newcommand{\CONTM}[1]{{\glsi{ContMonad}}_{#1}}
 
 \glsxtrnewsymbol[description={Variable presheaf $Y(1) \in {\textsf{Set}}^{\glspt{CatOfCtx}}$}]{VarPresheaf}{\ensuremath{L}}
-
-\glsxtrnewsymbol[description={Addition operator},user1={\ensuremath{\oplus}}]{dataPlus}{\ensuremath{n_1 \oplus n_2}}
 
 %% TODO
 \glsxtrnewsymbol[description={TODO}, user1={\ensuremath{\locallySmall{S}}}]{semCat}{\ensuremath{\locallySmall{S}}}
