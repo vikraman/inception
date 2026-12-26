@@ -4,16 +4,16 @@ this context, the operators of a theory turn into computational constructs
 whose behavioural laws are specified by the equational presentation of the
 theory.  The inception calculus was designed from first principles from this
 viewpoint from the theory of inception algebras~\cite{fioreAlgebraicTheoriesControl2014}
-(Section~\ref{sec:SemanticsInceptionAlgebras}) within the framework
-of equational systems~\cite{fioreConstructionFreeAlgebras2009}
-(Section~\ref{sec:SemanticsStrongEquationalSystems}).
+(\Cref{sec:SemanticsInceptionAlgebras}) within the framework of equational
+systems~\cite{fioreConstructionFreeAlgebras2009}
+(\Cref{sec:SemanticsStrongEquationalSystems}).
 
 \subsection{Strong equational systems}
 \label{sec:SemanticsStrongEquationalSystems}
 
 This section extends the monadic theory of equational systems
-(Section~\ref{sec:EquationalSystems}) to incorporate strong monads as
-it is needed for the modelling of effectful computation.
+(\Cref{sec:EquationalSystems}) to incorporate strong monads as it is needed
+for the modelling of effectful computation.
 
 \begin{definition}
 A cartesian strength for an endofunctor $F$ on a cartesian category $\lscat S$
@@ -261,6 +261,7 @@ f\colon (A^L\times A^P)^{\color{blue}L} , h\colon A^{\color{blue}P}
 \end{example}
 
 \begin{lemma}[\cite{FioreIHP}]
+\label{Lemma:InceptionAlgebraByNegation}
   For every pair of objects $P$ and $R$ of a cartesian closed category, the
   structure 
   \[ 
@@ -300,7 +301,7 @@ given by the parallel pairs $l_s, r_s \colon P \times A^P \to A$,
 $l_e, r_e \colon A^L\times L \to A$, $l_w,r_w \colon A \times A^P \to A$, 
 $l_a,r_a \colon (A^L\times A^P)^L\times A^P\to A$ corresponding to the
 diagrams in (substitution), (extensionality), (weakening), (associativity) of
-Definition~\ref{Definition:InceptionAlgebra}.  
+\Cref{Definition:InceptionAlgebra}.  
 \end{definition}
 
 \begin{proposition} \label{Proposition:IncAlgEqSysIsStrong}
@@ -334,7 +335,7 @@ and one checks that the functors $L$ and $R$ are powerful noting that
    \xrightarrow{(\mathrm{inc_A})^X} 
  A^X
 \end{align*}
-and using Remark~\ref{CheckRemark}.
+and using \Cref{CheckRemark}.
 \end{proof}
 
 \begin{corollary}
@@ -344,13 +345,14 @@ induced monad %$T_{(L,P)}$
 is strong.
 \end{corollary}
 \begin{proof}
-Follows from Theorem~\ref{Theorem:EquationalSystemMonadicity}, noting that the
+Follows from \Cref{Theorem:EquationalSystemMonadicity}, noting that the
 inception-algebra endofunctors are accessible, and from
-Corollary~\ref{Corollary:StrongEquationalSystemMonad} and
-Proposition~\ref{Proposition:IncAlgEqSysIsStrong}.
+\Cref{Corollary:StrongEquationalSystemMonad} and
+\Cref{Proposition:IncAlgEqSysIsStrong}.
 \end{proof}
 
 \subsection{Monadic semantics}
+\label{sec:MonadicSemantics}
 
 \mfnote{
   \ldots
@@ -359,8 +361,8 @@ Proposition~\ref{Proposition:IncAlgEqSysIsStrong}.
 \begin{definition}
 \begin{enumerate}
 \item
-An $(L,P)$-inception monad, denoted $T_{(L,P)}$, is one induced by a monadic
-category of $(L,P)$-inception algebras.
+An $(L,P)$-inception monad, denoted $T_{(L,P)}$, is a strong monad induced by
+a monadic category of $(L,P)$-inception algebras.
 \item
 A parametrized inception monad is as a strong monad under an inception monad;
 that is, a strong monad $T$ together with a strong monad morphism
@@ -383,9 +385,9 @@ TA
 \enspace.
 \]
 In this context, the inception calculus has the categorical semantics given in
-Figure~\ref{fig:MonadicSemanticsOfComputations}.
+\Cref{fig:MonadicSemanticsOfComputations}.
 
-\begin{figure}[!ht]
+\begin{figure}[!htb]
 \hrule
 
 \[\begin{array}{l}

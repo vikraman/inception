@@ -1,26 +1,66 @@
 \subsection{Continuation-passing-style semantics}
 
 As it is well known, call-by-value CPS (Continuation-Passing Style) semantics
-arises from continuation monads $\K_R$ on bicartesian closed
-categories~\cite{Moggi?}.  For completeness, the semantic interpretation of
-computations 
+arises from continuation monads $\K_R$~\cite{Moggi?} for exponentiable objects
+$R$.  For completeness, the semantic interpretation of computations 
 $\nnsem{ \Gamma \vdash^c M \colon X }{K_R} 
  \colon \nnsem{ \Gamma }{K_R} \to R^{R^{\nnsem{ X }{K_R}}}$
-of the base calculus is given in Figure~\ref{fig:cps-finegrained}.
+of the base calculus on bicartesian closed categories is given in
+\Cref{fig:cps-finegrained}.
 
-\mfnote{
-  \ldots writing in progress \ldots 
-  Kock~\cite{kockStrongFunctorsMonoidal1972} \ldots 
-}
+A further important, though largely unexploited, aspect of continuation monads
+is that they canonically allow parametrization by strong monads, as follows
+from the following fundamental result (see~\cite{FioreTAC} for
+generalizations).
 
-\mfnote{ 
-  \ldots the $(R^P,P)$-inception algebra $R$ of Lemma~\ref{} gives a
-  computational interpretation (CPS-translation) for the continuation monad
-  $K_R$ \ldots the CPS translation of inceptions is given in
-  \Cref{fig:cps-inceptions} \ldots
-}
+\begin{lemma}[Kock~\cite{kockStrongFunctorsMonoidal1972}]
+\label{Lemma:KockLemma}
+For a strong monad $T$ on a cartesian closed category, $T$-algebra structures
+$TR\to R$ on an object $R$ are in bijective correspondence with strong monad
+morphisms $T\to K_R$.  
+\end{lemma}
+\begin{proof}[Proof (indication).]
+On the one hand, the monad morphism corresponding to a $T$-algebra 
+$\rho\colon TR\to R$ has components $TA \to R^{R^A}$ given by the
+$T$-homomorphic extension of the continuation-monad unit 
+$\lambda'(\ev) \colon A \to R^{R^A}$ with respect to the $R^A$-power
+$T$-algebra structure $\powalg\rho{R^A}\colon T(R^{R^A})\to R^{R^A}$.  
+%
+On the other hand, the $T$-algebra structure corresponding to a monad morphism
+$\tau\colon T\to K_R$ is the composite 
+$TR \xrightarrow{\ \tau_R\ } R^{R^R} \xrightarrow{\ R^{\lfloor \id \rfloor}\ }
+ R^1\xrightarrow{\,\iso\,} R$.
+\end{proof}
 
-\begin{figure}[!ht]
+\begin{corollary}
+For objects $P$ and $R$ of a cartesian closed category inducing an
+$(R^P,P)$-inception monad, the continuation monad $K_R$ is a parametrized
+$(R^P,P)$-inception monad.
+\end{corollary}
+\begin{proof}[Proof (indication).]
+Apply Lemmas~\ref{Lemma:InceptionAlgebraByNegation} 
+and~\ref{Lemma:KockLemma}.
+\end{proof}
+
+According to \Cref{sec:MonadicSemantics}, in the context of the corollary, we
+obtain a sound CPS monadic semantics.  The $(R^P,P)$-inception algebra
+structure on $K_R(A)$ amounts to the $R^A$-power $(R^P,P)$-inception algebra
+structure on $R$.  This is, in the internal language, given as follows:
+\begin{align*}
+    \ell\colon R^P ,\, p\colon P ,\, k\colon R^A 
+  & \ \vdash \
+    \mathrm{rec}_{K_R(A)}(\ell,p)\,k = \ell(p)
+    \,\colon R
+  \\[2mm]
+  f\colon (R^{R^A})^{R^P} ,\, g\colon (R^{R^A})^{P} ,\, k\colon R^A
+  & \ \vdash \
+    \mathrm{inc}_{K_R(A)}(f,g)\,k 
+    = f \, (\lambda p\colon P.\, g\,p\,k) \ k
+    \,\colon R
+\end{align*}
+Thus, the resulting interpretation is that given in \Cref{fig:cps-inceptions}.
+
+\begin{figure}[!htb]
 \hrule
 
 \begin{subfigure}{0.97\linewidth}
