@@ -82,7 +82,7 @@
 {\ensuremath{\mathbin{\glsi{OMEnvLCons}}%
 \IfValueT{#1}{#1\shortmapsto}\glsii{OMEnvLCons}#2.#3,#4,#5\glsiii{OMEnvLCons}}}
 
-\newcommand{\jumpMVal}[3]{\ensuremath{\glsi{MValJump}(#1,#2,#3)}}
+\newcommand{\jumpMVal}[4]{\ensuremath{\glsi{MValJump}(#1,#2.#3,#4)}}
 
 \NewDocumentCommand{\menvCons}{o m}%
 {\ensuremath{\mathbin{\glsi{MEnvCons}} \IfValueT{#1}{#1\shortmapsto}} #2}
@@ -169,7 +169,7 @@
 
 \newcommand{\mvalPair}[2]{\glsi{MValPairOp}#1, #2\glsii{MValPairOp}}
 
-\newcommand{\mvalClo}[2]{\glsi{MValCloOp}(#1, #2)}
+\newcommand{\mvalClo}[3]{\glsi{MValCloOp}(#1, #2.#3)}
 
 \NewDocumentCommand{\mvalInl}{o m}%
 {{\glsi{MValInlOp}}\IfValueT{#1}{_{#1}}\,#2}

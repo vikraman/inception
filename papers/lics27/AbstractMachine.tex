@@ -30,7 +30,7 @@
           \menvJudge{\glsi{Ctx}}{\glsi{MEnv}}\\
           \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}{\glsi{Comp}}{\glsii{Type}}
         }
-        { \mvalJudge{\mvalClo{\glsi{MEnv}}{\glsi{Comp}}}{\tyArrow{\glsi{Type}}{\glsii{Type}}} }
+        { \mvalJudge{\mvalClo{\glsi{MEnv}}{\glsi{Var}}{\glsi{Comp}}}{\tyArrow{\glsi{Type}}{\glsii{Type}}} }
 
       \inferrule
         {
@@ -38,7 +38,7 @@
           \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \gls{ParamType}}{\glsi{Comp}}{\glsi{Type}}\\
           \stackJudge{\glsi{Stack}}{\glsi{Type}}
         }
-        { \mvalJudge{\jumpMVal{\glsi{MEnv}}{\glsi{Comp}}{\glsi{Stack}}}{\gls{LabelType}} }
+        { \mvalJudge{\jumpMVal{\glsi{MEnv}}{\glsi{Var}}{\glsi{Comp}}{\glsi{Stack}}}{\gls{LabelType}} }
     \end{mathpar}
     \caption{Machine values}
     \label{fig:mval-intro}
@@ -55,7 +55,7 @@
           \menvJudge{\glsi{Ctx}}{\glsi{MEnv}}\\
           \mvalJudge{\glsi{MVal}}{\glsi{Type}}
         }
-        { \menvJudge{\glsi{Ctx} \ctxCons {\glsi{Var}} : {\glsi{Type}}}{\glsi{MEnv} \menvCons \glsi{MVal}} }
+        { \menvJudge{\glsi{Ctx} \ctxCons {\glsi{Var}} : {\glsi{Type}}}{\glsi{MEnv} \menvCons[\glsi{Var}]{\glsi{MVal}}} }
     \end{mathpar}
     \caption{Machine environments}
     \label{fig:menv-intro}
@@ -150,7 +150,7 @@
         \stackJudge{\glsi{Stack}}{\glsi{Type}}
       }
       {
-        \gls{inc-trans} \; : \; \STATE{ \glsi{MEnv} }{ \tmInc[\glsi{Type}]{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\glsii{Comp}} }{ \glsi{Stack} }\; \mtrans \; \STATE{ \glsi{MEnv} \menvCons \jumpMVal{\glsi{MEnv}}{{\glsii{Comp}}}{\glsi{Stack}} }{ {\glsi{Comp}} }{ \glsi{Stack} }
+        \gls{inc-trans} \; : \; \STATE{ \glsi{MEnv} }{ \tmInc[\glsi{Type}]{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\glsii{Comp}} }{ \glsi{Stack} }\; \mtrans \; \STATE{ \glsi{MEnv} \menvCons[\glsi{Var}]{\jumpMVal{\glsi{MEnv}}{\glsii{Var}}{{\glsii{Comp}}}{\glsi{Stack}}} }{ {\glsi{Comp}} }{ \glsi{Stack} }
       }
 
     \inferrule
@@ -161,11 +161,11 @@
         \stackJudge{\glsi{Stack}}{\glsi{Type}}
       }
       {
-        \gls{rec-trans} \; : \; \STATE{ \glsi{MEnv} }{ \tmRec{\glsi{Pure}}{\glsii{Pure}} }{ \glsi{Stack} } \mtrans \STATE{ \glsii{MEnv} \menvCons \evalFunc{\glsi{MEnv}}{\glsii{Pure}} } { \glsi{Comp} }{ {\glsi{Stack}}_1 }
+        \gls{rec-trans} \; : \; \STATE{ \glsi{MEnv} }{ \tmRec{\glsi{Pure}}{\glsii{Pure}} }{ \glsi{Stack} } \mtrans \STATE{ \glsii{MEnv} \menvCons[\glsi{Var}]{\evalFunc{\glsi{MEnv}}{\glsii{Pure}}} } { \glsi{Comp} }{ {\glsi{Stack}}_1 }
       }
-      \sidecond[c][5cm]{
+      \sidecond[c][5.3cm]{
         where\newline
-        $\lookupFunc{\glsi{MEnv}}{\evalFunc{\glsi{MEnv}}{\glsi{Pure}}} = \jumpMVal{\glsii{MEnv}}{\glsi{Comp}}{{\glsi{Stack}}_1}$
+        $\lookupFunc{\glsi{MEnv}}{\evalFunc{\glsi{MEnv}}{\glsi{Pure}}} = \jumpMVal{\glsii{MEnv}}{\glsi{Var}}{\glsi{Comp}}{{\glsi{Stack}}_1}$
       }
 
     \inferrule
@@ -176,7 +176,7 @@
         \stackJudge{\glsi{Stack}}{\glsii{Type}}
       }
       {
-        \gls{pm-trans} \; : \; \STATE{ \glsi{MEnv} }{ \tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}} }{ \glsi{Stack} } \mtrans \STATE{ \glsi{MEnv} \menvCons {\glsi{MVal}}_1 \menvCons {\glsi{MVal}}_2 }{ \glsi{Comp} }{ \glsi{Stack} }
+        \gls{pm-trans} \; : \; \STATE{ \glsi{MEnv} }{ \tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}} }{ \glsi{Stack} } \mtrans \STATE{ \glsi{MEnv} \menvCons[\glsi{Var}]{{\glsi{MVal}}_1} \menvCons[\glsii{Var}]{{\glsi{MVal}}_2} }{ \glsi{Comp} }{ \glsi{Stack} }
       }
       \sidecond[c][3cm]{
         where\newline
@@ -190,19 +190,21 @@
           \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\tySum{\glsi{Type}}{\glsii{Type}}} \\
           \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}{{\glsi{Comp}}_1}{\glsiii{Type}} \qquad
           \cJudge{\glsi{Ctx} \ctxCons \glsii{Var} : \glsii{Type}}{{\glsi{Comp}}_2}{\glsiii{Type}} \qquad
-          \stackJudge{\glsi{Stack}}{\glsii{Type}}
+          \stackJudge{\glsi{Stack}}{\glsiii{Type}}
         \end{gathered}$}
       }
-      {
-        \gls{case-trans} \; : \; \STATE{ \glsi{MEnv} }{ \tmCase{\glsi{Pure}}{\glsi{Var}}{{\glsi{Comp}}_1}{\glsii{Var}}{{\glsi{Comp}}_2} }{ \glsi{Stack} } \mtrans \STATE{ \glsi{MEnv} \menvCons \glsi{MVal} }{ \glsii{Comp} }{ \glsi{Stack} }
+      {\makebox[9cm]{$\begin{gathered}
+          \hspace{-2.0cm} \gls{case-trans} \; : \; \STATE{ \glsi{MEnv} }{ \tmCase{\glsi{Pure}}{\glsi{Var}}{{\glsi{Comp}}_1}{\glsii{Var}}{{\glsi{Comp}}_2} }{ \glsi{Stack} }
+        \\\hspace{6cm} \mtrans \STATE{ \glsi{MEnv} \menvCons[\glsiii{Var}] \glsi{MVal} }{ \glsii{Comp} }{ \glsi{Stack} }
+        \end{gathered}$}
       }
-      \sidecond[b]{
+      \sidecond[b][4.5cm]{
         where\newline
         $\glsii{MVal} = \evalFunc{\glsi{MEnv}}{\glsi{Pure}}$\vspace{2pt}\newline
-        $\glsii{Comp} = \left\{
+        $(\glsiii{Var}, \glsii{Comp}) = \left\{
           \begin{aligned}
-            {\glsi{Comp}}_1 &\;\; \text{if $\glsii{MVal} = \mvalInl{\glsi{MVal}}$}\\
-            {\glsi{Comp}}_2 &\;\; \text{if $\glsii{MVal} = \mvalInr{\glsi{MVal}}$}
+            (\glsi{Var}, {\glsi{Comp}}_1) &\;\; \text{if $\glsii{MVal} = \mvalInl{\glsi{MVal}}$}\\
+            (\glsii{Var}, {\glsi{Comp}}_2) &\;\; \text{if $\glsii{MVal} = \mvalInr{\glsi{MVal}}$}
           \end{aligned}\right.$
       }
 
@@ -214,10 +216,10 @@
         \stackJudge{\glsi{Stack}}{\glsii{Type}}
       }
       {
-        \gls{app-trans} \; : \; \STATE{ \glsi{MEnv} }{ \tmApp{\glsi{Pure}}{\glsii{Pure}} }{ \glsi{Stack} } \mtrans \STATE{ \glsii{MEnv} \menvCons \evalFunc{\glsi{MEnv}}{\glsii{Pure}} }{ \glsi{Comp} }{ \glsi{Stack} }
+        \gls{app-trans} \; : \; \STATE{ \glsi{MEnv} }{ \tmApp{\glsi{Pure}}{\glsii{Pure}} }{ \glsi{Stack} } \mtrans \STATE{ \glsii{MEnv} \menvCons[\glsi{Var}] \evalFunc{\glsi{MEnv}}{\glsii{Pure}} }{ \glsi{Comp} }{ \glsi{Stack} }
       }
       \sidecond{
-        where $\evalFunc{\glsi{MEnv}}{\glsi{Pure}}= \mvalClo{\glsii{MEnv}}{\glsi{Comp}}$
+        where $\evalFunc{\glsi{MEnv}}{\glsi{Pure}}= \mvalClo{\glsii{MEnv}}{\glsi{Var}}{\glsi{Comp}}$
       }
   \end{mathpar}
 
