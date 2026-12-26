@@ -162,7 +162,7 @@
 \newcommand{\tmOp}[2]{\glsadd{OpOp}#1(#2)}
 
 \NewDocumentCommand{\tmInc}{o m m m m}%
-{{\gls{IncOp}}\IfValueT{#1}{_{#1}}(#2.\,#3, #4.\,#5)}
+{\ensuremath{{\gls{IncOp}}\IfValueT{#1}{_{#1}}\left(#2.#3, #4.#5\right)}}
 
 \NewDocumentCommand{\tmRec}{o m m}%
 {{\gls{RecOp}}\IfValueT{#1}{_{#1}}(#2, #3)}
@@ -229,5 +229,22 @@
 \newcommand{\inc}{\glsi{incMorphS}}
 
 \newcommand{\rec}{\glsi{recMorphS}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% convenience macros
+
+\newcommand{\x}{{\glsi{Var}}}
+\newcommand{\y}{{\glsii{Var}}}
+\newcommand{\z}{{\glsiii{Var}}}
+
+\newcommand{\X}{{\glsi{Type}}}
+\newcommand{\Y}{{\glsii{Type}}}
+\newcommand{\Z}{{\glsiii{Type}}}
+
+\newcommand{\valV}{{\glsi{Pure}}}
+\newcommand{\valW}{{\glsii{Pure}}}
+
+\newcommand{\compM}{{\glsi{Comp}}}
+\newcommand{\compN}{{\glsii{Comp}}}
 
 \endinput

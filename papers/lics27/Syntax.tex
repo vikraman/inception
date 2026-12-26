@@ -161,21 +161,23 @@ Similar to \gls{SubOp} and \gls{VarOp} in the substitution calculus (\cf \Cref{s
 }%%% END HIDE !!!
 %
 \inferrule
-{\Gamma, x_2 \colon \gls{LabelType}, x_1\colon \gls{LabelType} 
- \vdash^c M_1 \colon X
+{\Gamma, \x_2 \colon \gls{LabelType}, \x_1\colon \gls{LabelType} 
+ \vdash^c \compM_1 \colon \X
  \\
- \Gamma, x_2 \colon \gls{LabelType}, y_1\colon \gls{ParamType} 
- \vdash^c M_2 \colon X
+ \Gamma, \x_2 \colon \gls{LabelType}, \y_1\colon \gls{ParamType} 
+ \vdash^c \compM_2 \colon \X
  \\
- \Gamma, z\colon \gls{ParamType} \vdash^c N\colon X
+ \Gamma, \z\colon \gls{ParamType} \vdash^c \compN\colon \X
  }
-{\Gamma \vdash^c 
- \mathsf{inc}\big(x_2.\mathsf{inc}(x_1.M_1,y_1.M_2),z.N\big)
- \approx 
- \mathsf{inc}\big(
-   x_1.  \mathsf{inc}( x_2. M_1 , z.N ) , 
-   y_1. \mathsf{inc} ( x_2. M_2 , z.N )
-   \big)
+ {\eqComp
+   {\glsi{Ctx}}
+   {
+     \tmInc{x_2}{\tmInc{\x_1}{\compM_1}{\y_1}{\compM_2}}{\z}{\compN}
+   }
+   {
+     \tmInc{\x_1}{\tmInc{\x_2}{\compM_1}{\z}{\compN}}{\y_1}{\tmInc{\x_2}{\compM_2}{\z}{\compN}}
+   }
+   {\!\X}
  }
   \end{mathpar}
   \caption{Associativity}
@@ -242,6 +244,8 @@ Intuitively, these equations can be understood as follows:
   \item Associativity (\Cref{fig:inc-eq-assoc}): 
     \mfnote{I corrected the rule in the figure.  I guess this needs revision?
       \ldots}
+    \vspace{-10pt}
+    \gfnote{I did get the variable names wrong in the figure, but this explanation does not mention the variable names. I think it's still valid.}
     When branching inside a default branch into ${\glsi{Comp}}_1$ and ${\glsi{Comp}}_2$ and having a alternative branch \glsii{Comp}, there are four possibilities.
     (1) no jump to \glsii{Comp} happens, (2) a jump from ${\glsi{Comp}}_1$ to \glsii{Comp}, (3) two jumps from ${\glsi{Comp}}_1$ to ${\glsi{Comp}}_2$ to \glsii{Comp} happen, or (4) a jump from ${\glsi{Comp}}_1$ to ${\glsi{Comp}}_2$ happens, but no jump from ${\glsi{Comp}}_2$ to \glsii{Comp}.
     Considering all options, one can see that in each case this is the same as branching into ${\glsi{Comp}}_1$ and \glsii{Comp} on the default branch and into ${\glsi{Comp}}_2$ and \glsii{Comp} on the alternative one.
