@@ -204,7 +204,7 @@
         \omenvJudge{\glsi{Ctx}}{\glsi{OMEnv}} \\
         \wkextJudge{{\glsi{wkextSymb}}_1}{\wkext{\glsi{Ctx}}{\glsii{Ctx}}} \\
         \cJudge{\glsii{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}{\glsii{Comp}}{\glsii{Type}} \\
-        \omvalJudge{\glsi{Ctx}}{\glsi{Pure}}{\glsi{Type}} \\
+        \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\glsi{Type}} \\
         \wkextJudge{{\glsi{wkextSymb}}_2}{\wkext{\glsii{Ctx}}{\glsiii{Ctx}}} \\
         \ostackJudge{\glsiii{Ctx}}{\glsi{OStack}}{\glsii{Type}}
       }
@@ -289,7 +289,7 @@
       }
       \sidecond[c][3cm]{
         where\newline
-        $\evalFunc{\glsi{OMEnv}}{\glsi{Pure}} = \omvalPair{{\glsi{Pure}}_1}{{\glsi{Pure}}_2}$
+        $\evalFunc{\glsi{OMEnv}}{\glsi{Pure}} = \tmPair{{\glsi{Pure}}_1}{{\glsi{Pure}}_2}$
       }
 
     % case
