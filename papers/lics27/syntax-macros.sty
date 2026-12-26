@@ -45,7 +45,8 @@
 \NewDocumentCommand{\stackJudge}{O{{\glsi{ResultType}}} m m}%
 {\ensuremath{\mathop{{\glsi{StackJudge}}}\IfValueT{#1}{_{#1}} #2 : #3}}
 
-\newcommand{\stateJudge}[1]{\ensuremath{\glsi{StateJudge} #1}}
+\NewDocumentCommand{\stateJudge}{O{{\glsi{ResultType}}} m}%
+{\ensuremath{\mathop{{\glsi{StateJudge}}}\IfValueT{#1}{_{#1}} #2}}
 
 % for optimised machine
 
@@ -214,6 +215,18 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % semantics
 
+\newcommand{\contMonad}[1]{\ensuremath{{\glsi{ContMonad}}_{#1}}}
+
+\newcommand{\initialCont}{\ensuremath{{\glsi{InitialCont}}}}
+
+\newcommand{\const}[1]{#1}
+
+\newcommand{\resultType}{\ensuremath{\glsi{ResultType}}}
+
+\newcommand{\resultObj}{\ensuremath{\glsi{ResultObj}}}
+
+\newcommand{\PSem}[1]{\sem{#1}}
+
 \newcommand{\kleisliCat}[2]{\ensuremath{{#1}_{#2}}}
 
 \newcommand{\cccExpObj}[2]{\ensuremath{{#1}^{#2}}}
@@ -229,6 +242,14 @@
 \newcommand{\inc}{\glsi{incMorphS}}
 
 \newcommand{\rec}{\glsi{recMorphS}}
+
+%TODO: glossary
+\newcommand{\PObj}{P}
+\newcommand{\Vsem}[1]{\llbracket #1 \rrbracket^{\mathsf{v}}}
+\newcommand{\Esem}[1]{\llbracket #1 \rrbracket^{\mathsf{e}}}
+\newcommand{\Kcsem}[1]{\llbracket #1 \rrbracket^{\mathsf{cs}}}
+\newcommand{\Ksem}[1]{\llbracket #1 \rrbracket^{\mathsf{k}}}
+\newcommand{\Ssem}[1]{\llbracket #1 \rrbracket^{\mathsf{s}}}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % convenience macros
