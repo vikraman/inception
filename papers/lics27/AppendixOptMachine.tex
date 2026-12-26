@@ -45,52 +45,6 @@
 
 \begin{figure}[!ht]
 
-%  \begin{subfigure}{0.97\linewidth}
-%    \begin{mathpar}
-%      % unit
-%      \inferrule
-%        { }
-%        { \omvalJudge{\glsi{Ctx}}{\omvalUnit}{\tyUnit} }
-%
-%      % dat
-%      \inferrule
-%        { \datJudge{\glsi{data}} }
-%        { \omvalJudge{\glsi{Ctx}}{\omvalDat{\glsi{data}}}{\gls{ParamType}} }
-%
-%      % var
-%      \inferrule
-%        { \memJudge{\glsi{Var}}{\glsi{Ctx}}{\glsi{Type}} }
-%        { \omvalJudge{\glsi{Ctx}}{\omvalVar{\glsi{Var}}}{\glsi{Type}} }
-%
-%      % pair
-%      \inferrule
-%        {
-%          \omvalJudge{\glsi{Ctx}}{\glsi{OMVal}}{\glsi{Type}}\\
-%          \omvalJudge{\glsi{Ctx}}{\glsii{OMVal}}{\glsii{Type}}
-%        }
-%        { \omvalJudge{\glsi{Ctx}}{\omvalPair{\glsi{OMVal}}{\glsii{OMVal}}}{\tyProd{\glsi{Type}}{\glsii{Type}}} }
-%
-%      % inl
-%      \inferrule
-%        { \omvalJudge{\glsi{Ctx}}{\glsi{OMVal}}{\glsi{Type}} }
-%        { \omvalJudge{\glsi{Ctx}}{\omvalInl[{\glsii{Type}}]{\glsi{OMVal}}}{\tySum{\glsi{Type}}{\glsii{Type}}} }
-%
-%      % inr
-%      \inferrule
-%        { \omvalJudge{\glsi{Ctx}}{\glsi{OMVal}}{\glsii{Type}} }
-%        { \omvalJudge{\glsi{Ctx}}{\omvalInr[{\glsi{Type}}]{\glsi{OMVal}}}{\tySum{\glsi{Type}}{\glsii{Type}}} }
-%
-%      % lam
-%      \inferrule
-%        {
-%          \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}{\glsi{Comp}}{\glsii{Type}}
-%        }
-%        { \omvalJudge{\glsi{Ctx}}{\omvalLam{\glsi{Comp}}}{\tyArrow{\glsi{Type}}{\glsii{Type}}} }
-%    \end{mathpar}
-%    \caption{Open machine values}
-%    \label{fig:omval-intro}
-%  \end{subfigure}
-
   \begin{subfigure}{0.97\linewidth}
     \begin{mathpar}
       % epsilon
