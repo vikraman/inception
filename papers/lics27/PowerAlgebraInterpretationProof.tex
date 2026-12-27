@@ -1,0 +1,69 @@
+%Let $(R,\rho)$ be a $T$-algebra for a strong monad on a cartesian closed
+%category.
+
+We %For an object $A$, we 
+first check that the continuation-monad multiplication 
+$\mu_A \colon K_RK_RA\to K_RA$ is a $T$-homomorphism from
+$(K_RK_RA,\powalg{\rho}{R^{K_RA}})$ to $(K_RA,\powalg{\rho}{R^A})$;
+equivalently, that the diagram 
+\[\xymatrix@C45pt{
+\ar@{}[rd]|-{\mbox{--\hspace*{1mm}\raisebox{2mm}{$\shortmid$}\hspace*{-.75mm}\raisebox{-2mm}{$\shortmid$}\hspace*{1mm}--}}
+\ar[d]_-{\powalg{\rho}{R^{K_RA}}\times R^A}
+T(K_RK_RA) \times R^A \ar[r]^-{T(\mu_A)\times R^A} & T(K_RA) \times R^A
+\ar[d]^-{\powalg{\rho}{R^A}\times R^A}
+\\
+K_R(K_RA) \times R^A \ar[r]_-{\mu_A\times R^A} & K_R(A)\times R^A 
+\ar[dr]^-{\ev} & 
+\\
+& & R
+}\]
+commutes. Indeed, this follows from the commutativity of 
+\[\xymatrix@C20pt{
+T(K_RK_RA) \times R^A \ar[rr]^-{T(\mu_A)\times R^A} 
+\ar[d]_-{\str}
+&& T(K_RA) \times R^A
+\ar[d]_-{\str}
+\ar[rr]^-{\powalg{\rho}{R^A}\times R^A}
+&&
+K_R(A)\times R^A \ar[d]^-{\ev} & 
+\\
+T(K_R(K_RA)\times R^A) \ar[rr]^-{T(\mu_A\times R^A)} 
+\ar[drr]_-{\hspace*{-20mm}T(K_R(K_RA)\times\lambda'(\ev))}
+&& T(K_R(A)\times R^A) 
+\ar[r]^-{T(\ev)} & TR \ar[r]_-{\rho} & R
+\\
+&& T(K_R(K_RA)\times R^{K_RA}) \ar[ur]_-{T(\ev)}& 
+}\]
+and
+\[\xymatrix@C30pt{
+\ar[rr]^-{\powalg{\rho}{R^{K_RA}}\times R^A}
+T(K_RK_RA) \times R^A 
+\ar[d]_-{T(K_RK_RA)\times\lambda'(\ev)}
+&& 
+K_R(K_RA) \times R^A \ar[r]^-{\mu_A\times R^A} 
+\ar[d]^-{K_R(K_RA)\times\lambda'(\ev)}
+& K_R(A)\times R^A 
+\ar[d]^-{\ev} 
+\\
+T(K_RK_RA)\times R^{K_RA}
+\ar[rr]^-{\powalg{\rho}{R^{K_RA}}\times R^{K_RA}}
+\ar[d]_-{\str}
+&& K_R(K_R A)\times R^{K_RA} \ar[r]^-\ev & R
+\\
+T(K_R(K_RA)\times R^{K_RA}) \ar[rr]_-{T(\ev)} && TR \ar[ur]_-\rho & 
+}\]
+
+Then, as
+$\mm\rho_{K_RA}
+ \colon 
+ (TK_RA,{\mu^T}_{K_RA})\to(K_RK_RA,\powalg{\rho}{K_RA})$ 
+is the \mbox{$T$-homomorphic} extension of the continuation-monad unit
+$\eta_{K_RA} = \lambda'(\ev)\colon K_RA\to K_RK_RA$, it follows that the
+composite 
+$\mu_A\comp\mm\rho_{K_RA} 
+ \colon
+ (TK_RA,{\mu^T}_{K_RA})\to(K_RA,\powalg{\rho}{R^A})$
+is the $T$-homomorphic extension of
+$\mu_A\comp\eta_{K_RA} = \id_{K_RA} \colon K_RA \to K_RA$, which is 
+$\powalg{\rho}{R^A}\colon TK_RA\to K_RA$.
+
