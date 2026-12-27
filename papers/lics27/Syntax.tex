@@ -123,62 +123,25 @@ Similar to \gls{SubOp} and \gls{VarOp} in the substitution calculus (\cf \Cref{s
 
   \begin{subfigure}{0.99\linewidth}
   \begin{mathpar}
-%
-\hide{%%% BEGIN HIDE !!!
   \inferrule
-    { \cJudge{\glsi{Ctx} \ctxCons {\glsi{Var}}_1 \colon \gls{LabelType}
-        \ctxCons {\glsi{Var}}_2 \colon \gls{LabelType}}{{\glsi{Comp}}_1}{\glsi{Type}}\\
-      \cJudge{\glsi{Ctx} \ctxCons {\glsii{Var}}_1 \colon \gls{LabelType}
-        \ctxCons {\glsii{Var}}_2 \colon \gls{ParamType}}{{\glsi{Comp}}_2}{\glsi{Type}}\\
-  \cJudge{\glsi{Ctx} \ctxCons {\glsiii{Var}} \colon \gls{ParamType}}{{\glsii{Comp}}}{\glsi{Type}}\\
-       }
-    {\eqComp
-        {\glsi{Ctx} }
-        {\tmInc
-            {{\glsi{Var}}_2}
-            {\tmInc{{\glsi{Var}}_1}{{\glsi{Comp}}_1}{{\glsii{Var}}_2}{{\glsi{Comp}}_2}}
-            {\glsiii{Var}}
-            {{\glsii{Comp}}}
-        }
-        {\tmInc
-            {{\glsi{Var}}_2}
-            {\tmInc
-                {{\glsi{Var}}_1}
-                {{\glsi{Comp}}_1}
-                {\glsiii{Var}}
-                {{\glsii{Comp}}}
-            }
-            {{\glsii{Var}}_2}
-            {\tmInc
-                {{\glsii{Var}}_1}
-                {{\glsi{Comp}}_2}
-                {\glsiii{Var}}
-                {{\glsii{Comp}}}
-            }
-        }
-        {\glsi{Type}}
-    }
-}%%% END HIDE !!!
-%
-\inferrule
-{\Gamma, \x_2 \colon \gls{LabelType}, \x_1\colon \gls{LabelType} 
- \vdash^c \compM_1 \colon \X
- \\
- \Gamma, \x_2 \colon \gls{LabelType}, \y_1\colon \gls{ParamType} 
- \vdash^c \compM_2 \colon \X
- \\
- \Gamma, \z\colon \gls{ParamType} \vdash^c \compN\colon \X
- }
- {\eqComp
-   {\glsi{Ctx}}
-   {
-     \tmInc{x_2}{\tmInc{\x_1}{\compM_1}{\y_1}{\compM_2}}{\z}{\compN}
+  {\Gamma, \x_2 \colon \gls{LabelType}, \x_1\colon \gls{LabelType} 
+   \vdash^c \compM_1 \colon \X
+   \\
+   \Gamma, \x_2 \colon \gls{LabelType}, \y_1\colon \gls{ParamType} 
+   \vdash^c \compM_2 \colon \X
+   \\
+   \Gamma, \z\colon \gls{ParamType} \vdash^c \compN\colon \X
    }
-   {
-     \tmInc{\x_1}{\tmInc{\x_2}{\compM_1}{\z}{\compN}}{\y_1}{\tmInc{\x_2}{\compM_2}{\z}{\compN}}
+   {\eqComp
+     {\glsi{Ctx}}
+     {
+       \tmInc{x_2}{\tmInc{\x_1}{\compM_1}{\y_1}{\compM_2}}{\z}{\compN}
+     }
+     {
+       \tmInc{\x_1}{\tmInc{\x_2}{\compM_1}{\z}{\compN}}{\y_1}{\tmInc{\x_2}{\compM_2}{\z}{\compN}}
+     }
+     {\!\X}
    }
-   {\!\X}
- }
   \end{mathpar}
   \caption{Associativity}
   \label{fig:inc-eq-assoc}
