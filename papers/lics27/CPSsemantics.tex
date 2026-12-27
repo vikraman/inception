@@ -20,16 +20,28 @@ $TR\to R$ on an object $R$ are in bijective correspondence with strong monad
 morphisms $T\to K_R$.  
 \end{lemma}
 \begin{proof}[Proof (indication).]
-On the one hand, the monad morphism corresponding to a $T$-algebra 
-$\rho\colon TR\to R$ has components $TA \to R^{R^A}$ given by the
-$T$-homomorphic extension of the continuation-monad unit 
-$\lambda'(\ev) \colon A \to R^{R^A}$ with respect to the $R^A$-power
-$T$-algebra structure $\powalg\rho{R^A}\colon T(R^{R^A})\to R^{R^A}$.  
+On the one hand, the monad morphism $\mm\rho\colon T\to K_R$ corresponding to
+a $T$-algebra $\rho\colon TR\to R$ has components 
+$\mm\rho_A\colon TA \to R^{R^A}$ given by the $T$-homomorphic extension of the
+continuation-monad unit $\lambda'(\ev) \colon A \to R^{R^A}$ with respect to
+the $R^A$-power $T$-algebra structure 
+$\powalg\rho{R^A}\colon T(R^{R^A})\to R^{R^A}$.  
 %
-On the other hand, the $T$-algebra structure corresponding to a monad morphism
-$\tau\colon T\to K_R$ is the composite 
+On the other hand, the $T$-algebra structure on $R$ corresponding to a monad
+morphism $\tau\colon T\to K_R$ is the composite 
 $TR \xrightarrow{\ \tau_R\ } R^{R^R} \xrightarrow{\ R^{\lfloor \id \rfloor}\ }
  R^1\xrightarrow{\,\iso\,} R$.
+\end{proof}
+
+\begin{proposition} \label{Proposition:PowerAlgebraInterpretation}
+For a $T$-algebra $\rho\colon TR\to R$ of a strong monad $T$ on a cartesian
+closed category and an object $A$, the $T$-algebra structure 
+$TK_RA \xrightarrow{\mm\rho_{K_RA}} K_RK_RA \xrightarrow{\mu_A} K_RA$ 
+induced by the strong monad morphism $\mm\rho\colon T\to K_R$ is the
+$R^A$-power T-algebra structure $\powalg{\rho}{R^A}\colon TK_RA\to K_RA$.
+\end{proposition}
+\begin{proof}
+See~\Cref{sec:PowerAlgebraInterpretationProof}.
 \end{proof}
 
 \begin{corollary}
@@ -42,10 +54,11 @@ Apply Lemmas~\ref{Lemma:InceptionAlgebraByNegation}
 and~\ref{Lemma:KockLemma}.
 \end{proof}
 
-According to \Cref{sec:MonadicSemantics}, in the context of the corollary, we
-obtain a sound CPS monadic semantics.  The $(R^P,P)$-inception algebra
-structure on $K_R(A)$ amounts to the $R^A$-power $(R^P,P)$-inception algebra
-structure on $R$.  This is, in the internal language, given as follows:
+According to \Cref{sec:MonadicSemantics} in the context of the corollary, we
+obtain a sound CPS monadic semantics.  For it, the $(R^P,P)$-inception algebra
+structure on $K_R(A)$ is, by \Cref{Proposition:PowerAlgebraInterpretation},
+the $R^A$-power $(R^P,P)$-inception algebra structure on $R$; that is, in the
+internal language:
 \begin{align*}
     \ell\colon R^P ,\, p\colon P ,\, k\colon R^A 
   & \ \vdash \
