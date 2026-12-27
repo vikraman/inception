@@ -151,7 +151,7 @@ p\colon P , h\colon A^P
 \vdash
 {\inc}
  \big(\,
-   \lambda\,{i\colon\!L}.\ {\rec}(i,p) 
+   \lambda\,{\ell\colon L}.\ {\rec}(\ell,p) 
    \,,\, 
    h 
  \,\big)
@@ -171,10 +171,10 @@ p\colon P , h\colon A^P
 $\begin{array}{ll}
 \mathrm{(extensionality)}
 \\ \qquad
-f\colon A^L, i\colon L \vdash 
-{\inc}\big(\, f \,,\, \lambda\,{p\colon\!P}.\ {\rec}(i,p) \,\big)
+f\colon A^L, \ell\colon L \vdash 
+{\inc}\big(\, f \,,\, \lambda\,{p\colon\!P}.\ {\rec}(\ell,p) \,\big)
 = 
-f(i) \colon A
+f(\ell) \colon A
 & \qquad
 \begin{array}{c}\xymatrix{
   A^L\times L \ar[d]_-{{\id}\times\lambda({\rec})} 
@@ -190,7 +190,7 @@ $\begin{array}{ll}
 \\
 \qquad
 a\colon A, h\colon A^P 
-\vdash {\inc}(\, \lambda\,{i\colon\!L}.\ a \,,\, h \,) =  a \colon A
+\vdash {\inc}(\, \lambda\,{\ell\colon\!L}.\ a \,,\, h \,) =  a \colon A
 & \qquad\qquad\qquad
 \begin{array}{c}\xymatrix{
   A\times A^P \ar[d]_-{\lambda(\pi_1)\times{\id}} \ar[dr]^-{\pi_1} \\
@@ -206,25 +206,30 @@ $\begin{array}{l}
 \qquad
 f\colon (A^L\times A^P)^{\color{blue}L} , h\colon A^{\color{blue}P}
 \\[1mm]
-\qquad\qquad \vdash \
+\quad\qquad \vdash \,
 {\color{blue}{\inc}}
   \big( \,
-    \lambda\,{i\colon\!{\color{blue}L}}.\,{\inc} (f\,i) 
+    \lambda\,{\ell\colon\!{\color{blue}L}}.\,{\inc} (f\,\ell) 
     \, , \,
     h
   \, \big)
 \\[1mm]
-\qquad\qquad\qquad = \,
+\quad\qquad\qquad = \,
   {\inc}\big(\,
-    \lambda\,{j\colon\!L}.\,
+    \lambda\,{k\colon\!L}.\,
       {\color{blue}{\inc}}\big(\,
-        \lambda\,{i\colon\!{\color{blue}L}}.\,\pi_1(f\,i)\,j
+        \lambda\,{\ell\colon\!{\color{blue}L}}.\,\pi_1(f\,\ell)\,k
         \,,\,
         h
       \,\big)
     \,,\,
       \lambda\,{p\colon\!P}.\,
-        {\color{blue}{\inc}}\big(\, \pi_2(f\,i)\,p ,\, h \,\big)
+        {\color{blue}{\inc}}
+           \big(\, 
+             \lambda\ell\colon\!L.\,\pi_2(f\,\ell)\,p 
+             ,\, 
+             h 
+           \,\big)
     \,\big)
   \colon A
 \end{array}$
@@ -274,7 +279,103 @@ f\colon (A^L\times A^P)^{\color{blue}L} , h\colon A^{\color{blue}P}
   is an $(R^P,P)$-inception algebra.
 \end{lemma}
 \begin{proof}[Proof (indication).]
-  \mfnote{\ldots}
+One checks the laws of inception algebras as follows:\\[2mm]
+%
+$\begin{array}{l}
+\mathrm{(substitution)}
+\\
+\qquad
+p\colon P , h\colon R^P
+\vdash
+{\inc}
+ \big(\,
+   \lambda\,{\ell\colon R^P}.\ {\rec}(\ell,p) 
+   \,,\, 
+   h 
+ \,\big)
+=
+\big(\, \lambda\,{\ell\colon R^P}.\ \ell(p) \,\big)(h)
+=
+h(p)
+\colon R
+\end{array}$
+%
+\\
+%
+$\begin{array}{ll}
+\mathrm{(extensionality)}
+\\ \qquad
+f\colon R^{R^P}, \ell\colon R^P \vdash 
+{\inc}\big(\, f \,,\, \lambda\,{p\colon\!P}.\ {\rec}(\ell,p) \,\big)
+= 
+f \big(\, \lambda\,{p\colon\!P}.\ \ell(p) \,\big)
+=
+f(\ell) 
+\colon R
+\end{array}$
+%
+\\
+%
+$\begin{array}{ll} 
+\mathrm{(weakening)}
+\\
+\qquad
+a\colon R, h\colon R^P \vdash 
+{\inc}(\, \lambda\,{\ell\colon\!L}.\ a \,,\, h \,) 
+=
+\big(\, \lambda\,{\ell\colon\!L}.\ a \,\big)(h) 
+=  a 
+\colon R
+\end{array}$
+%
+\\
+%
+$\begin{array}{l} 
+\mathrm{(associativity)}
+\\[1mm]
+\qquad
+f\colon (R^{R^P}\times R^P)^{\color{blue}R^P} , h\colon R^{\color{blue}P}
+\\[2mm]
+\qquad\quad 
+\vdash \
+{\color{blue}{\inc}}
+  \big( \,
+    \lambda\,{\ell\colon\!{\color{blue}R^P}}.\,{\inc} (f\,\ell) 
+    \, , \,
+    h
+  \, \big)
+=
+  \big( \,
+    \lambda\,{\ell\colon\!{\color{blue}R^P}}.\,\ev(f\,\ell) 
+  \, \big)
+    (h)
+=
+  \ev(f\,h)
+\colon R
+\\[2mm]
+\qquad\quad\vdash \
+  {\inc}\big(\,
+    \lambda\,{k\colon\!R^P}.\,
+      {\color{blue}{\inc}}\big(\,
+        \lambda\,{\ell\colon\!{\color{blue}R^P}}.\,\pi_1(f\,\ell)\,k
+        \,,\,
+        h
+      \,\big)
+    \,,\,
+      \lambda\,{p\colon\!P}.\,
+        {\color{blue}{\inc}}
+          \big(\, 
+            \lambda\,{\ell\colon\!L}.\,\pi_2(f\,\ell)\,p 
+            ,\, 
+            h 
+          \,\big)
+    \,\big)
+\\[1mm]
+\qquad\qquad\quad
+=
+\pi_1(f\,h) \, \big(\, \pi_2(f\,h) \,\big)
+\colon R
+\end{array}$
 \end{proof}
 
 Inception algebras in bicartesian closed categories can be readily encoded as
