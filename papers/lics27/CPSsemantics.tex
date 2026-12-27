@@ -23,8 +23,8 @@ morphisms $T\to K_R$.
 On the one hand, the monad morphism $\mm\rho\colon T\to K_R$ corresponding to
 a $T$-algebra $\rho\colon TR\to R$ has components 
 $\mm\rho_A\colon TA \to R^{R^A}$ given by the $T$-homomorphic extension of the
-continuation-monad unit $\lambda'(\ev) \colon A \to R^{R^A}$ with respect to
-the $R^A$-power $T$-algebra structure 
+continuation-monad unit $\eta_A = \lambda'(\ev) \colon A \to R^{R^A}$ with
+respect to the $R^A$-power $T$-algebra structure 
 $\powalg\rho{R^A}\colon T(R^{R^A})\to R^{R^A}$.  
 %
 On the other hand, the $T$-algebra structure on $R$ corresponding to a monad
@@ -40,8 +40,28 @@ $TK_RA \xrightarrow{\mm\rho_{K_RA}} K_RK_RA \xrightarrow{\mu_A} K_RA$
 induced by the strong monad morphism $\mm\rho\colon T\to K_R$ is the
 $R^A$-power T-algebra structure $\powalg{\rho}{R^A}\colon TK_RA\to K_RA$.
 \end{proposition}
-\begin{proof}
-See~\Cref{sec:PowerAlgebraInterpretationProof}.
+\begin{proof}[Proof (indication).]
+\quad %%% HACK !!!
+One first checks that the continuation-monad multiplication 
+$\mu_A :\linebreak %%% HACK !!!
+ K_RK_RA\to K_RA$ 
+is a $T$-homomorphism from $(K_RK_RA,\powalg{\rho}{R^{K_RA}})$ to
+$(K_RA,\powalg{\rho}{R^A})$. 
+%, see~\Cref{sec:PowerAlgebraInterpretationProof} for details.
+%
+Then, as
+$\mm\rho_{K_RA}
+ \colon 
+ (TK_RA,{\mu^T}_{K_RA})\to(K_RK_RA,\powalg{\rho}{K_RA})$ 
+is the $T$-homomorphic extension of the continuation-monad unit
+$\eta_{K_RA} = \lambda'(\ev)\colon K_RA\to K_RK_RA$, it follows that the
+composite 
+${\mu_A\comp\mm\rho_{K_RA}} 
+ \colon
+ (TK_RA,{\mu^T}_{K_RA})\to(K_RA,\powalg{\rho}{R^A})$
+is the \mbox{$T$-homomorphic} extension of 
+${\mu_A\comp\eta_{K_RA}} = \id_{K_RA} \colon K_RA \to K_RA$, which is 
+$\powalg{\rho}{R^A}\colon TK_RA\to K_RA$ as required.
 \end{proof}
 
 \begin{corollary}
@@ -72,6 +92,7 @@ internal language:
     \,\colon R
 \end{align*}
 Thus, the resulting interpretation is that given in \Cref{fig:cps-inceptions}.
+Note that, in fact, this is available for every bicartesian closed category.
 
 \begin{figure}[!htb]
 \hrule
