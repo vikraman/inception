@@ -134,119 +134,54 @@ $X\times Y$.
 }
 
 \begin{definition}[Inception algebra~\cite{fioreAlgebraicTheoriesControl2014}]
-\label{Definition:InceptionAlgebra}
-For exponentiable objects $L$ and $P$ in a cartesian category, an
-$(L,P)$-inception algebra is a structure
-\[
-{\rec} \colon L\times P \to A \leftarrow A^L\times A^P \colon {\inc}
-\]
-satisfying the following laws (expressed both in the internal language and
-diagrammatically):\\[2mm]
+  \label{Definition:InceptionAlgebra} For exponentiable objects $L$ and $P$ in
+  a cartesian category, an $(L,P)$-inception algebra is a structure \[ {\rec}
+    \colon L\times P \to A \leftarrow A^L\times A^P \colon {\inc} \]
+    satisfying the following laws (expressed both in the internal language and
+    diagrammatically):\\[2mm]
 %
-$\begin{array}{ll}
-\mathrm{(substitution)}
+$\begin{array}{ll} \mathrm{(substitution)} \\ \qquad p\colon P , h\colon A^P
+  \vdash {\inc} \big(\, \lambda\,{\ell\colon L}.\ {\rec}(\ell,p) \,,\, h
+  \,\big) = h(p) \colon A & \qquad \begin{array}{c}\xymatrix{ P\times A^P
+      \ar[d]_-{\lambda'({\rec})\times{\id}} \ar[dr]^-{{\ev}} \\ A^L \times A^P
+      \ar[r]_-{{\inc}} & A }\end{array} \end{array}$
+%
 \\
-\qquad
-p\colon P , h\colon A^P
-\vdash
-{\inc}
- \big(\,
-   \lambda\,{\ell\colon L}.\ {\rec}(\ell,p) 
-   \,,\, 
-   h 
- \,\big)
- =
- h(p)
- \colon A
-& \qquad 
-\begin{array}{c}\xymatrix{
-  P\times A^P \ar[d]_-{\lambda'({\rec})\times{\id}} 
-  \ar[dr]^-{{\ev}} \\
-  A^L \times A^P \ar[r]_-{{\inc}} & A
-}\end{array}
+%
+$\begin{array}{ll} \mathrm{(extensionality)} \\ \qquad f\colon A^L, \ell\colon
+  L \vdash {\inc}\big(\, f \,,\, \lambda\,{p\colon\!P}.\ {\rec}(\ell,p)
+  \,\big) = f(\ell) \colon A & \qquad \begin{array}{c}\xymatrix{ A^L\times L
+      \ar[d]_-{{\id}\times\lambda({\rec})} \ar[dr]^-{{\ev}} \\ A^L \times A^P
+      \ar[r]_-{{\inc}} & A }\end{array} \end{array}$
+%
+\\
+%
+$\begin{array}{ll} \mathrm{(weakening)} \\ \qquad a\colon A, h\colon A^P
+  \vdash {\inc}(\, \lambda\,{\ell\colon\!L}.\ a \,,\, h \,) =  a \colon A &
+  \qquad\qquad\qquad \begin{array}{c}\xymatrix{ A\times A^P
+      \ar[d]_-{\lambda(\pi_1)\times{\id}} \ar[dr]^-{\pi_1} \\ A^L \times A^P
+      \ar[r]_-{{\inc}} & A }\end{array} \end{array}$
+%
+\\
+%
+$\begin{array}{l} \mathrm{(associativity)} \\[1mm] \qquad f\colon (A^L\times
+  A^P)^{\color{blue}L} , h\colon A^{\color{blue}P} \\[1mm] \quad\qquad \vdash
+  \, {\color{blue}{\inc}} \big( \,
+  \lambda\,{\ell\colon\!{\color{blue}L}}.\,{\inc} (f\,\ell) \, , \, h \, \big)
+  \\[1mm] \quad\qquad\qquad = \, {\inc}\big(\, \lambda\,{k\colon\!L}.\,
+  {\color{blue}{\inc}}\big(\,
+  \lambda\,{\ell\colon\!{\color{blue}L}}.\,\pi_1(f\,\ell)\,k \,,\, h \,\big)
+  \,,\, \lambda\,{p\colon\!P}.\, {\color{blue}{\inc}} \big(\,
+  \lambda\ell\colon\!{\color{blue}L}.\,\pi_2(f\,\ell)\,p ,\, h \,\big) \,\big) \colon A
 \end{array}$
 %
-\\
-%
-$\begin{array}{ll}
-\mathrm{(extensionality)}
-\\ \qquad
-f\colon A^L, \ell\colon L \vdash 
-{\inc}\big(\, f \,,\, \lambda\,{p\colon\!P}.\ {\rec}(\ell,p) \,\big)
-= 
-f(\ell) \colon A
-& \qquad
-\begin{array}{c}\xymatrix{
-  A^L\times L \ar[d]_-{{\id}\times\lambda({\rec})} 
-  \ar[dr]^-{{\ev}} \\
-  A^L \times A^P \ar[r]_-{{\inc}} & A
-}\end{array}
-\end{array}$
-%
-\\
-%
-$\begin{array}{ll} 
-\mathrm{(weakening)}
-\\
-\qquad
-a\colon A, h\colon A^P 
-\vdash {\inc}(\, \lambda\,{\ell\colon\!L}.\ a \,,\, h \,) =  a \colon A
-& \qquad\qquad\qquad
-\begin{array}{c}\xymatrix{
-  A\times A^P \ar[d]_-{\lambda(\pi_1)\times{\id}} \ar[dr]^-{\pi_1} \\
-  A^L \times A^P \ar[r]_-{{\inc}} & A
-}\end{array}
-\end{array}$
-%
-\\
-%
-$\begin{array}{l} 
-\mathrm{(associativity)}
-\\[1mm]
-\qquad
-f\colon (A^L\times A^P)^{\color{blue}L} , h\colon A^{\color{blue}P}
-\\[1mm]
-\quad\qquad \vdash \,
-{\color{blue}{\inc}}
-  \big( \,
-    \lambda\,{\ell\colon\!{\color{blue}L}}.\,{\inc} (f\,\ell) 
-    \, , \,
-    h
-  \, \big)
-\\[1mm]
-\quad\qquad\qquad = \,
-  {\inc}\big(\,
-    \lambda\,{k\colon\!L}.\,
-      {\color{blue}{\inc}}\big(\,
-        \lambda\,{\ell\colon\!{\color{blue}L}}.\,\pi_1(f\,\ell)\,k
-        \,,\,
-        h
-      \,\big)
-    \,,\,
-      \lambda\,{p\colon\!P}.\,
-        {\color{blue}{\inc}}
-           \big(\, 
-             \lambda\ell\colon\!L.\,\pi_2(f\,\ell)\,p 
-             ,\, 
-             h 
-           \,\big)
-    \,\big)
-  \colon A
-\end{array}$
-%
-\[\quad
-  \xymatrix@C45pt{
-  (A^L \times A^P)^{\color{blue}L} \times A^{\color{blue}P} 
-  \ar[d]_-{{\inc}^{\color{blue}L}\times{\id}} \ar[r]
-  & (A^{\color{blue}L}\times A^{\color{blue}P})^L \times 
-  (A^{\color{blue}L}\times A^{\color{blue}P})^P
-  \ar[r]^-{{\color{blue}{\inc}}^L\times{\color{blue}{\inc}}^P} & 
-  A^L\times A^P \ar[d]^-{{\inc}}
-  \\
-  A^{\color{blue}L} \times A^{\color{blue}P} 
-  \ar[rr]_-{{\color{blue}{\inc}}} & & A
-}\]
-\end{definition}
+\[\quad \xymatrix@C45pt{ (A^L \times A^P)^{\color{blue}L} \times
+    A^{\color{blue}P} \ar[d]_-{{\inc}^{\color{blue}L}\times{\id}} \ar[r] &
+    (A^{\color{blue}L}\times A^{\color{blue}P})^L \times
+    (A^{\color{blue}L}\times A^{\color{blue}P})^P
+    \ar[r]^-{{\color{blue}{\inc}}^L\times{\color{blue}{\inc}}^P} & A^L\times
+    A^P \ar[d]^-{{\inc}} \\ A^{\color{blue}L} \times A^{\color{blue}P}
+    \ar[rr]_-{{\color{blue}{\inc}}} & & A }\] \end{definition}
 
 \mfnote{
   \ldots the equational theory of the inception calculus stems from inception
@@ -365,7 +300,7 @@ f\colon (R^{R^P}\times R^P)^{\color{blue}R^P} , h\colon R^{\color{blue}P}
       \lambda\,{p\colon\!P}.\,
         {\color{blue}{\inc}}
           \big(\, 
-            \lambda\,{\ell\colon\!L}.\,\pi_2(f\,\ell)\,p 
+            \lambda\,{\ell\colon\!{\color{blue}R^P}}.\,\pi_2(f\,\ell)\,p 
             ,\, 
             h 
           \,\big)
