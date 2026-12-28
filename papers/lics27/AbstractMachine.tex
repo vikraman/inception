@@ -138,7 +138,7 @@ Hence `simplifying everything away' that is not a term seems to be a sensible pa
 
 Continuing with this example, we can now ask ourselves, what the right representation of environments in the abstract machine should be.
 The expression $\big( \gls{semEnv} ,\, \glsi{proj} (\Tsem{ \glsi{Pure} }\, \gls{semEnv}),\, \glsii{proj} (\Tsem{ \glsi{Pure} }\, \gls{Env}) \big)$ will eventually simplify to $\big( \gls{semEnv} ,\, (\Tsem{ {\glsi{Pure}}_1 }\, \gls{Env}),\, (\Tsem{ {\glsi{Pure}}_2 }\, \gls{semEnv}) \big)$ for some ${\glsi{Pure}}_1$ and ${\glsi{Pure}}_2$.
-We see that environments would contain a number of entries, each corresponding to a type in the context of a term, but there is not a unique obvious choice for representing environments in the abstract machine.
+We see that environments would contain a number of entries, each corresponding to a type in the context of a term (and hence denote environments by the lower case variants \glsi{MEnv}, \glsii{MEnv}, \glsiii{MEnv} of the Greek letters for contexts), but there is not a unique obvious choice for representing environments in the abstract machine.
 The abstract machine presented in this paper encodes environments (\Cref{fig:menv-intro}) as lists of \emph{machine values}, i.e.\ context-independent, fully-evaluated pure terms (\Cref{fig:mval-intro}).
 This approach will allow us both to formalise states and transitions of the abstract machine in a concise manner, and to prove termination of the machine using a standard logical relations proof.
 The abstract machine as well as proofs of its soundness and adaquacy are formalised in Agda.
@@ -154,6 +154,13 @@ Generic machine values are denoted by bold face letters \glsi{MVal} and \glsii{M
 There is a machine value \glsi{MValUnit} for the unit type and machine values \mvalDat{\glsi{data}}, \mvalPair{\glsi{MVal}}{\glsii{MVal}}, \mvalInl{\glsi{MVal}} and \mvalInr{\glsi{MVal}} that arise from closing an (open) value \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\glsi{Type}} with an environment \menvJudge{\glsi{Ctx}}{\glsi{MEnv}}.
 Furthermore, there are \emph{closures} \mvalClo{\glsi{MEnv}}{\glsi{Var}}{\glsi{Comp}} that postpone closing a function \pJudge{\glsi{Ctx}}{\tmLam{\glsi{Var}}{\glsi{Comp}}}{\tyArrow{\glsi{Type}}{\glsii{Type}}} in an environment \menvJudge{\glsi{Ctx}}{\glsi{MEnv}} until it is applied to some argument.
 Lastly, the machine value for label types \glsi{LabelType} is \mvalJudge{\jumpMVal{\glsi{MEnv}}{\glsi{Var}}{\glsi{Comp}}{\glsi{Stack}}}{\gls{LabelType}}, postponing the execution of the alternative branch of an inception until it is being recalled.
+
+Stacks (denoted by \glsi{Stack}) are, intuitively speaking, lists of environment-computation pairs with a `typed hole', where the type of each computation matches the type of the hole (\ie, of the bound variable) below it (\Cref{fig:cstack-intro}).
+We will come back to stacks later in this section \gf{(remember to come back to this!)}.
+
+The states of the abstract machine are either a machine value together with a stack \STATEV{\glsi{MVal}}{\glsi{Stack}} or a computation in an environment and a stack \STATE{\glsi{MEnv}}{\glsi{Comp}}{\glsi{Stack}} (\Cref{fig:cstate-intro}).
+The transitions of the machine are given in \Cref{fig:transitions}.
+We now explain how each of them is motivated by the CPS semantics from \Cref{fig:cps}.
 
 \gfnote{ \dots writing in progress \dots }
 
