@@ -118,14 +118,12 @@ We can think of the morphism $\Tsem{\glsi{Comp}}$ as a function taking an argume
 For each \gls{semEnv}, we can think of the morphism $\Tsem{\glsi{Comp}} \, \gls{semEnv}$ again as a function that takes another function $\gls{semCont} : \Tsem{\glsi{Type}} \to \V$ (\ie, a continuation) as an argument.
 We will think of \gls{semEnv} as the \emph{interpretation of} what we will call an \emph{environment}, and of \gls{semCont} as the \emph{interpretation of} what we will call a \emph{stack}.
 The terminology already foreshadows the shape that environments and stacks will take, but this shape is entirely motivated by the semantics.
-\gfnote{\dots mention design choices for environments and refer to Optimisations section \dots}
 \gfnote{\dots mention somewhere that the machine is parametrised by an overall return type \dots}
    
-Let us pretend for now \gf{(adapt this sentence to the order in which things are discussed)} that we do not know yet how to represent environments and stacks, and just look at the CPS translation.
-\Cref{fig:cps} shows the CPS translation of the terms of the inception calculus, applied to arguments \gls{semEnv} and \gls{semCont}.
-The interpretations of pure terms and computations is inductively defined on their structure, so that given any concrete terms we need to unravel the interpretations until we hit a base case.
+\Cref{fig:cps} shows the CPS translation of the terms of the inception calculus applied to arguments \gls{semEnv} and \gls{semCont}.
+The interpretations of pure terms and computations are inductively defined on their structure, so that given any concrete terms we need to unravel the interpretations until we hit a base case.
 Thinking about this unravelling as a process on a timeline, it becomes clear that some constructs in the image of the CPS translation will only vanish \emph{after} all parts of them are fully unpacked and simplified.
-For example, looking at the interpretation of a pattern match on terms \glsi{Pure} in \glsi{Comp}, i.e.\
+For example, looking at the interpretation of a pattern match on terms \glsi{Pure} in \glsi{Comp} \gf{(adapt either this sentence or the CPS translation --- this one is the correctly bracketed version)}, i.e.\
 \begin{align}
   \Tsem{\glsi{Comp}}\; (\gls{semEnv} ,\, \glsi{proj} (\Tsem{\glsi{Pure}}\, \gls{semEnv}),\, \glsii{proj} (\Tsem{\glsi{Pure}}\, \gls{semEnv})) \; \gls{semCont},
 \end{align}
@@ -136,15 +134,19 @@ However, there is also a second argument for doing so: If we would not evaluate 
 Hence `simplifying everything away' that is not a term seems to be a sensible paradigm for the extraction of an abstract machine from the given CPS translation.
 
 Continuing with this example, we can now ask ourselves, what the right representation of environments in the abstract machine should be.
-The expression $\big( \gls{semEnv} ,\, \glsi{proj} (\Tsem{ \glsi{Pure} }\, \gls{semEnv}),\, \glsii{proj} (\Tsem{ \glsi{Pure} }\, \gls{Env}) \big)$ will eventually\footnote{\gf{\dots mention that this happens in a self contained function, the evaluation of which might itself be implemented as an abstract machine \dots}} simplify to $\big( \gls{semEnv} ,\, (\Tsem{ {\glsi{Pure}}_1 }\, \gls{Env}),\, (\Tsem{ {\glsi{Pure}}_2 }\, \gls{semEnv}) \big)$ for some ${\glsi{Pure}}_1$ and ${\glsi{Pure}}_2$.
-It is clear that environments contain a number of entries, each corresponding to a type in a context.
-However, there is not a unique obvious choice for representing environments in the abstract machine.
-
-\gf{ \dots elaborate a bit on the design decisions for environments and also refer to the optimisations section: we first present the version that is easier to understand and then briefly discuss how things \emph{should} be done in the optimisations section and refer to the appendix for the details \dots}
-
+The expression $\big( \gls{semEnv} ,\, \glsi{proj} (\Tsem{ \glsi{Pure} }\, \gls{semEnv}),\, \glsii{proj} (\Tsem{ \glsi{Pure} }\, \gls{Env}) \big)$ will eventually simplify to $\big( \gls{semEnv} ,\, (\Tsem{ {\glsi{Pure}}_1 }\, \gls{Env}),\, (\Tsem{ {\glsi{Pure}}_2 }\, \gls{semEnv}) \big)$ for some ${\glsi{Pure}}_1$ and ${\glsi{Pure}}_2$.
+We see that environments contain a number of entries, each corresponding to a type in the context of a term, but there is not a unique obvious choice for representing environments in the abstract machine.
 The abstract machine presented in this paper encodes environments as lists of \emph{machine values}, i.e.\ context-independent, fully-evaluated pure terms.
-We will regard the process of turning pure terms into machine values as a self-contained process that is independent from the abstract machine.
-In order to formulate the transitions of the abstract machine, we introduce two helper functions \glsi{lookupFunc} and \glsi{evalFunc} for looking up variables in an environment and for evaluating values in an environment to environment-independent machine values.
+This approach will allow us both to formalise states and transitions of the abstract machine in a concise manner, and to prove termination of the machine using a standard logical relations proof.
+The abstract machine as well as proofs of its soundness and adaquacy are formalised in Agda.
+
+An environment can then be regarded as a closing substitution for an open term \emph{in the environment}.
+The Agda formalisation uses De Bruijn indices so that the position of a machine value in an environment directly corresponds to a variable.
+For readibility we will use explicit variable names for this purpose in this paper instead.
+We denote the machine value in an environment \glsi{MEnv} corresponding to a variable \glsi{Var} by \lookupFunc{\glsi{MEnv}}{\glsi{Var}}.
+We regard the process of \emph{evaluating} value terms to machine values as self-contained and independent from the abstract machine.
+We denote the machine value resulting from evaluating a value \glsi{Pure} in an environment \glsi{MEnv} by \evalFunc{\glsi{MEnv}}{\glsi{Pure}}.
+
 
 \gfnote{ \dots writing in progress \dots }
 
