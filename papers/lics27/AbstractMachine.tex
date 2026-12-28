@@ -175,6 +175,69 @@ Simplifying this further motivates the transition for application:
   ({\nnsem{\tmLam{\glsi{Var}}{\glsi{Comp}}}{K_R}}\,\glsi{semEnv})\; ({\nnsem{\glsii{Pure}}{K_R}}\,\glsi{semEnv})\; \glsi{semCont} = {\nnsem{\glsi{Comp}}{K_R}}\; (\glsi{semEnv} ,\, {\nnsem{\glsii{Pure}}{K_R}}\,\glsi{semEnv})\; \glsi{semCont}
 \end{align}
 
+\gfnote{\dots say that we're going to motivate stacks here \dots}
+% PUSH, RETURN & EVAL
+The transitions \gls{push-trans}, \gls{return-trans} and \gls{eval-trans} should be considered in terms of their interaction with each other.
+Let us first look at the \gls{push-trans} transition for sequenced computations.
+We know how to interpret an environment \glsi{MEnv} for a context \glsi{Ctx} as a morphism $\gls{cccTerminal} \to \nnsem{\glsi{Ctx}}{K_R}$.
+To motivate the shape of stacks suppose that there exists some construct \gls{Stack} that can be interpreted as a morphism $\nnsem{\glsi{Type}}{K_R} \to \gls{varPresheaf}$ (for some type \glsi{Type}).
+Given computations ${\glsi{Comp}}$ and ${\glsii{Comp}}$, a \glsi{MEnv} and some \gls{Stack}, applying the interpretation of $\tmTo{\glsii{Comp}}{\glsi{Var}}{\glsii{Comp}}$ to the respective interpretations of \glsi{MEnv} and \gls{Stack}, we get:
+\begin{align}
+  \nnsem{\glsi{Comp}}{K_R} \; \nnsem{\glsi{MEnv}}{K_R} \; \big(\lambda w.\, (\SHARP{\nnsem{\glsii{Comp}}{K_R}} \comp \gls{str})\; (\nnsem{\glsi{MEnv}}{K_R},\, \gls{monadUnit} w)\; \nnsem{\gls{Stack}}{K_R}\big)\label{eq:push}
+\end{align}
+%
+We see that the last argument only depends on ${\glsii{Comp}}$, \glsi{MEnv} and \gls{Stack}.
+As opposed to the case of pattern matching, where we could get rid of the projections \glsi{proj} and \glsii{proj} by evaluating the terms they were applied to, we now need to introduce a new construct to capture the behaviour of the semantic expression.
+To find such a construct which would map to this expression, we can just take a purely syntactic perspective and temporarily introduce symbols \stacki, \stackii, \stackiii and \stackiv to create a construct of the form
+\begin{align}
+  \stacki \; {\glsii{Comp}} \; \stackii \; \glsi{MEnv} \; \stackiii \; \gls{Stack} \; \stackiv
+\end{align}
+and with interpretation $\lambda w.\, ({\nnsem{\glsii{Comp}}{K_R}}^{\gls{sharp}} \comp \gls{str})\; (\nnsem{\glsi{MEnv}}{K_R},\, \gls{monadUnit} w)\; \nnsem{\gls{Stack}}{K_R}$.
+We can now introduce the following shorthand for these temporarily introduced symbols:
+\begin{align*}
+  \stacki &\quad\mapsto\quad [\\
+  \stackii &\quad\mapsto\quad ,\\
+  \stackiii &\quad\mapsto\quad ]::\\
+  \stackiv &\quad\mapsto\quad \quad\quad\quad\quad\text{\emph{(blank space)}}
+\end{align*}
+Using this shorthand, the expression in \eqref{eq:push} becomes $\nnsem{\glsii{Comp}}{K_R} \; \nnsem{\glsi{MEnv}}{K_R} \; \nnsem{\stackPush{\glsi{MEnv}}{\glsi{Var}}{\glsii{Comp}}{\gls{Stack}}}{K_R}$.
+We can also nest several sequencing operators and start observing a pattern:
+\begin{align}
+  \nnsem{\tmTo{\tmTo{{\glsi{Comp}}_1}{\glsi{Var}}{{\glsii{Comp}}_2}}{\glsi{Var}}{{\glsi{Comp}}_3}}{K_R}\; \nnsem{\glsi{MEnv}}{K_R}\; \nnsem{\gls{Stack}}{K_R}
+  &= \nnsem{\tmTo{{\glsi{Comp}}_1}{\glsi{Var}}{{\glsi{Comp}}_2}}{K_R} \; \nnsem{\glsi{MEnv}}{K_R} \; \nnsem{\stackPush{\glsi{MEnv}}{\glsi{Var}}{{\glsi{Comp}}_3}{\gls{Stack}}}{K_R}\\
+  &= \nnsem{{\glsi{Comp}}_1}{K_R} \; \nnsem{\glsi{MEnv}}{K_R} \; \nnsem{\stackPush{\glsi{MEnv}}{\glsi{Var}}{{\glsi{Comp}}_2}{\stackPush{\glsi{MEnv}}{\glsi{Var}}{{\glsi{Comp}}_3}{\gls{Stack}}}}{K_R}
+\end{align}
+It turns out that this new construct behaves like a stack.
+We call it a \emph{continuation stack}.
+The empty continuation stack we will interpret as the top-level continuation $\gls{InitialCont} : \nnsem{\gls{ResultType}}{K_R} \to \gls{ResultObj}$.
+To convince ourselves that a continuation stack does indeed behave like a stack, we would want to observe a \emph{pop} operation on it as well --- we will do so in the next paragraph.
+Looking now at the transition for \gls{PushOp} in \Cref{fig:transitions}, we see that it is also just a directed version of the semantic equality from \Cref{fig:cps}.
+We can thus see that the abstract machine is really just a \emph{syntactic layer} over the CPS Semantics, with the semantic of states $\STATE{\glsi{MEnv}}{\glsii{Comp}}{\gls{Stack}}$ being $\nnsem{\glsii{Comp}}{K_R}\; \nnsem{\glsi{MEnv}}{K_R}\; \nnsem{\gls{Stack}}{K_R}$.
+There is a second kind of state of the machine of the form $\STATEV{\glsi{Pure}}{\gls{Stack}}$ with the interpretation $\nnsem{\gls{Stack}}{K_R} \; \nnsem{\glsi{Pure}}{K_R}$, clearly rendering also the transition for the \gls{ReturnOp} operator as a directed version of the CPS equation.
+In case of \gls{Stack} being the empty stack, we have then arrived at a halting state $\STATEV{\glsi{Pure}}{\gls{EmptyStack}}$ \gf{(TODO: explicitly mention halting states earlier)}.
+The other case is discussed in the following paragraph.
+
+To observe a \emph{pop} from a non-empty stack $\stackPush{\glsii{MEnv}}{\glsi{Var}}{\glsii{Comp}}{\gls{Stack}}$, we note that given the interpretation
+\begin{align}
+  \nnsem{\glsi{Comp}}{K_R}\; \nnsem{\glsi{MEnv}}{K_R}\; \nnsem{\stackPush{\glsii{MEnv}}{\glsi{Var}}{\glsii{Comp}}{\gls{Stack}}}{K_R},
+\end{align}
+the first application $\nnsem{\glsi{Comp}}{K_R}\; \nnsem{\glsi{MEnv}}{K_R}$ will eventually simplify to either $\nnsem{\tmRec{{\glsi{Pure}}_1}{\glsii{Pure}}}{K_R}\; \nnsem{{\glsiii{MEnv}}_1}{K_R}$ for some ${\glsi{Pure}}_1$, ${\glsii{Pure}}$ and ${\glsiii{MEnv}}_1$ or to $\nnsem{\tmReturn{{\glsi{Pure}}_2}}{K_R}\; \nnsem{{\glsiii{MEnv}}_2}{K_R}$ for some ${\glsi{Pure}}_2$ and ${\glsiii{MEnv}}_2$.
+In the first case, a jump is performed and the entire state, including the \gls{Stack}, is replaced \gf{(TODO: discuss inc and rec before this)}.
+In the second case, a simple calculation gives the following equality
+\begin{align}
+  \nnsem{\tmReturn{{\glsi{Pure}}_2}}{K_R}\; \nnsem{{\glsiii{MEnv}}_2}{K_R}\; \nnsem{\stackPush{\glsii{MEnv}}{\glsi{Var}}{\glsii{Comp}}{\gls{Stack}}}{K_R} &=
+  \nnsem{{\glsii{Comp}}}{K_R}\; (\nnsem{{\glsii{MEnv}}}{K_R},\, \nnsem{{\glsi{Pure}}_2}{K_R}\, \nnsem{{\glsiii{MEnv}}_2}{K_R})\; \nnsem{\gls{Stack}}{K_R}\\
+  &= \nnsem{{\glsii{Comp}}}{K_R}\; (\nnsem{{\glsii{MEnv}}}{K_R},\, \nnsem{\glsi{MVal}}{K_R})\; \nnsem{\gls{Stack}}{K_R},
+\end{align}
+for some machine value ${\glsi{MVal}}$ with $\nnsem{\glsi{MVal}}{K_R} = \nnsem{\glsi{Pure}_2}{K_R}\, \nnsem{{\glsiii{MEnv}}_2}{K_R}$.
+This corresponds to a transition from
+\begin{align}
+  \STATE{{\glsiii{MEnv}}_2}{\tmReturn{{\glsi{Pure}}_2}}{\stackPush{\glsii{MEnv}}{\glsi{Var}}{\glsii{Comp}}{\gls{Stack}}}
+\end{align}
+to $\STATEV{{\glsi{MVal}}}{\stackPush{\glsii{MEnv}}{\glsi{Var}}{\glsii{Comp}}{\gls{Stack}}}$ and then to $\STATE{{\glsii{MEnv}} \menvCons[\glsi{Var}]{{\glsi{MVal}}}}{\glsii{Comp}}{\gls{Stack}}$.
+
+%%%%%%
+
 \gfnote{ \dots writing in progress \dots }
 
 
