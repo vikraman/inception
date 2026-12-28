@@ -1,24 +1,47 @@
-The inception calculus presented in this paper is built on top of a fine-grained variant of \STLC with a unit type, products and sums, distinguishing between \emph{values} and \emph{computations} in the sense of Levy \cite{levyCallByPushValue2001}.
-Note that there is a subtle difference between values in this sense and (strongly) \emph{evaluated} terms (\ie including the evaluation of all subterms) --- variables are considered values too and only the top constructor of a term determines whether it is a value or a computation.
-In the case of closed terms, values coincide with weakly evaluated terms.
-In this document we will use the notion of value exclusively in the sense of Levy.
-Setting up this calculus in a fine-grained manner enforces a CBV evaluation order already at the type level and simplifies the denotational semantics when adding effects (\cf \cite[Section 2.6.6]{levyCallByPushValue2001}).
-We will start by formally defining the syntax of this base language in \Cref{sec:EffCalcSyntax} and then proceed by giving it a denotational semantics in \Cref{sec:EffCalcSemantics}.
 
-Note that some term constructors (such as \glsi{InlOp} and \glsi{InrOp}) have \emph{optional} subscripts, which will often be omitted.
-Furthermore, weakening of terms is always left implicit.
+\mfnote{ \ldots brief background preamble \ldots }
+
+\subsection{Base calculus}
+\label{sec:BackgroundEffCalc}
+
+The inception calculus presented in this paper is built on top of a
+fine-grained variant of \STLC with a unit type, products and sums,
+distinguishing between \emph{values} and \emph{computations} in the sense of
+Levy \cite{levyCallByPushValue2001}.  Note that there is a subtle difference
+between values in this sense and (strongly) \emph{evaluated} terms (\ie
+including the evaluation of all subterms) --- variables are considered values
+too and only the top constructor of a term determines whether it is a value or
+a computation.  In the case of closed terms, values coincide with weakly
+evaluated terms.  In this document we will use the notion of value exclusively
+in the sense of Levy.  Setting up this calculus in a fine-grained manner
+enforces a CBV evaluation order already at the type level and simplifies the
+denotational semantics when adding effects (\cf \cite[Section
+2.6.6]{levyCallByPushValue2001}).  We will start by formally defining the
+syntax of this base language in \Cref{sec:EffCalcSyntax} and then proceed by
+giving it a denotational semantics in \Cref{sec:EffCalcSemantics}.
+
+Note that some term constructors (such as \glsi{InlOp} and \glsi{InrOp}) have
+\emph{optional} subscripts, which will often be omitted.  Furthermore,
+weakening of terms is always left implicit.
 %
-\gf{(Maybe move the previous two sentences to introduction.)}
+\gf{
+  (Maybe move the previous two sentences to introduction.)
+
+\noindent References for base calculus (FGCBV with coproducts):
+\begin{itemize}
+  \item Closed Freyd-categories and closed $\kappa$-categories are sound and complete models for FGCBV: \cite{levyModellingEnvironmentsCallbyvalue2003}
+  \item Distributive Freyd-categories \cite{statonFreydCategoriesAre2014} model FGCBV with coproducts: \cite{goncharovRepresentingGuardednessCallbyValue2024}
+\end{itemize}
+}
 %
 
-\paragraph*%\subsubsection
-{Type theory}\label{sec:EffCalcSyntax}
+\paragraph*{Type theory}\label{sec:EffCalcSyntax}
 
 The (effect-free) base language has types \gls{UnitType}, \gls{ArrowType}, \gls{ProdType} and \gls{SumType} (i.e.\ unit type, function type, product type and sum type, respectively).
 The letters \glsi{Type}, \glsii{Type} and \glsiii{Type} are used as type variables.
 For terms, we follow the convention of using the letters \glsi{Pure} and \glsii{Pure} for values and \glsi{Comp} and \glsii{Comp} for computations.
 Every term lives in a context (denoted by \glsi{Ctx}, \glsii{Ctx} or \glsiii{Ctx}), which is a list of types (uniquely associated with variables).
-The Agda formalisation accompanying this publication uses De Bruijn indices for this purpose, but for the human reader (uniquely) named variables tend to be preferable.
+The Agda formalisation accompanying this publication uses de~Bruijn indices for this purpose, but for the human reader (uniquely) named variables tend to be preferable.
 Values are either variables, the unit value, lambda abstractions, pairs or injections.
 Computations are \gls{ReturnOp} (coercing a value into a computation), \gls{PushOp} (for sequencing computations), \gls{AppOp} (function application), \gls{PmOp} (pattern matching on products) and \glsiii{CaseOp} (case eliminator for sums).
 \Cref{fig:base-terms} shows the grammar and typing rules of this base language.
@@ -137,8 +160,7 @@ Computations are \gls{ReturnOp} (coercing a value into a computation), \gls{Push
 \vspace*{4mm}\hrule
 \end{figure}
 
-\paragraph*%\subsubsection
-{Categorical semantics}\label{sec:EffCalcSemantics}
+\paragraph*{Categorical semantics}\label{sec:EffCalcSemantics}
 
 The denotational semantics of the base calculus relies on the categorical
 structure provided by a bicartesian closed category

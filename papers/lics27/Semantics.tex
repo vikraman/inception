@@ -126,7 +126,7 @@ structure on the free $E$-algebra $(T(X\times Y),\tau_{X\times Y})$ on
 $X\times Y$.
 \end{proof}
 
-\subsection{Inception monads}
+\subsection{Inception monad}
 \label{sec:SemanticsInceptionAlgebras}
 
 \mfnote{
@@ -219,7 +219,7 @@ One checks the laws of inception algebras as follows:\\[2mm]
 $\begin{array}{l}
 \mathrm{(substitution)}
 \\
-\qquad
+\enspace
 p\colon P , h\colon R^P
 \vdash
 {\inc}
@@ -239,7 +239,8 @@ h(p)
 %
 $\begin{array}{ll}
 \mathrm{(extensionality)}
-\\ \qquad
+\\ 
+\enspace
 f\colon R^{R^P}, \ell\colon R^P \vdash 
 {\inc}\big(\, f \,,\, \lambda\,{p\colon\!P}.\ {\rec}(\ell,p) \,\big)
 = 
@@ -254,7 +255,7 @@ f(\ell)
 $\begin{array}{ll} 
 \mathrm{(weakening)}
 \\
-\qquad
+\enspace
 a\colon R, h\colon R^P \vdash 
 {\inc}(\, \lambda\,{\ell\colon\!L}.\ a \,,\, h \,) 
 =
@@ -265,14 +266,14 @@ a\colon R, h\colon R^P \vdash
 %
 \\
 %
-$\begin{array}{l} 
+$\begin{array}[b]{l} 
 \mathrm{(associativity)}
 \\[1mm]
-\qquad
+\enspace
 f\colon (R^{R^P}\times R^P)^{\color{blue}R^P} , h\colon R^{\color{blue}P}
 \\[2mm]
-\qquad\quad 
-\vdash \
+\enspace 
+\vdash 
 {\color{blue}{\inc}}
   \big( \,
     \lambda\,{\ell\colon\!{\color{blue}R^P}}.\,{\inc} (f\,\ell) 
@@ -284,11 +285,14 @@ f\colon (R^{R^P}\times R^P)^{\color{blue}R^P} , h\colon R^{\color{blue}P}
     \lambda\,{\ell\colon\!{\color{blue}R^P}}.\,\ev(f\,\ell) 
   \, \big)
     (h)
+\\[2mm] \enspace\enspace\enspace
 =
   \ev(f\,h)
-\colon R
+= 
+  \pi_1(f\,h) \, \big(\, \pi_2(f\,h) \,\big)
 \\[2mm]
-\qquad\quad\vdash \
+\enspace\enspace\enspace
+=
   {\inc}\big(\,
     \lambda\,{k\colon\!R^P}.\,
       {\color{blue}{\inc}}\big(\,
@@ -305,10 +309,6 @@ f\colon (R^{R^P}\times R^P)^{\color{blue}R^P} , h\colon R^{\color{blue}P}
             h 
           \,\big)
     \,\big)
-\\[1mm]
-\qquad\qquad\quad
-=
-\pi_1(f\,h) \, \big(\, \pi_2(f\,h) \,\big)
 \colon R
 \end{array}$
 \end{proof}
