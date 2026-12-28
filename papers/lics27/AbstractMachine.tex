@@ -170,7 +170,7 @@ We now explain how each of them is motivated by the CPS semantics from \Cref{fig
 The transitions for \gls{PmOp} \gf{(see comment on pm above)} and \gls{CaseOp} \gf{(adjust CPS equations to match letters in transitions exactly)} can, given the semantics of its source and target states, be seen as a directed version of the semantic equation from \Cref{fig:cps}.
 % APP
 In the case of $\cJudge{\glsi{Ctx}}{\tmApp{{\glsi{Pure}}}{{\glsii{Pure}}}}{\glsi{Type}}$, we know that since ${\glsi{Pure}}$ is of function type, $({\nnsem{ {\glsi{Pure}} }{K_R} }\,\glsi{semEnv})\; ({\nnsem{{\glsii{Pure}}}{K_R} }\,\glsi{semEnv})\; \gls{semCont}$ will simplify to $({\nnsem {\tmLam{\glsi{Var}}{\glsi{Comp}}}{K_R} }\,\glsi{semEnv})\; ({ \nnsem{{\glsii{Pure}}}{K_R} }\,\glsi{semEnv})\; \gls{semCont}$ (for some \glsi{Comp}).
-Simplifying this further, motivates the transition for application:
+Simplifying this further motivates the transition for application:
 \begin{align}
   ({\nnsem{\tmLam{\glsi{Var}}{\glsi{Comp}}}{K_R}}\,\glsi{semEnv})\; ({\nnsem{\glsii{Pure}}{K_R}}\,\glsi{semEnv})\; \glsi{semCont} = {\nnsem{\glsi{Comp}}{K_R}}\; (\glsi{semEnv} ,\, {\nnsem{\glsii{Pure}}{K_R}}\,\glsi{semEnv})\; \glsi{semCont}
 \end{align}
