@@ -159,8 +159,21 @@ Stacks (denoted by \glsi{Stack}) are, intuitively speaking, lists of environment
 We will come back to stacks later in this section \gf{(remember to come back to this!)}.
 
 The states of the abstract machine are either a machine value together with a stack \STATEV{\glsi{MVal}}{\glsi{Stack}} or a computation in an environment and a stack \STATE{\glsi{MEnv}}{\glsi{Comp}}{\glsi{Stack}} (\Cref{fig:cstate-intro}).
+
+Machine values, environments, stacks and states are essentially just a \emph{syntactic layer} on top of the CPS semantics of the inception calculus.
+Their semantics, given in \Cref{fig:machine-sem}, can almost directly be read off the CPS semantics itself.
 The transitions of the machine are given in \Cref{fig:transitions}.
-We now explain how each of them is motivated by the CPS semantics from \Cref{fig:cps}.
+We now explain how each of them is motivated by the CPS semantics from \Cref{fig:cps}.\newline
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% PM
+The transition for \gls{PmOp} \gf{(see comment on pm above)} can, given the semantics of its source and target states, be seen as a directed version of the semantic equation from \Cref{fig:cps}.
+% APP
+In the case of $\cJudge{\glsi{Ctx}}{\tmApp{{\glsi{Pure}}}{{\glsii{Pure}}}}{\glsi{Type}}$, we know that since ${\glsi{Pure}}$ is of function type, $({\nnsem{ {\glsi{Pure}} }{K_R} }\,\glsi{semEnv})\; ({\nnsem{{\glsii{Pure}}}{K_R} }\,\glsi{semEnv})\; \gls{semCont}$ will simplify to $({\nnsem {\tmLam{\glsi{Var}}{\glsi{Comp}}}{K_R} }\,\glsi{semEnv})\; ({ \nnsem{{\glsii{Pure}}}{K_R} }\,\glsi{semEnv})\; \gls{semCont}$ (for some \glsi{Comp}).
+Simplifying this further, motivates the transition for application:
+\begin{align}
+  ({\nnsem{\tmLam{\glsi{Var}}{\glsi{Comp}}}{K_R}}\,\glsi{semEnv})\; ({\nnsem{\glsii{Pure}}{K_R}}\,\glsi{semEnv})\; \glsi{semCont} = {\nnsem{\glsi{Comp}}{K_R}}\; (\glsi{semEnv} ,\, {\nnsem{\glsii{Pure}}{K_R}}\,\glsi{semEnv})\; \glsi{semCont}
+\end{align}
 
 \gfnote{ \dots writing in progress \dots }
 
