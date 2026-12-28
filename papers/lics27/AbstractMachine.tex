@@ -108,17 +108,20 @@
 \label{fig:cstate-intro}
 \end{figure}
 
-The interpretation of $\cJudge{\glsi{Ctx}}{\glsi{Comp}}{\glsi{Type}}$ in ${\gls{semCat}}$ has the following form \gf{(fix this category at the beginning of this section)}:
+The abstract machine presented in this section is parametrised by a type \glsi{ResultType} (the overall result type) and its semantics is additionally parametrised by a bicartesian closed \gf{(correct this)} category ${\gls{semCat}}$ and a \emph{top-level continuation $\glsi{InitialCont} \colon \nnsem{\glsi{ResultType}}{K_R} \to \glsi{ResultObj}$}.
+We fix all three of these parameters for the rest of this section.
+\gf{(Fix also the model for data parameters.)}
 
+The interpretation of $\cJudge{\glsi{Ctx}}{\glsi{Comp}}{\glsi{Type}}$ in ${\gls{semCat}}$ has the following form:
+%
 \begin{align}
   \Tsem{\glsi{Ctx}} \xrightarrow{\Tsem{\glsi{Comp}}} \contMonad{V} \Tsem{\glsi{Type}} \;\;&=\;\; \Tsem{\glsi{Ctx}} \xrightarrow{\Tsem{\glsi{Comp}}} (\Tsem{\glsi{Type}} \to V) \to V
 \end{align}
 
 We can think of the morphism $\Tsem{\glsi{Comp}}$ as a function taking an argument $\gls{semEnv} : \gls{cccTerminal} \to \Tsem{\glsi{Comp}}$ and returning a morphism $(\Tsem{\glsi{Type}} \to \V) \to \V$.
 For each \gls{semEnv}, we can think of the morphism $\Tsem{\glsi{Comp}} \, \gls{semEnv}$ again as a function that takes another function $\gls{semCont} : \Tsem{\glsi{Type}} \to \V$ (\ie, a continuation) as an argument.
-We will think of \gls{semEnv} as the \emph{interpretation of} what we will call an \emph{environment}, and of \gls{semCont} as the \emph{interpretation of} what we will call a \emph{stack}.
+We will think of \gls{semEnv} as the \emph{interpretation of} what we will call an \emph{environment}, and of \gls{semCont} as the \emph{interpretation of} what we will call a \emph{continuation stack} (or just \emph{stack}).
 The terminology already foreshadows the shape that environments and stacks will take, but this shape is entirely motivated by the semantics.
-\gfnote{\dots mention somewhere that the machine is parametrised by an overall return type \dots}
    
 \Cref{fig:cps} shows the CPS translation of the terms of the inception calculus applied to arguments \gls{semEnv} and \gls{semCont}.
 The interpretations of pure terms and computations are inductively defined on their structure, so that given any concrete terms we need to unravel the interpretations until we hit a base case.
@@ -135,8 +138,8 @@ Hence `simplifying everything away' that is not a term seems to be a sensible pa
 
 Continuing with this example, we can now ask ourselves, what the right representation of environments in the abstract machine should be.
 The expression $\big( \gls{semEnv} ,\, \glsi{proj} (\Tsem{ \glsi{Pure} }\, \gls{semEnv}),\, \glsii{proj} (\Tsem{ \glsi{Pure} }\, \gls{Env}) \big)$ will eventually simplify to $\big( \gls{semEnv} ,\, (\Tsem{ {\glsi{Pure}}_1 }\, \gls{Env}),\, (\Tsem{ {\glsi{Pure}}_2 }\, \gls{semEnv}) \big)$ for some ${\glsi{Pure}}_1$ and ${\glsi{Pure}}_2$.
-We see that environments contain a number of entries, each corresponding to a type in the context of a term, but there is not a unique obvious choice for representing environments in the abstract machine.
-The abstract machine presented in this paper encodes environments as lists of \emph{machine values}, i.e.\ context-independent, fully-evaluated pure terms.
+We see that environments would contain a number of entries, each corresponding to a type in the context of a term, but there is not a unique obvious choice for representing environments in the abstract machine.
+The abstract machine presented in this paper encodes environments (\Cref{fig:menv-intro}) as lists of \emph{machine values}, i.e.\ context-independent, fully-evaluated pure terms (\Cref{fig:mval-intro}).
 This approach will allow us both to formalise states and transitions of the abstract machine in a concise manner, and to prove termination of the machine using a standard logical relations proof.
 The abstract machine as well as proofs of its soundness and adaquacy are formalised in Agda.
 
@@ -147,6 +150,10 @@ We denote the machine value in an environment \glsi{MEnv} corresponding to a var
 We regard the process of \emph{evaluating} value terms to machine values as self-contained and independent from the abstract machine.
 We denote the machine value resulting from evaluating a value \glsi{Pure} in an environment \glsi{MEnv} by \evalFunc{\glsi{MEnv}}{\glsi{Pure}}.
 
+Generic machine values are denoted by bold face letters \glsi{MVal} and \glsii{MVal}.
+There is a machine value \glsi{MValUnit} for the unit type and machine values \mvalDat{\glsi{data}}, \mvalPair{\glsi{MVal}}{\glsii{MVal}}, \mvalInl{\glsi{MVal}} and \mvalInr{\glsi{MVal}} that arise from closing an (open) value \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\glsi{Type}} with an environment \menvJudge{\glsi{Ctx}}{\glsi{MEnv}}.
+Furthermore, there are \emph{closures} \mvalClo{\glsi{MEnv}}{\glsi{Var}}{\glsi{Comp}} that postpone closing a function \pJudge{\glsi{Ctx}}{\tmLam{\glsi{Var}}{\glsi{Comp}}}{\tyArrow{\glsi{Type}}{\glsii{Type}}} in an environment \menvJudge{\glsi{Ctx}}{\glsi{MEnv}} until it is applied to some argument.
+Lastly, the machine value for label types \glsi{LabelType} is \mvalJudge{\jumpMVal{\glsi{MEnv}}{\glsi{Var}}{\glsi{Comp}}{\glsi{Stack}}}{\gls{LabelType}}, postponing the execution of the alternative branch of an inception until it is being recalled.
 
 \gfnote{ \dots writing in progress \dots }
 
