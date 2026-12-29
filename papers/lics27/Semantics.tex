@@ -142,9 +142,14 @@ $X\times Y$.
 %
 $\begin{array}{ll} \mathrm{(substitution)} \\ \qquad p\colon P , h\colon A^P
   \vdash {\inc} \big(\, \lambda\,{\ell\colon L}.\ {\rec}(\ell,p) \,,\, h
-  \,\big) = h(p) \colon A & \qquad \begin{array}{c}\xymatrix{ P\times A^P
-      \ar[d]_-{\lambda'({\rec})\times{\id}} \ar[dr]^-{{\ev}} \\ A^L \times A^P
-      \ar[r]_-{{\inc}} & A }\end{array} \end{array}$
+  \,\big) = h(p) \colon A & \qquad \begin{array}{c}
+\!\!\!\!\!\!\!\!
+\xymatrix@C20pt{ 
+  P\times A^P \ar[d]_-{\lambda'({\rec})\times{\id}} \ar[r]|-\iso
+  & A^P \times A \ar[d]^-{{\ev}}
+  \\ 
+  A^L \times A^P \ar[r]_-{{\inc}} & A }\end{array} 
+\end{array}$
 %
 \\
 %
@@ -188,14 +193,14 @@ $\begin{array}{l} \mathrm{(associativity)} \\[1mm] \qquad f\colon (A^L\times
   algebras \ldots 
 }
 
-\begin{example}
+\begin{example} \label{InceptionAlgebraExamples}
 \begin{enumerate}
 \item 
   In a cartesian category with initial object $0$, $(0,0)$-inception
   algebras are pointed objects.  
-\item
+\item \label{InceptionAlgebraPresheafExample}
   In the presheaf model of abstract syntax with variable binding $\Set^\F$, 
-  $(\yon(1),1)$-inception algebras are equivalently substitution
+  $(\yon1,1)$-inception algebras are equivalently substitution
   algebras~\cite[Definition~3.1]{fioreAbstractSyntaxVariable1999}.
 \end{enumerate}
 \end{example}
@@ -485,4 +490,14 @@ In this context, the inception calculus has the categorical semantics given in
 
 }
 
+As a first application of the categorical semantics, we have the following.
+
+\begin{proposition}
+There is no closed computation term of type $\gls{LabelType}$.
+\end{proposition}
+\begin{proof}[Proof (indication).]
+Because in the model of 
+Example~\ref{InceptionAlgebraExamples}(\ref{InceptionAlgebraPresheafExample})
+$T_{(\yon1,1)}(\yon1)$ has no global element.
+\end{proof}
 

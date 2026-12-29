@@ -92,13 +92,67 @@ internal language:
     \,\colon R
 \end{align*}
 Thus, the resulting interpretation is that given in \Cref{fig:cps-inceptions}.
-Note that, in fact, this is available for every bicartesian closed category.
 
 \begin{figure}[!htb]
 \hrule
 
 \begin{subfigure}{0.97\linewidth}
 \[\begin{array}{l}
+\Tsem{ \pJudge{{\glsi{Var}}_1 \colon {\glsi{Type}}_1 \ctxCons \ldots \ctxCons
+      {\glsi{Var}}_n \colon {\glsi{Type}}_n}{{\glsi{Var}}_i}{{\glsi{Type}}_i} }
+(\rho_1,\ldots,\rho_n)
+\,=\,
+\rho_i
+%
+\\[2mm]
+%
+\Tsem{ 
+  \pJudge
+    {\glsi{Ctx}}
+    {\tmLam{\glsi{Var}}{\glsi{Comp}}}
+    {\tyArrow{\glsi{Type}}
+    {\glsii{Type}}} 
+}\; \rho
+\,=\,
+\lambda v:\sem{X}.\,
+\Tsem{ \glsi{Ctx} \ctxCons \glsi{Var} \colon \glsi{Type}
+\mathbin{\glsi{CompJudge}} \glsi{Comp} \colon {\glsii{Type}} }\;(\rho,v)
+%
+\\[2mm]
+%
+\Tsem{ \pJudge{\glsi{Ctx}}{\gls{UnitTerm}}{\gls{UnitType}} } \; \rho
+\,=\,
+!
+%
+\\[2mm]
+%
+\Tsem{ \pJudge{\glsi{Ctx}}{\tmPair{V}{W}}{\tyProd{\glsi{Type}}{\glsii{Type}}} }
+\;\rho
+\,=\,
+\cccPairing 
+  { \Tsem{ \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\glsi{Type}} } \; \rho }
+  { \Tsem{ \pJudge{\glsi{Ctx}}{\glsii{Pure}}{\glsii{Type}} } \; \rho }
+%    
+\\[2mm]
+%
+\Tsem{ 
+\pJudge{\glsi{Ctx}}{\tmInl[\glsii{Type}]{V}}{\tySum{\glsi{Type}}{\glsii{Type}}} 
+}
+\,=\,
+{\glsi{inl}}_{\Tsem{X},\Tsem{\glsii{Type}}}
+\big({\Tsem{ \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\glsi{Type}}} }\;\rho\big)
+%
+\\[2mm]
+%
+\Tsem{ 
+\pJudge{\glsi{Ctx}}{\tmInr[\glsi{Type}]{V}}{\tySum{\glsi{Type}}{\glsii{Type}}} 
+}
+\,=\,
+{\glsi{inr}}_{\Tsem{\glsi{Type}},\Tsem{Y}} 
+\big( \Tsem{ \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\glsi{Type}} } \; \rho \big)
+%
+\\[4mm]
+%
 \nnsem{
   \cJudge{\glsi{Ctx}}{\tmReturn{\glsi{Pure}}}{\glsi{Type}}
 }{\K_R} \; \glsi{semEnv} \; \glsi{semCont}
@@ -115,9 +169,9 @@ Note that, in fact, this is available for every bicartesian closed category.
   \nnsem{ \cJudge{\glsi{Ctx}}{\glsi{Comp}}{\glsii{Type}}}{\K_R}
   \; \glsi{semEnv} \; 
 \big(\, 
-  \lambda \glsi{semVar}\colon\nnsem{\glsii{Type}}{\K_R}.\, 
+  \lambda v\colon\nnsem{\glsii{Type}}{\K_R}.\, 
     \nnsem{\cJudge{\glsi{Ctx} \ctxCons \glsii{Var}\colon \glsii{Type}}{\glsii{Comp}}{\glsi{Type}}}{\K_R} 
-    \; (\glsi{semEnv},\glsi{semVar})\; \glsi{semCont} 
+    \; (\glsi{semEnv},v)\; \glsi{semCont} 
 \,\big)
 %
 \\[2mm]
@@ -215,3 +269,14 @@ Note that, in fact, this is available for every bicartesian closed category.
 \vspace*{4mm}\hrule
 \end{figure}
 
+As an important application of the CPS semantics, the following will play a
+central role in the development of an abstract machine for the inception
+calculus seen as a programming language that we will put forward in the next
+section.
+
+\begin{remark}
+Note that, in fact, the CPS semantics is available for every bicartesian
+closed category.  In particular, it is so for the syntactic model,~\ie,~the
+simply typed lambda calculus with products and sums, in which case it becomes
+a syntactic CPS translation.
+\end{remark}
