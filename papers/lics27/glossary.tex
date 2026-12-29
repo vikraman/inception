@@ -57,7 +57,7 @@
 
 \glsxtrnewsymbol[type=theme-syntax, description={Branch operator}]{SubOp}{\textsf{sub}}
 
-\glsxtrnewsymbol[type=theme-syntax, description={Inception operator}]{IncOp}{\textsf{inc}}
+\glsxtrnewsymbol[type=theme-syntax, description={Inception operator}, user1={\textsf{inc}}]{IncOp}{\textsf{inc}}
 
 \glsxtrnewsymbol[type=theme-syntax, description={Pattern match},user1={\ensuremath{\mathsf{pm}}},user2={\ensuremath{\mathsf{as}}}]{PmOp}{\ensuremath{\mathsf{pm}\; V \;\mathsf{as}\; (x, y).\,M}}
 
@@ -86,7 +86,7 @@
 
 \newglossary[ilg]{theme-typing}{tpi}{tpo}{Typing}
 
-\glsxtrnewsymbol[type=theme-typing, description={Result Type},user1={\ensuremath{\mathscr{R}}}]{ResultType}{\ensuremath{\mathscr{R}}}
+\glsxtrnewsymbol[type=theme-typing, description={Result type},user1={\ensuremath{\mathscr{R}}}]{ResultType}{\ensuremath{\mathscr{R}}}
 
 \glsxtrnewsymbol[type=theme-typing, description={Context},user1={\ensuremath{\Gamma}},user2={\ensuremath{\Delta}},user3={\ensuremath{\Psi}}]{Ctx}{\ensuremath{\Gamma, \Delta, \Psi}}
 
@@ -265,9 +265,15 @@
 
 \glsxtrnewsymbol[description={Initial continuation},user1={\ensuremath{k_0}}]{InitialCont}{\ensuremath{k_0}}
 
-\glsxtrnewsymbol[type=theme-typing, description={Result object},user1={\ensuremath{R}}]{ResultObj}{\ensuremath{R}}
+\glsxtrnewsymbol[description={Result object},user1={\ensuremath{R}}]{ResultObj}{\ensuremath{R}}
 
-\glsxtrnewsymbol[type=theme-typing, description={Result object},user1={\ensuremath{P}}]{ParamObj}{\ensuremath{P}}
+\glsxtrnewsymbol[description={Object for data parameter},user1={\ensuremath{P}}]{ParamObj}{\ensuremath{P}}
+
+\glsxtrnewsymbol[description={Model},user1={\ensuremath{\mathcal{M}}}]{Model}{\ensuremath{\mathcal{M}}}
+
+\glsxtrnewsymbol[description={Interpretation},user1={\ensuremath{\mathcal{I}}}]{Int}{\ensuremath{\mathcal{I}}}
+
+\glsxtrnewsymbol[description={Interpretation of an operator on data},user1={\ensuremath{\llbracket}},user2={\ensuremath{\rrbracket}},user3={\ensuremath{\llbracket\_\rrbracket}}]{intOp}{\ensuremath{\llbracket o \rrbracket}}
 
 \glsxtrnewsymbol[description={Variable presheaf $Y(1) \in {\textsf{Set}}^{\glspt{CatOfCtx}}$}]{VarPresheaf}{\ensuremath{L}}
 

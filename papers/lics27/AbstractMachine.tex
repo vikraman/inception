@@ -108,11 +108,10 @@
 \label{fig:cstate-intro}
 \end{figure}
 
-The abstract machine presented in this section is parametrised by a type \glsi{ResultType} (the overall result type) and its semantics is additionally parametrised by a bicartesian closed category ${\gls{semCat}}$ and a \emph{top-level continuation $\glsi{InitialCont} \colon \nnsem{\glsi{ResultType}}{K_R} \to \glsi{ResultObj}$}.
-We fix all three of these parameters for the rest of this section.
-\gf{(Fix also the model for data parameters.)}
+The abstract machine presented in this section is parametrised by a type \glsi{ResultType} (the overall result type) and its semantics is additionally parametrised by a bicartesian closed category ${\gls{semCat}}$ with a distinguished object \gls{ResultObj}, a morphism $\glsi{InitialCont} \colon \nnsem{\glsi{ResultType}}{K_R} \to \glsi{ResultObj}$ (the \emph{top-level continuation}), and an \emph{interpretation} $\glsi{Int} = (\gls{ParamObj}, \glsiii{intOp})$, where $\glsi{ParamObj} =\ \nnsem{ \gls{ParamType} }{\K_R}$ and $\glsiii{intOp} = {\{\glsi{intOp} \gls{op} \glsii{intOp}\}}_{\gls{op} \in \gls{Ops}}$ a family of morphisms $\glsi{intOp} \gls{op} \glsii{intOp} \colon {\gls{ParamObj}}^{\opArity{\gls{op}}} \to \gls{ParamObj}$ \gf{(TODO: say how to interpret parameter variables in CPS section)}.
+We fix all of these parameters for the rest of this section.
 
-The interpretation of $\cJudge{\glsi{Ctx}}{\glsi{Comp}}{\glsi{Type}}$ in ${\gls{semCat}}$ has the following form:
+The CPS interpretation of $\cJudge{\glsi{Ctx}}{\glsi{Comp}}{\glsi{Type}}$ in ${\gls{semCat}}$ has the following form:
 %
 \begin{align}
   \Tsem{\glsi{Ctx}} \xrightarrow{\Tsem{\glsi{Comp}}} \contMonad{V} \Tsem{\glsi{Type}} \;\;&=\;\; \Tsem{\glsi{Ctx}} \xrightarrow{\Tsem{\glsi{Comp}}} (\Tsem{\glsi{Type}} \to V) \to V
@@ -234,13 +233,46 @@ This corresponds to a transition from
 \begin{align}
   \STATE{{\glsiii{MEnv}}_2}{\tmReturn{{\glsi{Pure}}_2}}{\stackPush{\glsii{MEnv}}{\glsi{Var}}{\glsii{Comp}}{\gls{Stack}}}
 \end{align}
-to $\STATEV{{\glsi{MVal}}}{\stackPush{\glsii{MEnv}}{\glsi{Var}}{\glsii{Comp}}{\gls{Stack}}}$ and then to $\STATE{{\glsii{MEnv}} \menvCons[\glsi{Var}]{{\glsi{MVal}}}}{\glsii{Comp}}{\gls{Stack}}$.
+to $\STATEV{{\glsi{MVal}}}{\stackPush{\glsii{MEnv}}{\glsi{Var}}{\glsii{Comp}}{\gls{Stack}}}$ and then to $\STATE{{\glsii{MEnv}} \menvCons[\glsi{Var}]{{\glsi{MVal}}}}{\glsii{Comp}}{\gls{Stack}}$.\newline
 
-Finally, the transitions \gls{inc-trans} and \gls{rec-trans} can also be understood in terms of their interaction with each other \gf{\dots}.
+% INC & REC
+Finally, the transitions \gls{inc-trans} and \gls{rec-trans} can also be understood in terms of their interaction with each other.
+Just as in the case of stacks, we can regard \jumpMVal{\glsi{MEnv}}{\glsii{Var}}{\glsii{Comp}}{\glsi{Stack}} as \emph{syntax} for its own interpretation (\cf~\Cref{fig:mval-sem}) \gf{(TODO: use the same letters in CPS semantics and machine semantics)}:
+\begin{align}
+  \lambda \glsi{semParam} \colon \glsi{ParamObj}.\
+    \nnsem{\cJudge{{\glsi{Ctx}} \ctxCons \y\colon\gls{ParamType}}{\glsii{Comp}}{\X}}{\K_R}\;(\nnsem{\glsi{MEnv}}{K_R},\glsi{semParam})\;\glsi{semCont}
+\end{align}
+From this viewpoint the \gls{inc-trans} transition is also just a directed version of the CPS semantics for \glsi{IncOp}.
+To understand the origin of the \gls{rec-trans} transition, we need to look at the CPS equation for a term \cJudge{\glsi{Ctx}}{\tmRec{\glsi{Pure}}{\glsii{Pure}}}{\glsi{Type}} in an environment \menvJudge{\glsi{Ctx}}{\glsi{MEnv}} as given below:
+\begin{align}
+\nnsem{ 
+   \cJudge{\glsi{Ctx}}{\tmRec{\glsi{Pure}}{\glsii{Pure}}}{\glsi{Type}}
+}{\K_R}
+\; \nnsem{\menvJudge{\glsi{Ctx}}{\glsi{MEnv}}}{K_R} \;\glsi{semCont} \,
+=\ 
+\nnsem{\pJudge{\glsi{Ctx}}{\glsi{Pure}}{\gls{LabelType}} }{\K_R}
+\; \nnsem{\menvJudge{\glsi{Ctx}}{\glsi{MEnv}}}{K_R} \;
+\big(\,
+\nnsem{\pJudge{\glsi{Ctx}}{\glsii{Pure}}{\gls{ParamType}} }{\K_R}
+\; \nnsem{\menvJudge{\glsi{Ctx}}{\glsi{MEnv}}}{K_R}
+\,\big)
+\end{align}
+The value $\pJudge{\glsi{Ctx}}{\glsi{Pure}}{\gls{LabelType}}$ in the environment \menvJudge{\glsi{Ctx}}{\glsi{MEnv}} can be simplified to a variable pointing to a jump point $\jumpMVal{\glsii{MEnv}}{\glsi{Var}}{\glsi{Comp}}{{\glsi{Stack}}_1}$.
+Then $\nnsem{\pJudge{\glsi{Ctx}}{\glsi{Pure}}{\gls{LabelType}} }{\K_R} \; \nnsem{\menvJudge{\glsi{Ctx}}{\glsi{MEnv}}}{K_R}$ corresponds to a lookup of that jump point, which (as discussed in the case of \gls{inc-trans}) is interpreted as the expression
+\begin{align}
+  \lambda \glsi{semParam} \colon \glsi{ParamObj}.\nnsem{\cJudge{{\glsi{Ctx}} \ctxCons \y\colon\gls{ParamType}}{\glsi{Comp}}{\X}}{\K_R}\;(\nnsem{\glsii{MEnv}}{K_R},\glsi{semParam})\;\nnsem{{\glsi{Stack}}_1}{K_R}.
+\end{align}
+Applying this lambda expression to $\nnsem{\pJudge{\glsi{Ctx}}{\glsii{Pure}}{\gls{ParamType}} }{\K_R} \; \nnsem{\menvJudge{\glsi{Ctx}}{\glsi{MEnv}}}{K_R}$, gives us
+\begin{align}
+  \nnsem{\cJudge{{\glsi{Ctx}} \ctxCons \y\colon\gls{ParamType}}{\glsi{Comp}}{\X}}{\K_R}\;(\nnsem{\glsii{MEnv}}{K_R}, \nnsem{\pJudge{\glsi{Ctx}}{\glsii{Pure}}{\gls{ParamType}} }{\K_R} \; \nnsem{\menvJudge{\glsi{Ctx}}{\glsi{MEnv}}}{K_R})\;\nnsem{{\glsi{Stack}}_1}{K_R},
+\end{align}
+which is exactly the interpretation of the state that \gls{rec-trans} jumps to.
 
 %%%%%%
 
-\gfnote{ \dots writing in progress \dots }
+\gfnote{ TODO: give semantics of lookup and eval functions \dots }
+
+\gfnote{ TODO: add example \dots }
 
 
 \clearpage
@@ -410,7 +442,7 @@ Finally, the transitions \gls{inc-trans} and \gls{rec-trans} can also be underst
           \cccPairing{\Esem{\menvJudge{\glsi{Ctx}}{\glsi{MEnv}}}}{\glsi{semVar}}\,
           \Ksem{\stackJudge[\gls{ResultType}]{\glsi{Stack}}{\glsi{Type}}}
     \end{align*}
-    \caption{Machine values}
+    \caption{Machine values}\label{fig:mval-sem}
   \end{subfigure}
 
   \begin{subfigure}{0.97\linewidth}
