@@ -10,16 +10,16 @@
 
   % sym
   \inferrule
-    { \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_1}{\glsi{Type}}\\
-      \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_2}{\glsi{Type}}\\
+    { %\pJudge{\glsi{Ctx}}{{\glsi{Pure}}_1}{\glsi{Type}}\\
+      %\pJudge{\glsi{Ctx}}{{\glsi{Pure}}_2}{\glsi{Type}}\\
       \eqPure{\glsi{Ctx}}{{\glsi{Pure}}_1}{{\glsi{Pure}}_2}{\glsi{Type}} }
     { \eqPure{\glsi{Ctx}}{{\glsi{Pure}}_2}{{\glsi{Pure}}_1}{\glsi{Type}} }
 
   % trans
   \inferrule
-    { \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_1}{\glsi{Type}}\\
-      \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_2}{\glsi{Type}}\\
-      \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_3}{\glsi{Type}}\\
+    { %\pJudge{\glsi{Ctx}}{{\glsi{Pure}}_1}{\glsi{Type}}\\
+      %\pJudge{\glsi{Ctx}}{{\glsi{Pure}}_2}{\glsi{Type}}\\
+      %\pJudge{\glsi{Ctx}}{{\glsi{Pure}}_3}{\glsi{Type}}\\
       \eqPure{\glsi{Ctx}}{{\glsi{Pure}}_1}{{\glsi{Pure}}_2}{\glsi{Type}}\\
       \eqPure{\glsi{Ctx}}{{\glsi{Pure}}_2}{{\glsi{Pure}}_3}{\glsi{Type}} }
     { \eqPure{\glsi{Ctx}}{{\glsi{Pure}}_1}{{\glsi{Pure}}_3}{\glsi{Type}} }
@@ -31,16 +31,16 @@
 
   % sym
   \inferrule
-    { \cJudge{\glsi{Ctx}}{{\glsi{Comp}}_1}{\glsi{Type}}\\
-      \cJudge{\glsi{Ctx}}{{\glsi{Comp}}_2}{\glsi{Type}}\\
+    { %\cJudge{\glsi{Ctx}}{{\glsi{Comp}}_1}{\glsi{Type}}\\
+      %\cJudge{\glsi{Ctx}}{{\glsi{Comp}}_2}{\glsi{Type}}\\
       \eqComp{\glsi{Ctx}}{{\glsi{Comp}}_1}{{\glsi{Comp}}_2}{\glsi{Type}} }
     { \eqComp{\glsi{Ctx}}{{\glsi{Comp}}_2}{{\glsi{Comp}}_1}{\glsi{Type}} }
 
   % trans
   \inferrule
-    { \cJudge{\glsi{Ctx}}{{\glsi{Comp}}_1}{\glsi{Type}}\\
-      \cJudge{\glsi{Ctx}}{{\glsi{Comp}}_2}{\glsi{Type}}\\
-      \cJudge{\glsi{Ctx}}{{\glsi{Comp}}_3}{\glsi{Type}}\\
+    { %\cJudge{\glsi{Ctx}}{{\glsi{Comp}}_1}{\glsi{Type}}\qquad
+      %\cJudge{\glsi{Ctx}}{{\glsi{Comp}}_2}{\glsi{Type}}\qquad
+      %\cJudge{\glsi{Ctx}}{{\glsi{Comp}}_3}{\glsi{Type}}\\
       \eqComp{\glsi{Ctx}}{{\glsi{Comp}}_1}{{\glsi{Comp}}_2}{\glsi{Type}}\\
       \eqComp{\glsi{Ctx}}{{\glsi{Comp}}_2}{{\glsi{Comp}}_3}{\glsi{Type}} }
     { \eqComp{\glsi{Ctx}}{{\glsi{Comp}}_1}{{\glsi{Comp}}_3}{\glsi{Type}} }
@@ -132,79 +132,160 @@
   \begin{subfigure}{0.99\linewidth}
   \begin{mathpar}
   \inferrule
-    { \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}{{\glsi{Comp}}_1}{\glsii{Type}}\\
-      \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}{{\glsi{Comp}}_2}{\glsii{Type}} }
-    { \eqPure{\glsi{Ctx}}{\tmLam{\glsi{Var}}{{\glsi{Comp}}_1}}{\tmLam{\glsi{Var}}{{\glsi{Comp}}_2}}{\tyArrow{\glsi{Type}}{\glsii{Type}}} }
+    { \eqComp
+        {\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}
+        {{\glsi{Comp}}_1}
+        {{\glsi{Comp}}_2}
+        {\glsii{Type}}
+      }
+    { \eqPure
+        {\glsi{Ctx}}
+        {\tmLam{\glsi{Var}}{{\glsi{Comp}}_1}}
+        {\tmLam{\glsi{Var}}{{\glsi{Comp}}_2}}
+        {\tyArrow{\glsi{Type}}{\glsii{Type}}} 
+      }
 
   \inferrule
-    { \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_1}{\glsi{Type}}\\
-      \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_2}{\glsi{Type}}\\
-      \pJudge{\glsi{Ctx}}{{\glsii{Pure}}_1}{\glsii{Type}}\\
-      \pJudge{\glsi{Ctx}}{{\glsii{Pure}}_2}{\glsii{Type}} }
-    { \eqPure{\glsi{Ctx}}{\tmPair{{\glsi{Pure}}_1}{{\glsii{Pure}}_1}}{\tmPair{{\glsi{Pure}}_2}{{\glsii{Pure}}_2}}{\tyProd{\glsi{Type}}{\glsii{Type}}} }
+    { \eqPure
+        {\glsi{Ctx}}
+        {{\glsi{Pure}}_1}
+        {{\glsi{Pure}}_2}
+        {\glsi{Type}}\\
+      \eqPure
+        {\glsi{Ctx}}
+        {{\glsii{Pure}}_1}
+        {{\glsii{Pure}}_2}
+        {\glsii{Type}}
+      }
+    { \eqPure
+        {\glsi{Ctx}}
+        {\tmPair{{\glsi{Pure}}_1}{{\glsii{Pure}}_1}}
+        {\tmPair{{\glsi{Pure}}_2}{{\glsii{Pure}}_2}}
+        {\tyProd{\glsi{Type}}{\glsii{Type}}} 
+      }
 
   \inferrule
-    { \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_1}{\glsi{Type}}\\
-      \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_2}{\glsi{Type}} }
-    { \eqPure{\glsi{Ctx}}{\tmInl[{\glsii{Type}}]{{\glsi{Pure}}_1}}{\tmInl[{\glsii{Type}}]{{\glsi{Pure}}_2}}{\tySum{\glsi{Type}}{\glsii{Type}}} }
+    { \eqPure {\glsi{Ctx}} {{\glsi{Pure}}_1} {{\glsi{Pure}}_2} {\glsi{Type}}
+      }
+    { \eqPure
+        {\glsi{Ctx}}
+        {\tmInl[{\glsii{Type}}]{{\glsi{Pure}}_1}}
+        {\tmInl[{\glsii{Type}}]{{\glsi{Pure}}_2}}
+        {\tySum{\glsi{Type}}{\glsii{Type}}} 
+      }
 
   \inferrule
-    { \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_1}{\glsii{Type}}\\
-      \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_2}{\glsii{Type}} }
-    { \eqPure{\glsi{Ctx}}{\tmInr[{\glsi{Type}}]{{\glsi{Pure}}_1}}{\tmInr[{\glsi{Type}}]{{\glsi{Pure}}_2}}{\tySum{\glsi{Type}}{\glsii{Type}}} }
+    { \eqPure {\glsi{Ctx}} {{\glsi{Pure}}_1} {{\glsi{Pure}}_2} {\glsii{Type}} }
+    { \eqPure
+        {\glsi{Ctx}}
+        {\tmInr[{\glsi{Type}}]{{\glsi{Pure}}_1}}
+        {\tmInr[{\glsi{Type}}]{{\glsi{Pure}}_2}}
+        {\tySum{\glsi{Type}}{\glsii{Type}}} 
+      }
 
   \inferrule
-    { \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_1}{\glsi{Type}}\\
-      \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_2}{\glsi{Type}} }
-    { \eqComp{\glsi{Ctx}}{\tmReturn{{\glsi{Pure}}_1}}{\tmReturn{{\glsi{Pure}}_2}}{\glsi{Type}} }
+    { \eqPure {\glsi{Ctx}} {{\glsi{Pure}}_1} {{\glsi{Pure}}_2} {\glsi{Type}} }
+    { \eqComp
+        {\glsi{Ctx}}
+        {\tmReturn{{\glsi{Pure}}_1}}
+        {\tmReturn{{\glsi{Pure}}_2}}
+        {\glsi{Type}} 
+      }
 
   \inferrule
-    { \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_1}{\tyProd{\glsi{Type}}{\glsii{Type}}}\\
-      \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_2}{\tyProd{\glsi{Type}}{\glsii{Type}}}\\
-      \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type} \ctxCons \glsii{Var} : \glsii{Type}}{{\glsi{Comp}}_1}{\glsiii{Type}}\\
-      \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type} \ctxCons \glsii{Var} : \glsii{Type}}{{\glsi{Comp}}_2}{\glsiii{Type}} }
-    { \eqComp{\glsi{Ctx}}{\tmPm{{\glsi{Pure}}_1}{\glsi{Var}}{\glsii{Var}}{{\glsi{Comp}}_1}}{\tmPm{{\glsi{Pure}}_2}{\glsi{Var}}{\glsii{Var}}{{\glsi{Comp}}_2}}{\glsiii{Type}} }
+    { \eqPure
+        {\glsi{Ctx}}
+        {{\glsi{Pure}}_1}
+        {{\glsi{Pure}}_2}
+        {\tyProd{\glsi{Type}}
+          {\glsii{Type}}}
+      \\
+      \eqComp
+        {\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type} \ctxCons 
+         \glsii{Var} : \glsii{Type}}
+        {{\glsi{Comp}}_1}
+        {{\glsi{Comp}}_2}
+        {\glsiii{Type}}
+      }
+    { \eqComp
+        {\glsi{Ctx}}
+        {\tmPm{{\glsi{Pure}}_1}{\glsi{Var}}{\glsii{Var}}{{\glsi{Comp}}_1}}
+        {\tmPm{{\glsi{Pure}}_2}{\glsi{Var}}{\glsii{Var}}{{\glsi{Comp}}_2}}
+        {\glsiii{Type}} 
+      }
 
   \inferrule
-    { \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_1}{\tySum{\glsi{Type}}{\glsii{Type}}}\\
-      \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_2}{\tySum{\glsi{Type}}{\glsii{Type}}}\\
-      \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}{{\glsi{Comp}}_1}{\glsiii{Type}}\\
-      \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}{{\glsi{Comp}}_2}{\glsiii{Type}}\\
-      \cJudge{\glsi{Ctx} \ctxCons \glsii{Var} : \glsii{Type}}{{\glsii{Comp}}_1}{\glsiii{Type}}\\
-      \cJudge{\glsi{Ctx} \ctxCons \glsii{Var} : \glsii{Type}}{{\glsii{Comp}}_2}{\glsiii{Type}} }
-    { \eqComp{\glsi{Ctx}}{\tmCase{{\glsi{Pure}}_1}{\glsi{Var}}{{\glsi{Comp}}_1}{\glsii{Var}}{{\glsii{Comp}}_1}}{\tmCase{{\glsi{Pure}}_2}{\glsi{Var}}{{\glsi{Comp}}_2}{\glsii{Var}}{{\glsii{Comp}}_2}}{\glsiii{Type}} }
+    { \eqPure
+        {\glsi{Ctx}}
+        {{\glsi{Pure}}_1}
+        {{\glsi{Pure}}_2}
+        {\tySum{\glsi{Type}}{\glsii{Type}}}
+      \\
+      \eqComp
+        {\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}
+        {{\glsi{Comp}}_1}
+        {{\glsi{Comp}}_2}
+        {\glsiii{Type}}
+        \\
+      \eqComp
+        {\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}
+        {{\glsii{Comp}}_1}
+        {{\glsii{Comp}}_2}
+        {\glsiii{Type}}
+      }
+    { \eqComp
+        {\glsi{Ctx}}
+        {\tmCase {{\glsi{Pure}}_1} 
+           {\glsi{Var}} {{\glsi{Comp}}_1}
+           {\glsii{Var}} {{\glsii{Comp}}_1}
+         }
+        {\tmCase {{\glsi{Pure}}_2}
+           {\glsi{Var}} {{\glsi{Comp}}_2}
+           {\glsii{Var}} {{\glsii{Comp}}_2}
+         }
+        {\glsiii{Type}} 
+      }
 
   \inferrule
-    { \cJudge{\glsi{Ctx}}{{\glsi{Comp}}_1}{\glsi{Type}}\\
-      \cJudge{\glsi{Ctx}}{{\glsi{Comp}}_2}{\glsi{Type}}\\
-      \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}{{\glsii{Comp}}_1}{\glsii{Type}}\\
-      \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}{{\glsii{Comp}}_2}{\glsii{Type}} }
-    { \eqComp{\glsi{Ctx}}{\tmTo{{\glsi{Comp}}_1}{\glsi{Var}}{{\glsii{Comp}}_1}}{\tmTo{{\glsi{Comp}}_2}{\glsi{Var}}{{\glsii{Comp}}_2}}{\glsii{Type}} }
+    { \eqComp {\glsi{Ctx}} {{\glsi{Comp}}_1} {{\glsi{Comp}}_2} {\glsi{Type}}
+      \\
+      \eqComp
+        {\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}
+        {{\glsii{Comp}}_1}
+        {{\glsii{Comp}}_2}
+        {\glsii{Type}}
+      }
+    { \eqComp
+        {\glsi{Ctx}}
+        {\tmTo{{\glsi{Comp}}_1}{\glsi{Var}}{{\glsii{Comp}}_1}}
+        {\tmTo{{\glsi{Comp}}_2}{\glsi{Var}}{{\glsii{Comp}}_2}}
+        {\glsii{Type}} 
+      }
 
   \inferrule
-    { \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_1}{\tyArrow{\glsi{Type}}{\glsii{Type}}}\\
-      \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_2}{\tyArrow{\glsi{Type}}{\glsii{Type}}}\\
-      \pJudge{\glsi{Ctx}}{{\glsii{Pure}}_1}{\glsi{Type}}\\
-      \pJudge{\glsi{Ctx}}{{\glsii{Pure}}_2}{\glsi{Type}} }
-    { \eqComp{\glsi{Ctx}}{\tmApp{{\glsi{Pure}}_1}{{\glsii{Pure}}_1}}{\tmApp{{\glsi{Pure}}_2}{{\glsii{Pure}}_2}}{\glsii{Type}} }
+    { \eqPure
+        {\glsi{Ctx}}
+        {{\glsi{Pure}}_1}
+        {{\glsi{Pure}}_2}
+        {\tyArrow{\glsi{Type}} {\glsii{Type}} }
+      \\
+      \eqPure
+        {\glsi{Ctx}}
+        {{\glsii{Pure}}_1}
+        {{\glsii{Pure}}_2}
+        {\glsi{Type}}
+      }
+    { \eqComp
+        {\glsi{Ctx}}
+        {\tmApp{{\glsi{Pure}}_1}{{\glsii{Pure}}_1}}
+        {\tmApp{{\glsi{Pure}}_2}{{\glsii{Pure}}_2}}
+        {\glsii{Type}} 
+      }
+\end{mathpar}
 
-  \inferrule
-    { \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_1}{\gls{LabelType}}\\
-      \pJudge{\glsi{Ctx}}{{\glsi{Pure}}_2}{\gls{LabelType}}\\
-      \pJudge{\glsi{Ctx}}{{\glsii{Pure}}_1}{\gls{ParamType}}\\
-      \pJudge{\glsi{Ctx}}{{\glsii{Pure}}_2}{\gls{ParamType}} }
-    { \eqComp{\glsi{Ctx}}{\tmRec{{\glsi{Pure}}_1}{{\glsii{Pure}}_1}}{\tmRec{{\glsi{Pure}}_2}{{\glsii{Pure}}_2}}{\glsi{Type}} }
-
-  \inferrule
-    { \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \gls{LabelType}}{{\glsi{Comp}}_1}{\glsi{Type}}\\
-      \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \gls{LabelType}}{{\glsi{Comp}}_2}{\glsi{Type}}\\
-      \cJudge{\glsi{Ctx} \ctxCons \glsii{Var} : \gls{ParamType}}{{\glsii{Comp}}_1}{\glsi{Type}}\\
-      \cJudge{\glsi{Ctx} \ctxCons \glsii{Var} : \gls{ParamType}}{{\glsii{Comp}}_2}{\glsi{Type}} }
-    { \eqComp{\glsi{Ctx}}{\tmInc{\glsi{Var}}{{\glsi{Comp}}_1}{\glsii{Var}}{{\glsii{Comp}}_1}}{\tmInc{\glsi{Var}}{{\glsi{Comp}}_2}{\glsii{Var}}{{\glsii{Comp}}_2}}{\glsi{Type}} }
-  \end{mathpar}
-  \caption{Congruence rules for values and computations}
-  \label{fig:eq-cong}
-  \end{subfigure}
+\caption{Congruence rules for values and computations}
+\label{fig:eq-cong}
+\end{subfigure}
 
 \caption{Equational theory (2/2)}
 \label{fig:eq-part-b}

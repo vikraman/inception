@@ -187,8 +187,45 @@ Similar to \gls{SubOp} and \gls{VarOp} in the substitution calculus (\cf \Cref{s
         {\glsii{Type}}
     }
   \end{mathpar}
-  \caption{Algebraic laws}
+  \caption{Monadic laws}
   \label{fig:inc-eq-alg}
+  \end{subfigure}
+
+  \begin{subfigure}{0.99\linewidth}
+  \begin{mathpar}
+  \inferrule
+    { \eqPure{\glsi{Ctx}}{\glsi{Pure}_1}{\glsi{Pure}_2}{\gls{LabelType}}
+      \\
+      \eqPure{\glsi{Ctx}}{\glsii{Pure}_1}{\glsii{Pure}_2}{\gls{ParamType}}
+      }
+    { \eqComp
+        {\glsi{Ctx}}
+        {\tmRec{{\glsi{Pure}}_1}{{\glsii{Pure}}_1}}
+        {\tmRec{{\glsi{Pure}}_2}{{\glsii{Pure}}_2}}
+        {\glsi{Type}} 
+      }
+
+  \inferrule
+    { \eqComp
+        {\glsi{Ctx} \ctxCons \glsi{Var} : \gls{LabelType}}
+        {{\glsi{Comp}}_1}
+        {{\glsi{Comp}}_2}
+        {\glsi{Type}}
+      \\
+      \eqComp
+        {\glsi{Ctx} \ctxCons \glsii{Var} : \gls{ParamType}}
+        {{\glsii{Comp}}_1}
+        {{\glsii{Comp}}_2}
+        {\glsi{Type}}
+      }
+    { \eqComp
+        {\glsi{Ctx}}
+        {\tmInc{\glsi{Var}}{{\glsi{Comp}}_1}{\glsii{Var}}{{\glsii{Comp}}_1}}
+        {\tmInc{\glsi{Var}}{{\glsi{Comp}}_2}{\glsii{Var}}{{\glsii{Comp}}_2}}
+        {\glsi{Type}} 
+      }
+  \end{mathpar}
+  \caption{Congruence laws}
   \end{subfigure}
 
 \caption{Equational theory}
@@ -207,8 +244,8 @@ Intuitively, these equations can be understood as follows:
   \item Associativity (\Cref{fig:inc-eq-assoc}): When branching inside a default branch into ${\glsi{Comp}}_1$ and ${\glsi{Comp}}_2$ and having a alternative branch \glsii{Comp}, there are four possibilities.
     (1) no jump to \glsii{Comp} happens, (2) a jump from ${\glsi{Comp}}_1$ to \glsii{Comp}, (3) two jumps from ${\glsi{Comp}}_1$ to ${\glsi{Comp}}_2$ to \glsii{Comp} happen, or (4) a jump from ${\glsi{Comp}}_1$ to ${\glsi{Comp}}_2$ happens, but no jump from ${\glsi{Comp}}_2$ to \glsii{Comp}.
     Considering all options, one can see that in each case this is the same as branching into ${\glsi{Comp}}_1$ and \glsii{Comp} on the default branch and into ${\glsi{Comp}}_2$ and \glsii{Comp} on the alternative one.
-  \item Algebraic Law I (\Cref{fig:inc-eq-alg}): Sequencing a jump \tmRec{\glsi{Pure}}{\glsii{Pure}} with another computation \glsi{Comp} is the same as just doing the jump, because \glsi{Comp} is never reached.
-  \item Algebraic Law II (\Cref{fig:inc-eq-alg}): Branching into ${\glsi{Comp}}_1$ and ${\glsi{Comp}}_2$ and then continuing with a computation \glsii{Comp} is the same as continuing with \glsii{Comp} on either branch.
+  \item Monadic Law I (\Cref{fig:inc-eq-alg}): Sequencing a jump \tmRec{\glsi{Pure}}{\glsii{Pure}} with another computation \glsi{Comp} is the same as just doing the jump, because \glsi{Comp} is never reached.
+  \item Monadic Law II (\Cref{fig:inc-eq-alg}): Branching into ${\glsi{Comp}}_1$ and ${\glsi{Comp}}_2$ and then continuing with a computation \glsii{Comp} is the same as continuing with \glsii{Comp} on either branch.
 \end{itemize}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%
