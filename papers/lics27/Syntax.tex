@@ -113,9 +113,19 @@ Similar to \gls{SubOp} and \gls{VarOp} in the substitution calculus (\cf \Cref{s
   \begin{subfigure}{0.99\linewidth}
   \begin{mathpar}
   \inferrule
-    { \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} \colon \gls{LabelType}}{\glsi{Comp}}{\glsi{Type}}\\
-      \pJudge{\glsi{Ctx}}{\glsii{Pure}}{\gls{LabelType}} }
-    {\eqComp{\glsi{Ctx}}{\tmInc{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\tmRec{\glsii{Pure}}{\glsii{Var}}}}{\subst{\glsi{Comp}}{\glsi{Var}}{\glsii{Pure}}}{\glsi{Type}}}
+    { \cJudge
+        {\glsi{Ctx} \ctxCons \glsi{Var} \colon \gls{LabelType}}
+        {\glsi{Comp}}{\glsi{Type}}
+      \\
+      \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\gls{LabelType}} 
+      }
+    { \eqComp
+        {\glsi{Ctx}}
+        {\tmInc{\glsi{Var}}{\glsi{Comp}}
+        {\glsii{Var}}{\tmRec{\glsi{Pure}}{\glsii{Var}}}}
+        {\subst{\glsi{Comp}}{\glsi{Var}}{\glsi{Pure}}}
+        {\glsi{Type}}
+      }
   \end{mathpar}
   \caption{Extensionality}
   \label{fig:inc-eq-ext}
@@ -124,21 +134,21 @@ Similar to \gls{SubOp} and \gls{VarOp} in the substitution calculus (\cf \Cref{s
   \begin{subfigure}{0.99\linewidth}
   \begin{mathpar}
   \inferrule
-  {\Gamma, \x_2 \colon \gls{LabelType}, \x_1\colon \gls{LabelType} 
+  {\Gamma, \x \colon \gls{LabelType}, \x_1\colon \gls{LabelType} 
    \vdash^c \compM_1 \colon \X
    \\
-   \Gamma, \x_2 \colon \gls{LabelType}, \y_1\colon \gls{ParamType} 
+   \Gamma, \x \colon \gls{LabelType}, \y_1\colon \gls{ParamType} 
    \vdash^c \compM_2 \colon \X
    \\
-   \Gamma, \z\colon \gls{ParamType} \vdash^c \compN\colon \X
+   \Gamma, \y\colon \gls{ParamType} \vdash^c \compN\colon \X
    }
    {\eqComp
      {\glsi{Ctx}}
      {
-       \tmInc{x_2}{\tmInc{\x_1}{\compM_1}{\y_1}{\compM_2}}{\z}{\compN}
+       \tmInc{\x}{\tmInc{\x_1}{\compM_1}{\y_1}{\compM_2}}{\y}{\compN}
      }
      {
-       \tmInc{\x_1}{\tmInc{\x_2}{\compM_1}{\z}{\compN}}{\y_1}{\tmInc{\x_2}{\compM_2}{\z}{\compN}}
+       \tmInc{\x_1}{\tmInc{\x}{\compM_1}{\y}{\compN}}{\y_1}{\tmInc{\x}{\compM_2}{\y}{\compN}}
      }
      {\!\X}
    }
