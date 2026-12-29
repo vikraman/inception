@@ -108,7 +108,18 @@
 \label{fig:cstate-intro}
 \end{figure}
 
-The abstract machine presented in this section is parametrised by a type \glsi{ResultType} (the overall result type) and its semantics is additionally parametrised by a bicartesian closed category ${\gls{semCat}}$ with a distinguished object \gls{ResultObj}, a morphism $\glsi{InitialCont} \colon \nnsem{\glsi{ResultType}}{K_R} \to \glsi{ResultObj}$ (the \emph{top-level continuation}), and an \emph{interpretation} $\glsi{Int} = (\gls{ParamObj}, \glsiii{intOp})$, where $\glsi{ParamObj} =\ \nnsem{ \gls{ParamType} }{\K_R}$ and $\glsiii{intOp} = {\{\glsi{intOp} \gls{op} \glsii{intOp}\}}_{\gls{op} \in \gls{Ops}}$ a family of morphisms $\glsi{intOp} \gls{op} \glsii{intOp} \colon {\gls{ParamObj}}^{\opArity{\gls{op}}} \to \gls{ParamObj}$ \gf{(TODO: say how to interpret parameter variables in CPS section)}.
+The abstract machine presented in this section is parametrised by a type
+\glsi{ResultType} (the overall result type) and its semantics is additionally
+parametrised by a bicartesian closed category ${\gls{semCat}}$ with a
+distinguished object \gls{ResultObj}, a morphism $\glsi{InitialCont} \colon
+\nnsem{\glsi{ResultType}}{K_R} \to \glsi{ResultObj}$ (the \emph{top-level
+  continuation}), and an \emph{interpretation} $\glsi{Int} = (\gls{ParamObj},
+\glsiii{intOp})$, where $\glsi{ParamObj} =\ \nnsem{ \gls{ParamType} }{\K_R}$
+and $\glsiii{intOp} = {\{\glsi{intOp} \gls{op} \glsii{intOp}\}}_{\gls{op} \in
+  \gls{Ops}}$ a family of morphisms $\glsi{intOp} \gls{op} \glsii{intOp}
+\colon {\gls{ParamObj}}^{\opArity{\gls{op}}} \to \gls{ParamObj}$. 
+\gf{(TODO: say how to interpret parameter variables in CPS section)}
+\mfnote{will do this in my revision of the CPS section}
 We fix all of these parameters for the rest of this section.
 
 The CPS interpretation of $\cJudge{\glsi{Ctx}}{\glsi{Comp}}{\glsi{Type}}$ in ${\gls{semCat}}$ has the following form:
