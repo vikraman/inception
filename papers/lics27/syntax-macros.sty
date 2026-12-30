@@ -281,8 +281,9 @@
 % new macros - TODO: sort them away
 
 \newcommand{\scriptstrut}{\vrule height 6.5pt depth 2pt width 0pt}
-\newcommand\stacki{\fbox{$\scriptstyle\scriptstrut\lambda w.\, (\llbracket$}\xspace}
-\newcommand\stackii{\fbox{$\scriptstyle\scriptstrut{\rrbracket}^{\gls{sharp}} \,\comp\, \gls{str})\; (\llbracket$}\xspace}
+\newcommand\stacki{\fbox{$\scriptstyle\scriptstrut\lambda w.\, (\llbracket \, \glsi{Ctx} \cdot$}\xspace}
+\newcommand\stackia{\fbox{$\scriptstyle\scriptstrut \shortmapsto \X \,\glsi{CompJudge}$}\xspace}
+\newcommand\stackii{\fbox{$\scriptstyle\scriptstrut :\, \Y\, {\rrbracket}^{\gls{sharp}} \,\comp\, \gls{str})\; (\llbracket$}\xspace}
 \newcommand\stackiii{\fbox{$\scriptstyle\scriptstrut\rrbracket,\, \gls{monadUnit}w)\; \llbracket$}\xspace}
 \newcommand\stackiv{\fbox{$\scriptstyle\scriptstrut\rrbracket$}\xspace}
 

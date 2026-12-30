@@ -198,19 +198,20 @@ Given computations ${\glsi{Comp}}$ and ${\glsii{Comp}}$, a \glsi{MEnv} and some 
 %
 We see that the last argument only depends on ${\glsii{Comp}}$, \glsi{MEnv} and \gls{Stack}.
 As opposed to the case of pattern matching, where we could get rid of the projections \glsi{proj} and \glsii{proj} by evaluating the terms they were applied to, we now need to introduce a new construct to capture the behaviour of the semantic expression.
-To find such a construct which would map to this expression, we can just take a purely syntactic perspective and temporarily introduce symbols \stacki, \stackii, \stackiii and \stackiv to create a construct of the form
+To find such a construct which would map to this expression, we can just take a purely syntactic perspective and temporarily introduce symbols \stacki, \stackia, \stackii, \stackiii and \stackiv to create a construct of the form
 \begin{align}
-  \stacki \; {\glsii{Comp}} \; \stackii \; \glsi{MEnv} \; \stackiii \; \gls{Stack} \; \stackiv
+  \stacki \; {\glsi{Var}} \; \stackia \; {\glsii{Comp}} \; \stackii \; \glsi{MEnv} \; \stackiii \; \gls{Stack} \; \stackiv
 \end{align}
 and with interpretation $\lambda w.\, ({\nnsem{\glsii{Comp}}{K_R}}^{\gls{sharp}} \comp \gls{str})\; (\nnsem{\glsi{MEnv}}{K_R},\, \gls{monadUnit} w)\; \nnsem{\gls{Stack}}{K_R}$.
 We can now introduce the following shorthand for these temporarily introduced symbols:
 \begin{align*}
   \stacki &\quad\mapsto\quad \glsi{StackPush}\\
+  \stackia &\quad\mapsto\quad .\\
   \stackii &\quad\mapsto\quad \glsii{StackPush}\\
   \stackiii &\quad\mapsto\quad \glsiii{StackPush}\\
   \stackiv &\quad\mapsto\quad \quad\quad\quad\quad\text{\emph{(blank space)}}
 \end{align*}
-Using this shorthand, the expression in \eqref{eq:push} becomes $\nnsem{\glsii{Comp}}{K_R} \; \nnsem{\glsi{MEnv}}{K_R} \; \nnsem{\stackPush{\glsi{MEnv}}{\glsi{Var}}{\glsii{Comp}}{\gls{Stack}}}{K_R}$. \gf{(I changed the order of environments and computations in states and on the stack at some point --- I think I should change it back to emphasize the syntactic correspondence to the CPS semantics.)}
+Using this shorthand, the expression in \eqref{eq:push} becomes $\nnsem{\glsii{Comp}}{K_R} \; \nnsem{\glsi{MEnv}}{K_R} \; \nnsem{\stackPush{\glsi{MEnv}}{\glsi{Var}}{\glsii{Comp}}{\gls{Stack}}}{K_R}$. \gf{(I changed the order of environments and computations in states and on the stack at some point --- I think I should change it back to $[x.N, \gamma] :: K$ to emphasize the syntactic correspondence to the CPS semantics and correct this explanation again.)}
 We can also nest several sequencing operators and start observing a pattern:
 \begin{align}
   \nnsem{\tmTo{\tmTo{{\glsi{Comp}}_1}{\glsi{Var}}{{\glsii{Comp}}_2}}{\glsi{Var}}{{\glsi{Comp}}_3}}{K_R}\; \nnsem{\glsi{MEnv}}{K_R}\; \nnsem{\gls{Stack}}{K_R}
