@@ -1,7 +1,66 @@
+We introduce the inception calculus, 
+\cf~\cite{fioreAlgebraicTheoriesControl2014}.
+%
+It is a calculus with computational control effects that, we emphasize, has
+been designed from first principles following the theory of algebraic effects
+of Plotkin and Power~\cite{PlotkinPower}. 
+%
+As such, it extends the base calculus of \Cref{sec:BackgroundEffCalc} with
+computational operators subject to an equational theory that both provides
+their intended behaviour and associated semantics.  These aspects are deferred
+to and consider in detail in \Cref{sec:InceptionCalculusSemantics}.
+%
+Here, instead, we first focus on presenting the type theory with its meaning
+explanations.
+
+The inception calculus is a generalization of the \emph{substitution calculus}
+of Fiore and Staton~\cite{fioreSubstitutionJumpsAlgebraic2014}.  This has
+computational effects $\mathsf{sub}$ and $\mathsf{var}$ that arose from the
+(second-order) equational theory of single-variable substitution of Fiore,
+Plotkin and Turi~\cite[Definition~3.1]{fioreAbstractSyntaxVariable1999}.  A
+computation $\tmSub{\glsi{Var}}{\glsi{Comp}}{\glsii{Comp}}$ introduces a
+possible local branching point labelled \glsi{Var} in scope that the
+computation of $\glsi{Comp}$ may invoke with $\tmVar{\glsi{Var}}$ to abort and
+backtrack the default branch thereby proceeding to jump and start the
+alternative branch with the computation \glsii{Comp}.
+
+Fiore~\cite{fioreAlgebraicTheoriesControl2014}.  generalized substitution
+algebras to inception algebras, giving rise to the inception calculus with
+computational effects 
+\gls{IncOp} and \gls{RecOp}.  %\gls{IncOp}(eption) and \gls{RecOp}(call).  
+In the above vein, a computation
+$\tmInc{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\glsii{Comp}}$ declares a local
+\emph{inception} branching point labelled \glsi{Var} in scope that the
+computation of $\glsi{Comp}$ may \emph{recall} with
+$\tmRec{\glsi{Var}}{\glsi{Pure}}$ to abort and backtrack the default branch
+thereby proceeding to jump and start the alternative branch
+\glsii{Var}.\glsii{Comp} passing data $\glsi{Pure}$ to the parameter
+\glsii{Var}.
+
+The inception calculus is the extension of the base calculus
+(Figures~\ref{fig:base-terms}, \ref{fig:eq-part-a}, and~\ref{fig:eq-part-b})
+with the grammar and typing rules of \Cref{fig:inc-terms} and the equational
+theory of \Cref{fig:inc-eq}.
+%
+To the types of the base calculus we add a type \gls{LabelType} for inceptions
+and a type \gls{ParamType} for data, as well as the aforementioned 
+%operators \gls{IncOp} and \gls{RecOp} for \emph{inception} and \emph{recall}
+computational effects.
+%
+Furthermore, for the purpose of specifying data values, the inception calculus
+is parametrised by a (first-order) algebraic equational presentation
+$(\glsi{Signature}, \glsi{Equations})$, consisting of a signature
+$\glsi{Signature} = (\gls{Ops}, \glsii{arity})$, with set of operators
+\gls{Ops} and arity function $\glsii{arity} \colon \gls{Ops} \to \mathbb{N}$,
+and a set of equations $\glsi{Equations}$ between terms in context generated
+from \glsi{Signature}.
+
 \begin{figure}[!ht]
 \hrule
-
+\vspace*{4mm}%%% HACK !!!
 \begin{subfigure}{0.97\linewidth}
+  \caption{Grammar for types and terms}
+  \vspace*{-4mm}%%% HACK !!!
   \begin{align*}
     \text{Types:} && \glsi{Type}, \glsii{Type}, \glsiii{Type} &:=\;
     \ldots \mid \gls{LabelType} \mid \gls{ParamType}\\
@@ -15,11 +74,13 @@
          \gls{RecOp}_X (\glsi{Pure}, \glsii{Pure}) \mid
          \gls{IncOp}_{\glsi{Type}} (\glsi{Var}.\glsi{Comp}, \glsii{Var}.\glsii{Comp}) 
   \end{align*}
-  \caption{Grammar for types and terms}
   \label{fig:inc-terms-a}
 \end{subfigure}
 
+\vspace*{-2mm}%%% HACK !!!
 \begin{subfigure}{0.95\linewidth}
+  \caption{Typing rules for data and values}
+  \vspace*{-2mm}%%% HACK !!!
   \begin{mathpar}
 
     \inferrule
@@ -39,12 +100,13 @@
        \colon \gls{ParamType}}
 
   \end{mathpar}
-  \caption{Typing %Additional typing 
-    rules for data and values}
   \label{fig:inc-terms-b}
 \end{subfigure}
 
+\vspace*{-2mm}%%% HACK !!!
 \begin{subfigure}{0.95\linewidth}
+  \caption{Typing rules for computations}
+  \vspace*{-2mm}%%% HACK !!!
   \begin{mathpar}
 
     \inferrule
@@ -64,53 +126,48 @@
         \colon \glsi{Type}}
 
   \end{mathpar}
-  \caption{Typing rules for computations}%Additional typing rules for effectful terms (computations)}
   \label{fig:inc-terms-c}
 \end{subfigure}
 
+\vspace*{-3mm}%%% HACK !!!
 \caption{Inception calculus}
 \label{fig:inc-terms}
 
-\vspace*{4mm}\hrule
+\vspace*{4mm}%%% HACK !!!
+\hrule
 \end{figure}
-
-The inception calculus is an extension of the fine-grained base calculus presented in \Cref{sec:BackgroundEffCalc}.
-It is parametrised by an algebraic theory $\gls{Theory} = (\glsi{Signature},
-\glsi{Equations})$, where $\glsi{Signature} = (\gls{Ops}, \glsii{arity})$ is a
-signature with \gls{Ops} a set of operators and $\glsii{arity} \colon \gls{Ops} \to \mathbb{N}$ an arity function, and $\glsi{Equations}$ is a set of equations on terms generated from \glsi{Signature}.
-To the types in \Cref{fig:base-terms-a} we add a type \gls{LabelType} for labels of branching points and a type \gls{ParamType} of data terms by which the calculus is parametrised.
-Data terms are regarded as values and generic data terms are denoted by the letter \gls{data}. 
-Every data term is either a variable or an operation on variables; constants are recarded as nullary operations.
-\gls{IncOp} and \gls{RecOp} are the new \emph{incept} and \emph{recall} operators for branching and jumping with an argument, respectively.
-Similar to \gls{SubOp} and \gls{VarOp} in the substitution calculus (\cf \Cref{sec:InceptionCalculus}), \tmInc{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\glsii{Comp}} introduces a branching point labelled by \glsi{Var} with a \emph{default branch} \glsi{Comp} and an \emph{alternative branch} \glsii{Comp}, which has a free variable \glsii{Var}.
-\tmRec{\glsi{Pure}}{\glsii{Pure}} jumps to a branching point labelled by the variable that \glsi{Pure} evaluates to and assigns (the result of evaluating) \glsii{Pure} to the free variable on the alternative branch.
 
 \begin{figure}[!ht]
 \hrule
+\vspace*{4mm}%%% HACK !!!
 
   \begin{subfigure}{0.99\linewidth}
+  \caption{Weakening}
+  \vspace*{-4mm}%%% HACK !!!
   \begin{mathpar}
   \inferrule
     {\cJudge{\glsi{Ctx}}{\glsi{Comp}}{\glsi{Type}}\\
      \cJudge{\glsi{Ctx} \ctxCons \glsii{Var} \colon \gls{ParamType}}{\glsii{Comp}}{\glsi{Type}}}
     {\eqComp{\glsi{Ctx}}{\tmInc{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\glsii{Comp}}}{\glsi{Comp}}{\glsi{Type}}}
   \end{mathpar}
-  \caption{Weakening}
   \label{fig:inc-eq-weak}
   \end{subfigure}
 
   \begin{subfigure}{0.99\linewidth}
+  \caption{Substitution}
+  \vspace*{-4mm}%%% HACK !!!
   \begin{mathpar}
   \inferrule
     { \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\gls{ParamType}}\\
       \cJudge{\glsi{Ctx} \ctxCons \glsii{Var} \colon \gls{ParamType}}{\glsii{Comp}}{\glsi{Type}} }
     {\eqComp{\glsi{Ctx}}{\tmInc{\glsi{Var}}{\tmRec{\glsi{Var}}{\glsi{Pure}}}{\glsii{Var}}{\glsii{Comp}}}{\subst{\glsii{Comp}}{\glsii{Var}}{\glsi{Pure}}}{\glsi{Type}}}
   \end{mathpar}
-  \caption{Substitution}
   \label{fig:inc-eq-subst}
   \end{subfigure}
 
   \begin{subfigure}{0.99\linewidth}
+  \caption{Extensionality}
+  \vspace*{-4mm}%%% HACK !!!
   \begin{mathpar}
   \inferrule
     { \cJudge
@@ -127,11 +184,12 @@ Similar to \gls{SubOp} and \gls{VarOp} in the substitution calculus (\cf \Cref{s
         {\glsi{Type}}
       }
   \end{mathpar}
-  \caption{Extensionality}
   \label{fig:inc-eq-ext}
   \end{subfigure}
 
   \begin{subfigure}{0.99\linewidth}
+  \caption{Associativity}
+  \vspace*{-2mm}%%% HACK !!!
   \begin{mathpar}
   \inferrule
   {\Gamma, \x \colon \gls{LabelType}, \x_1\colon \gls{LabelType} 
@@ -153,11 +211,12 @@ Similar to \gls{SubOp} and \gls{VarOp} in the substitution calculus (\cf \Cref{s
      {\!\X}
    }
   \end{mathpar}
-  \caption{Associativity}
   \label{fig:inc-eq-assoc}
   \end{subfigure}
 
   \begin{subfigure}{0.99\linewidth}
+  \caption{Monadic laws}
+  \vspace*{-4mm}%%% HACK !!!
   \begin{mathpar}
   \inferrule
     {
@@ -197,11 +256,12 @@ Similar to \gls{SubOp} and \gls{VarOp} in the substitution calculus (\cf \Cref{s
         {\glsii{Type}}
     }
   \end{mathpar}
-  \caption{Monadic laws}
   \label{fig:inc-eq-alg}
   \end{subfigure}
 
   \begin{subfigure}{0.99\linewidth}
+  \caption{Congruence rules}
+  \vspace*{-4mm}%%% HACK !!!
   \begin{mathpar}
   \inferrule
     { \eqPure{\glsi{Ctx}}{\glsi{Pure}_1}{\glsi{Pure}_2}{\gls{LabelType}}
@@ -235,7 +295,16 @@ Similar to \gls{SubOp} and \gls{VarOp} in the substitution calculus (\cf \Cref{s
         {\glsi{Type}} 
       }
   \end{mathpar}
-  \caption{Congruence laws}
+  \end{subfigure}
+
+  \begin{subfigure}{0.99\linewidth}
+  \caption{Data}
+  \vspace*{-4mm}%%% HACK !!!
+  \begin{mathpar}
+  \inferrule
+    {\Gamma\vdash^p_E D_1 \approx D_2}
+    {\Gamma \vdash^v D_1\approx D_2 \colon \gls{ParamType}}
+  \end{mathpar}
   \end{subfigure}
 
 \caption{Equational theory}
@@ -244,67 +313,127 @@ Similar to \gls{SubOp} and \gls{VarOp} in the substitution calculus (\cf \Cref{s
 \vspace*{4mm}\hrule
 \end{figure}
 
-The inception calculus is subject to an equational theory, which is mostly standard and can be found in Appendix~\ref{sec:AppendixEqTheory}.
-The equations for the operators \gls{IncOp} and \gls{RecOp} are given in \Cref{fig:inc-eq}.
-Intuitively, these equations can be understood as follows:
+\mfnote{revision point}
+
+The equational theory supports the outlined intuition for the computational
+behaviour \ldots
+%
+Intuitively, the equations can be understood as follows.
+%
 \begin{itemize}
-  \item Weakening (\Cref{fig:inc-eq-weak}): Introducing a branching point with the label variable \glsi{Var} not occurring on the default branch \glsi{Comp} behaves just the same as the default branch itself, since no jump can be made.
-  \item Substitution (\Cref{fig:inc-eq-subst}): Introducing a branching point with the default branch being a jump passing a value \glsi{Pure} to the alternative branch \glsii{Comp} is the same as substituting \glsi{Pure} into the variable \glsii{Var} expecting the data on the alternative branch \glsii{Comp}.
-  \item Extensionality (\Cref{fig:inc-eq-ext}): Having a jump \tmRec{\glsii{Pure},\glsii{Var}} on an alternative branch that immediately passes on the data it receives in \glsii{Var} to an earlier branching point (to whose label \glsii{Pure} would evaluate) is the same as jumping to that earlier branching point directly.
-  \item Associativity (\Cref{fig:inc-eq-assoc}): When branching inside a default branch into ${\glsi{Comp}}_1$ and ${\glsi{Comp}}_2$ and having a alternative branch \glsii{Comp}, there are four possibilities.
-    (1) no jump to \glsii{Comp} happens, (2) a jump from ${\glsi{Comp}}_1$ to \glsii{Comp}, (3) two jumps from ${\glsi{Comp}}_1$ to ${\glsi{Comp}}_2$ to \glsii{Comp} happen, or (4) a jump from ${\glsi{Comp}}_1$ to ${\glsi{Comp}}_2$ happens, but no jump from ${\glsi{Comp}}_2$ to \glsii{Comp}.
-    Considering all options, one can see that in each case this is the same as branching into ${\glsi{Comp}}_1$ and \glsii{Comp} on the default branch and into ${\glsi{Comp}}_2$ and \glsii{Comp} on the alternative one.
-  \item Monadic Law I (\Cref{fig:inc-eq-alg}): Sequencing a jump \tmRec{\glsi{Pure}}{\glsii{Pure}} with another computation \glsi{Comp} is the same as just doing the jump, because \glsi{Comp} is never reached.
-  \item Monadic Law II (\Cref{fig:inc-eq-alg}): Branching into ${\glsi{Comp}}_1$ and ${\glsi{Comp}}_2$ and then continuing with a computation \glsii{Comp} is the same as continuing with \glsii{Comp} on either branch.
+\item Weakening~(\Cref{fig:inc-eq-weak}): 
+  Introducing a branching point with the label variable \glsi{Var} not
+  occurring on the default branch \glsi{Comp} behaves just the same as the
+  default branch itself, since no jump can be made.  
+
+\item Substitution~(\Cref{fig:inc-eq-subst}): 
+  Introducing a branching point with the default branch being a jump passing a
+  value \glsi{Pure} to the alternative branch \glsii{Comp} is the same as
+  substituting \glsi{Pure} into the variable \glsii{Var} expecting the data on
+  the alternative branch \glsii{Comp}.
+
+\item Extensionality~(\Cref{fig:inc-eq-ext}): 
+  Having a jump \tmRec{\glsii{Pure},\glsii{Var}} on an alternative branch that
+  immediately passes on the data it receives in \glsii{Var} to an earlier
+  branching point (to whose label \glsii{Pure} would evaluate) is the same as
+  jumping to that earlier branching point directly.  
+
+\item Associativity~(\Cref{fig:inc-eq-assoc}): When branching inside a default
+  branch into ${\glsi{Comp}}_1$ and ${\glsi{Comp}}_2$ and having a alternative
+  branch \glsii{Comp}, there are four possibilities: 
+  $(1)$~no jump to \glsii{Comp} happens; 
+  $(2)$~a jump from ${\glsi{Comp}}_1$ to \glsii{Comp};
+  $(3)$~two jumps from ${\glsi{Comp}}_1$ to ${\glsi{Comp}}_2$ to \glsii{Comp}
+  happen; or 
+  $(4)$~a jump from ${\glsi{Comp}}_1$ to ${\glsi{Comp}}_2$ happens, but no
+  jump from ${\glsi{Comp}}_2$ to \glsii{Comp}.
+  Considering all options, one can see that in each case this is the same as
+  branching into ${\glsi{Comp}}_1$ and \glsii{Comp} on the default branch and
+  into ${\glsi{Comp}}_2$ and \glsii{Comp} on the alternative one.  
+
+\item Monadic law $\mathsf{rec}$~(\Cref{fig:inc-eq-alg}): 
+  Sequencing a jump \tmRec{\glsi{Pure}}{\glsii{Pure}} with another computation
+  \glsi{Comp} is the same as just doing the jump, because \glsi{Comp} is never
+  reached.
+
+\item Monadic law $\mathsf{inc}$~(\Cref{fig:inc-eq-alg}): 
+  Branching into ${\glsi{Comp}}_1$ and ${\glsi{Comp}}_2$ and then continuing
+  with a computation \glsii{Comp} is the same as continuing with \glsii{Comp}
+  on either branch.  
 \end{itemize}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Examples
 
-We now introduce our running example that we will keep coming back to in the following sections.
+We now introduce our running example that we will keep coming back to in the
+following sections.
 
 \begin{example}\label{ex:syntax-a}
-  %Consider the inception calculus from \Cref{fig:inc-terms}, instantiated with the tuple $(\mathbb{N}, \{\gls{dataPlus}\} , \opArity{\_} = \{\gls{dataPlus} \mapsto 2\}, \opSem{\_} = \{n \mathop{\glsi{dataPlus}} m \mapsto n + m\})$ so that our data is given by the set of natural numbers on which we can perform the operation of addition.
-  Consider the inception calculus from \Cref{fig:inc-terms}, instantiated with the theory $\glsi{ThEx} = ((\glsi{OpEx}, \glsiii{ArEx}), \glsi{EqEx})$ with $\glsi{OpEx} = \{\gls{dataPlus}\} , \glsi{ConstOne}, \glsi{ConstTwo}, \glsi{ConstThree}, \dots$ and $\opExArity{\_} = \{\glsi{dataPlus} \mapsto 2, \glsi{ConstOne} \mapsto 0, \glsi{ConstTwo} \mapsto 0, \glsi{ConstThree} \mapsto 0, \dots\}$ (\ie, a binary operator \glsi{dataPlus} and a constant for every natural number).
-  %
-  To improve readibility we use notation like $\glsi{Var} \mathop{\glsi{dataPlus}} 1$ instead of $\tmOp{\glsi{dataPlus}}{\glsi{Var}, \tmDat{1}}$.
-  Furthermore, we will omit the subscripts of \gls{IncOp} and \gls{RecOp} when they can be inferred. 
-  The following program type checks as $\gls{EmptyCtx}
-  \mathbin{\glsi{CompJudge}} {\glsi{Comp}}_{\textsf{Ex}} \colon \gls{ParamType}$.
-  \[
-    \begin{aligned}
+%Consider the inception calculus from \Cref{fig:inc-terms}, instantiated with the tuple $(\mathbb{N}, \{\gls{dataPlus}\} , \opArity{\_} = \{\gls{dataPlus} \mapsto 2\}, \opSem{\_} = \{n \mathop{\glsi{dataPlus}} m \mapsto n + m\})$ so that our data is given by the set of natural numbers on which we can perform the operation of addition.
+Consider the inception calculus from \Cref{fig:inc-terms}, instantiated with
+the theory $\glsi{ThEx} = ((\glsi{OpEx}, \glsiii{ArEx}), \glsi{EqEx})$ with
+$\glsi{OpEx} = \{\gls{dataPlus}\} , \glsi{ConstOne}, \glsi{ConstTwo},
+\glsi{ConstThree}, \dots$ and $\opExArity{\_} = \{\glsi{dataPlus} \mapsto 2,
+\glsi{ConstOne} \mapsto 0, \glsi{ConstTwo} \mapsto 0, \glsi{ConstThree}
+\mapsto 0, \dots\}$ (\ie, a binary operator \glsi{dataPlus} and a constant for
+every natural number).
+%
+To improve readibility we use notation like $\glsi{Var}
+\mathop{\glsi{dataPlus}} 1$ instead of $\tmOp{\glsi{dataPlus}}{\glsi{Var},
+\tmDat{1}}$.  Furthermore, we will omit the subscripts of \gls{IncOp} and
+\gls{RecOp} when they can be inferred.  The following program type checks as
+$\gls{EmptyCtx} \mathbin{\glsi{CompJudge}} {\glsi{Comp}}_{\textsf{Ex}} \colon
+\gls{ParamType}$.
+\[\begin{aligned}
       {\glsi{Comp}}_{\textsf{Ex}} := {}& \tmTo{\tmReturn{(\tmLam{{\glsi{Var}}_1}{\tmReturn{({\glsi{Var}}_1 \mathop{\glsi{dataPlus}} 1)}})}}{{\glsii{Var}}_1}{} 
       %\\ & 
       \tmInc
           {\glsiii{Var}}{\tmTo{\tmRec{\glsiii{Var}}{2}}{{\glsii{Var}}_2}{\tmReturn{5}}}
           {{\glsi{Var}}_2}{\tmApp{{\glsii{Var}}_1}{{\glsi{Var}}_2}}
-    \end{aligned}
-  \]
-  To equip the reader with some intuition for the following sections, we briefly outline the intended computational behaviour of ${\glsi{Comp}}_{\textsf{Ex}}$.
-  The program is a sequence of two computations: $\tmReturn{(\tmLam{{\glsi{Var}}_1}{\tmReturn{({\glsi{Var}}_1 \mathop{\glsi{dataPlus}} 1)}})}$ and $\tmInc{\glsiii{Var}}{\tmTo{\tmRec{\glsiii{Var}}{2}}{{\glsii{Var}}_2}{\tmReturn{5}}}{{\glsi{Var}}_2}{\tmApp{{\glsii{Var}}_1}{{\glsi{Var}}_2}}$.
-  The first computation immediately returns a function that adds $1$ to its argument.
-  This function is assigned to the variable ${\glsii{Var}}_1$, which is bound in the second computation.
-  The second computation is split into two branches:
-  Another sequence of computations $\tmTo{\tmRec{\glsiii{Var}}{2}}{{\glsii{Var}}_2}{\tmReturn{5}}$ and an application $\tmApp{{\glsii{Var}}_1}{{\glsi{Var}}_2}$.
-  The first branch is the default one and is a sequence of the computations $\tmRec{\glsiii{Var}}{2}$ and $\tmReturn{5}$.
-  The first of these computations, $\tmRec{\glsiii{Var}}{2}$, aborts the computation on the default branch by jumping back to the branching point labelled by $\glsiii{Var}$ and passes the value $2$ in the variable ${\glsi{Var}}_2$ to the alternative branch.
-  On the alternative branch $\tmApp{{\glsii{Var}}_1}{{\glsi{Var}}_2}$ applies the function $\tmLam{{\glsi{Var}}_1}{\tmReturn{({\glsi{Var}}_1 \mathop{\glsi{dataPlus}} 1)}}$ to the passed data $2$ and eventually returns $2 \mathop{\glsi{dataPlus}} 1$.
+\end{aligned}\]
+To equip the reader with some intuition for the following sections, we briefly
+outline the intended computational behaviour of ${\glsi{Comp}}_{\textsf{Ex}}$.
+The program is a sequence of two computations:
+$\tmReturn{(\tmLam{{\glsi{Var}}_1}{\tmReturn{({\glsi{Var}}_1
+      \mathop{\glsi{dataPlus}} 1)}})}$ and
+$\tmInc{\glsiii{Var}}{\tmTo{\tmRec{\glsiii{Var}}{2}}{{\glsii{Var}}_2}{\tmReturn{5}}}{{\glsi{Var}}_2}{\tmApp{{\glsii{Var}}_1}{{\glsi{Var}}_2}}$.
+The first computation immediately returns a function that adds $1$ to its
+argument.  This function is assigned to the variable ${\glsii{Var}}_1$, which
+is bound in the second computation.
+The second computation is split into two branches: Another sequence of
+computations $\tmTo{\tmRec{\glsiii{Var}}{2}}{{\glsii{Var}}_2}{\tmReturn{5}}$
+and an application $\tmApp{{\glsii{Var}}_1}{{\glsi{Var}}_2}$.
+The first branch is the default one and is a sequence of the computations
+$\tmRec{\glsiii{Var}}{2}$ and $\tmReturn{5}$.  The first of these
+computations, $\tmRec{\glsiii{Var}}{2}$, aborts the computation on the default
+branch by jumping back to the branching point labelled by $\glsiii{Var}$ and
+passes the value $2$ in the variable ${\glsi{Var}}_2$ to the alternative
+branch.
+On the alternative branch $\tmApp{{\glsii{Var}}_1}{{\glsi{Var}}_2}$ applies
+the function 
+$\tmLam{{\glsi{Var}}_1}{\tmReturn{({\glsi{Var}}_1 \mathop{\glsi{dataPlus}}
+1)}}$ to the passed data $2$ and eventually returns $2
+\mathop{\glsi{dataPlus}} 1$.  
 \end{example}
 
 \begin{example}
-  The computational behaviour of \runningEx from Example~\ref{ex:syntax-a} can also be illustrated by the equational theory from \Cref{fig:inc-eq}.
-  Consider the subterm ${\tmTo{\tmRec{\glsiii{Var}}{2}}{{\glsii{Var}}_2}{\tmReturn{5}}}$ on the default branch under the \gls{IncOp} operator of \runningEx.
-  By the first algebraicity law from \Cref{fig:inc-eq-alg} we get the following equation:
-  \[
+The computational behaviour of \runningEx from Example~\ref{ex:syntax-a} can
+also be illustrated by the equational theory from \Cref{fig:inc-eq}.  Consider
+the subterm ${\tmTo{\tmRec{\glsiii{Var}}{2}}{{\glsii{Var}}_2}{\tmReturn{5}}}$
+on the default branch under the \gls{IncOp} operator of \runningEx.
+By the first algebraicity law from \Cref{fig:inc-eq-alg} we get the following
+equation: 
+\[
     \eqComp
       {{\gls{EmptyCtx} \ctxCons {\glsii{Var}}_1 \colon \gls{ParamType}
           \ctxCons \glsiii{Var} \colon \gls{LabelType}}}
       {\tmTo{\tmRec{\glsiii{Var}}{2}}{{\glsii{Var}}_2}{\tmReturn{5}}}
       {\tmRec{\glsiii{Var}}{2}}
       {\gls{ParamType}}
-  \]
-  By congruence (\cf~Appendix~\ref{sec:AppendixEqTheory}, \Cref{fig:eq-cong}) of the equational theory, we get:
-  \[
+\]
+By congruence (\cf~Appendix~\ref{sec:AppendixEqTheory}, \Cref{fig:eq-cong}) of
+the equational theory, we get: 
+\[
     \eqComp
       {\gls{EmptyCtx} \ctxCons {\glsii{Var}}_1 \colon \gls{ParamType}}
       {\tmInc
@@ -314,9 +443,9 @@ We now introduce our running example that we will keep coming back to in the fol
           {\glsiii{Var}}{\tmRec{\glsiii{Var}}{2}}
           {{\glsi{Var}}_2}{\tmApp{{\glsii{Var}}_1}{{\glsi{Var}}_2}}}
       {\gls{ParamType}}
-  \]
-  Then, by the substitution rule (\Cref{fig:inc-eq-subst}), we get:
-  \[
+\]
+Then, by the substitution rule (\Cref{fig:inc-eq-subst}), we get:
+\[
     \eqComp
       {\gls{EmptyCtx} \ctxCons {\glsii{Var}}_1 \colon \gls{ParamType}}
       {\tmInc
@@ -324,14 +453,17 @@ We now introduce our running example that we will keep coming back to in the fol
           {{\glsi{Var}}_2}{\tmApp{{\glsii{Var}}_1}{{\glsi{Var}}_2}}}
       {\tmApp{{\glsii{Var}}_1}{2}}
       {\gls{ParamType}}
-  \]
-  Using congruence again, we arrive at the following equation:
-  \[
+\]
+Using congruence again, we arrive at the following equation:
+\[
     \eqComp
       {\gls{EmptyCtx}}
       {{\glsi{Comp}}_{\textsf{Ex}}}
       {\tmTo{\tmReturn{(\tmLam{{\glsi{Var}}_1}{\tmReturn{({\glsi{Var}}_1 \mathop{\glsi{dataPlus}} 1)}})}}{{\glsii{Var}}_1}{\tmApp{{\glsii{Var}}_1}{2}}}
       {\gls{ParamType}}
-  \]
-  Using the $\beta$-law for sequencing (\cf~Appendix~\ref{sec:AppendixEqTheory}, \Cref{fig:eq-beta}), we can finally verify that $\eqComp{\gls{EmptyCtx}}{{\glsi{Comp}}_{\textsf{Ex}}}{\tmReturn{2 \mathop{\glsi{dataPlus}} 1)}}{\gls{ParamType}}$.
+\]
+Using the $\beta$-law for sequencing (\cf~Appendix~\ref{sec:AppendixEqTheory},
+\Cref{fig:eq-beta}), we can finally verify that
+$\eqComp{\gls{EmptyCtx}}{{\glsi{Comp}}_{\textsf{Ex}}}{\tmReturn{2
+    \mathop{\glsi{dataPlus}} 1)}}{\gls{ParamType}}$.  
 \end{example}

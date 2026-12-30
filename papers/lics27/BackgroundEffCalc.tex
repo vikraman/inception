@@ -62,8 +62,11 @@ calculus by providing its equational theory.
 
 \begin{figure}[!htb]
 \hrule
+\vspace*{4mm}%%% HACK !!!
 
 \begin{subfigure}{0.97\linewidth}
+  \caption{Grammar for contexts, types, and terms}
+  \vspace*{-4mm}%%% HACK !!!
   \begin{align*}
     \text{Contexts:} && \glsi{Ctx}, \glsii{Ctx}, \glsiii{Ctx} &:=\;
     \gls{EmptyCtx} \mid \glsi{Ctx} \ctxCons \glsi{Var} \colon \glsi{Type}\\
@@ -72,32 +75,44 @@ calculus by providing its equational theory.
     \text{Values:} && \glsi{Pure}, \glsii{Pure} &:=\; \glsi{Var} \mid \tmUnit \mid \tmLam{\glsi{Var}}{\glsi{Comp}} \mid \tmPair{\glsi{Pure}}{\glsii{Pure}} \mid \tmInl[\glsi{Type}]{\glsi{Pure}} \mid \tmInr[\glsi{Type}]{\glsi{Pure}}
     \\
     \text{Computations:} && \glsi{Comp}, \glsii{Comp} &:=\; \tmReturn{\glsi{Pure}} \mid \tmTo{\glsi{Comp}}{\glsi{Var}}{\glsii{Comp}} \mid \tmApp{\glsi{Pure}}{\glsii{Pure}}\\
-        &&&\quad\quad \mid \tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}} \mid \tmCase{\glsi{Pure}}{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\glsii{Comp}}
+        &&&\quad\enspace \mid \tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}} \mid \tmCase{\glsi{Pure}}{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\glsii{Comp}}
   \end{align*}
-  \caption{Grammar for contexts, types, and terms}
   \label{fig:base-terms-a}
 \end{subfigure}
 
+\hide{%%% BEGIN HIDE !!!
+\vspace*{-4mm}%%% HACK !!!
 \begin{subfigure}{0.95\linewidth}
+  \caption{Typing rules for membership}
+  \vspace*{-4mm}%%% HACK !!!
   \begin{mathpar}
     \inferrule
       { }
-      {\memJudge{\glsi{Var}}{\glsi{Ctx} \ctxCons \glsi{Var} \colon \glsi{Type}}{\glsi{Type}}}
+      {\memJudge
+         {(\glsi{Var}}
+         {(\glsi{Ctx} \ctxCons \glsi{Var} \colon \glsi{Type})}
+         {\glsi{Type})}}
 
     \inferrule
-      {\memJudge{\glsi{Var}}{\glsi{Ctx}}{\glsi{Type}} \\
+      {\memJudge{(\glsi{Var}}{\glsi{Ctx}}{\glsi{Type})} \\
        (\glsi{Var} \neq \glsii{Var})}
-      {\memJudge{\glsi{Var}}{\glsi{Ctx} \ctxCons \glsii{Var} \colon \glsii{Type}}{\glsi{Type}}}
+      {\memJudge
+         {(\glsi{Var}}
+         {(\glsi{Ctx} \ctxCons \glsii{Var} \colon \glsii{Type})}
+         {\glsi{Type})}}
 
   \end{mathpar}
-  \caption{Typing rules for membership}
   \label{fig:base-mem}
 \end{subfigure}
+}%%% END HIDE !!!
 
+\vspace*{-4mm}%%% HACK !!!
 \begin{subfigure}{0.95\linewidth}
+  \caption{Typing rules for values}
+  \vspace*{-2mm}%%% HACK !!!
   \begin{mathpar}
     \inferrule
-      {\memJudge{\glsi{Var}}{\glsi{Ctx}}{\glsi{Type}}}
+      {\memJudge{(\glsi{Var}}{\glsi{Ctx}}{\glsi{Type})}}
       {\pJudge{\glsi{Ctx}}{\glsi{Var}}{\glsi{Type}}}
 
     \inferrule
@@ -122,11 +137,13 @@ calculus by providing its equational theory.
       {\pJudge{\glsi{Ctx}}{\tmInr[\glsi{Type}]{\glsi{Pure}}}{\tySum{\glsi{Type}}{\glsii{Type}}}}
 
   \end{mathpar}
-  \caption{Typing rules for values}
   \label{fig:base-terms-b}
 \end{subfigure}
 
+\vspace*{-4mm}%%% HACK !!!
 \begin{subfigure}{0.95\linewidth}
+  \caption{Typing rules for computations}
+  \vspace*{-4mm}%%% HACK !!!
   \begin{mathpar}
     \inferrule
       {\pJudge{\glsi{Ctx}}{\glsi{Pure}}{\glsi{Type}}}
@@ -156,14 +173,15 @@ calculus by providing its equational theory.
       {\cJudge{\glsi{Ctx}}{\tmCase{\glsi{Pure}}{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\glsii{Comp}}}{\glsiii{Type}}} 
 
   \end{mathpar}
-  \caption{Typing rules for computations}
   \label{fig:base-terms-c}
 \end{subfigure}
 
+\vspace*{-4mm}%%% HACK !!!
 \caption{Base calculus syntax}
 \label{fig:base-terms}
 
-\vspace*{4mm}\hrule
+\vspace*{4mm}%%% HACK !!!
+\hrule
 \end{figure}
 
 \paragraph*{Categorical semantics}\label{sec:EffCalcSemantics}
@@ -203,7 +221,10 @@ $\mathrm{inr}_{A,B}: B\to A+B$ for the coproduct structure maps.
 
 \begin{figure}[!htb]
 \hrule
+\vspace*{4mm}%%% HACK !!!
 \begin{subfigure}{0.99\linewidth}
+  \caption{Types}
+  \vspace*{-4mm}%%% HACK !!!
   \[ 
     \Tsem{\gls{UnitType}} = \glsi{cccTerminal}
     %
@@ -222,11 +243,13 @@ $\mathrm{inr}_{A,B}: B\to A+B$ for the coproduct structure maps.
     \Tsem{\tySum{\glsi{Type}}{\glsii{Type}}} 
     = \Tsem{ \glsi{Type} } \glsi{catPlus} \Tsem{ \glsii{Type} }
   \]
-  \caption{Types}
   \label{fig:base-sem-a}
 \end{subfigure}
 
+\vspace*{-3mm}%%% HACK !!!
 \begin{subfigure}{0.99\linewidth}
+  \caption{Contexts}
+  \vspace*{-4mm}%%% HACK !!!
   \[\textstyle
     \Tsem{ 
       {\glsi{Var}}_1 \colon {\glsi{Type}}_1 
@@ -234,11 +257,13 @@ $\mathrm{inr}_{A,B}: B\to A+B$ for the coproduct structure maps.
        {\glsi{Var}}_n \colon {\glsi{Type}}_n } 
     = \prod_{i=1}^n\, \Tsem{{\glsi{Type}}_i} 
   \]
-  \caption{Contexts}
   \label{fig:base-sem-b}
 \end{subfigure}
 
+\vspace*{-3mm}%%% HACK !!!
 \begin{subfigure}{0.99\linewidth}
+  \caption{Values}
+  \vspace*{-4mm}%%% HACK !!!
   \begin{align*}
     &\Tsem{ \pJudge{{\glsi{Var}}_1 \colon {\glsi{Type}}_1 \ctxCons \ldots \ctxCons
       {\glsi{Var}}_n \colon {\glsi{Type}}_n}{{\glsi{Var}}_i}{{\glsi{Type}}_i} }
@@ -276,7 +301,6 @@ $\mathrm{inr}_{A,B}: B\to A+B$ for the coproduct structure maps.
     \Tsem{ \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\glsi{Type}} }
     \colon \Tsem{\glsi{Ctx}} \to \Tsem{\glsi{Type}} \mathbin{\glsi{catPlus}} \Tsem{\glsii{Type}}
   \end{align*}
-  \caption{Values}
   \label{fig:base-sem-c}
 \end{subfigure}
 
@@ -297,7 +321,10 @@ $\mathrm{inr}_{A,B}: B\to A+B$ for the coproduct structure maps.
   $
 }
 
+\vspace*{-3mm}%%% HACK !!!
 \begin{subfigure}{0.97\linewidth}
+  \caption{Computations}
+  \vspace*{-3mm}%%% HACK !!!
   \begin{align*}
     &\Tsem{ \cJudge{\glsi{Ctx}}{\tmReturn{\glsi{Pure}}}{\glsi{Type}} }
     =
@@ -365,11 +392,12 @@ $\mathrm{inr}_{A,B}: B\to A+B$ for the coproduct structure maps.
       }
       \colon \Tsem{\glsi{Ctx}} \to \glsi{Monad}\Tsem{\glsiii{Type}}
   \end{align*}
-  \caption{Computations}
   \label{fig:base-sem-d}
 \end{subfigure}
 
+\vspace*{-6mm}%%% HACK !!!
 \caption{Base calculus semantics}
 \label{fig:base-sem}
-\vspace*{4mm}\hrule
+\vspace*{4mm}%%% HACK !!!
+\hrule
 \end{figure}
