@@ -158,9 +158,19 @@ from \glsi{Signature}.
   \vspace*{-4mm}%%% HACK !!!
   \begin{mathpar}
   \inferrule
-    { \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\gls{ParamType}}\\
-      \cJudge{\glsi{Ctx} \ctxCons \glsii{Var} \colon \gls{ParamType}}{\glsii{Comp}}{\glsi{Type}} }
-    {\eqComp{\glsi{Ctx}}{\tmInc{\glsi{Var}}{\tmRec{\glsi{Var}}{\glsi{Pure}}}{\glsii{Var}}{\glsii{Comp}}}{\subst{\glsii{Comp}}{\glsii{Var}}{\glsi{Pure}}}{\glsi{Type}}}
+    { \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\gls{ParamType}}
+      \\
+      \cJudge
+        {\glsi{Ctx} \ctxCons \glsii{Var} \colon \gls{ParamType}}
+        {\glsii{Comp}}{\glsi{Type}} 
+      }
+    { \eqComp
+        {\glsi{Ctx}}
+        {\tmInc{\glsi{Var}}
+        {\tmRec{\glsi{Var}}{\glsi{Pure}}}{\glsii{Var}}
+        {\glsii{Comp}}}{\subst{\glsii{Comp}}
+        {\glsii{Var}}{\glsi{Pure}}}{\glsi{Type}}
+      }
   \end{mathpar}
   \label{fig:inc-eq-subst}
   \end{subfigure}
@@ -313,30 +323,35 @@ from \glsi{Signature}.
 \vspace*{4mm}\hrule
 \end{figure}
 
-\mfnote{revision point}
-
-The equational theory supports the outlined intuition for the computational
-behaviour \ldots
-%
-Intuitively, the equations can be understood as follows.
+The equational theory supports and reinforces the outlined informal
+computational behaviour of the $\mathsf{inc}$ and $\mathsf{rec}$ computational
+effects.  Indeed, the equations can be intuitively understood as follows.
 %
 \begin{itemize}
 \item Weakening~(\Cref{fig:inc-eq-weak}): 
-  Introducing a branching point with the label variable \glsi{Var} not
-  occurring on the default branch \glsi{Comp} behaves just the same as the
-  default branch itself, since no jump can be made.  
+  Introducing a branching point with an inception not unavailable in the
+  default branch behaves just the same as the default branch itself, as no
+  jump can be made.  
 
 \item Substitution~(\Cref{fig:inc-eq-subst}): 
-  Introducing a branching point with the default branch being a jump passing a
-  value \glsi{Pure} to the alternative branch \glsii{Comp} is the same as
-  substituting \glsi{Pure} into the variable \glsii{Var} expecting the data on
-  the alternative branch \glsii{Comp}.
+  Introducing a branching point inception with the default branch recalling it
+  with data value $\glsi{Pure}$ is behaviourally the same as computing 
+  $N[y:=V]$, \ie~computing the alternative branch $y.\glsii{Comp}$ with $V$
+  for the parameter $y$.
 
 \item Extensionality~(\Cref{fig:inc-eq-ext}): 
-  Having a jump \tmRec{\glsii{Pure},\glsii{Var}} on an alternative branch that
-  immediately passes on the data it receives in \glsii{Var} to an earlier
-  branching point (to whose label \glsii{Pure} would evaluate) is the same as
-  jumping to that earlier branching point directly.  
+  If the inception $x$ in the default branch $x.M$ is not recalled, then the
+  inception corresponding to $V$ will also not be recalled in $M[x:=V]$ and
+  both computations have the same behaviour.  
+  %
+  Otherwise, the default branch recalls the inception $x$, say with data $W$,
+  and the behaviour of the left-hand-side computation is that of recalling
+  inception $V$ with data $W$, which is equivalently the behaviour of
+  computing $M[x:=V]$ 
+  %, \ie,~that of $M$ with $V$ in place of the inception $x$, 
+  that will directly recall the inception $V$ with data $W$. 
+
+\mfnote{ \ldots revision point \ldots }
 
 \item Associativity~(\Cref{fig:inc-eq-assoc}): When branching inside a default
   branch into ${\glsi{Comp}}_1$ and ${\glsi{Comp}}_2$ and having a alternative
