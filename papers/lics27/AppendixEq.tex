@@ -96,7 +96,8 @@
   \inferrule
     { \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}{\glsi{Comp}}{\glsii{Type}}\\
       \pJudge{\glsi{Ctx}}{\glsii{Pure}}{\glsi{Type}} }
-    { \eqComp{\glsi{Ctx}}{\tmApp{\tmLam{\glsi{Var}}{\glsi{Comp}}}{\glsii{Pure}}}{\subst{\glsi{Comp}}{\glsi{Var}}{\glsii{Pure}}}{\glsii{Type}} }
+    { \eqComp{\glsi{Ctx}}
+      {\tmApp{(\tmLam{\glsi{Var}}{\glsi{Comp}})}{\glsii{Pure}}}{\subst{\glsi{Comp}}{\glsi{Var}}{\glsii{Pure}}}{\glsii{Type}} }
 
   % case-inl-beta
   \inferrule
@@ -118,7 +119,7 @@
       \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \tySum{\glsi{Type}}{\glsii{Type}}}{\glsi{Comp}}{\glsiii{Type}} }
     { \eqComp{\glsi{Ctx}}{\subst{\glsi{Comp}}{\glsi{Var}}{\glsi{Pure}}}{\tmCase{\glsi{Pure}}{\glsii{Var}}{\subst{\glsi{Comp}}{\glsi{Var}}{\tmInl[\glsii{Type}]{\glsii{Var}}}}{\glsiii{Var}}{\subst{\glsi{Comp}}{\glsi{Var}}{\tmInr[\glsi{Type}]{\glsiii{Var}}}}}{\glsiii{Type}} }
   \end{mathpar}
-  \caption{Beta/eta rules for values and computations}
+  \caption{$\beta$/$\eta$ rules for values and computations}
   \label{fig:eq-beta}
   \end{subfigure}
 
