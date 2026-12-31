@@ -512,3 +512,67 @@ data theory, we conclude
 \enspace.
 \]
 \end{example}
+
+\begin{example}
+%To further exercise the equational theory consider the following.
+%
+For $\Gamma,z:\gls{LabelType} \vdash^c M\colon X$ and 
+$\Gamma,n:\gls{ParamType} \vdash^c N\colon X$,
+\[
+\Gamma \vdash^c
+\!\!\!\!\!
+\begin{array}[t]{l}
+\mathsf{inc}
+\big(\, 
+  x.\, 
+  \big(\mathsf{inc}
+    \big(\, y.\, \mathsf{return}(y) \,,\, \_.\, \mathsf{return}(x) \,\big)
+  \big) \ 
+    \mathsf{to} \ z.\, M[z]
+  \,,\, 
+  n.\, N[n]
+\,\big)
+\\[1mm]
+\quad\approx\,
+\mathsf{inc}
+\big(\, 
+  x.\, 
+  \mathsf{inc}
+    \big(\, 
+      y.\, \mathsf{return}(y)\, \mathsf{to} \ z.\, M[z]
+    \,,\, 
+      \_.\, \mathsf{return}(x)\, \mathsf{to} \ z.\, M[z]
+    \,\big)
+  \,,\, 
+  n.\, N[n]
+\,\big)
+\\[1mm]
+\quad\approx\,
+\mathsf{inc}
+\big(\, 
+  x.\, 
+  \mathsf{inc}(\, y.\, M[y] \,,\, \_.\, M[x] \,)
+  \,,\, 
+  n.\, N[n]
+\,\big)
+\\[1mm]
+\quad\approx\,
+\mathsf{inc}
+  \big(\, 
+    y.\, \mathsf{inc}(\, x.\, M[y] \,,\, n.\, N[n] \,)
+  \,,\, 
+    \_.\, \mathsf{inc}(\, x.\, M[x] \,,\, n.\, N[n] \,)
+  \,\big)
+\\[1mm]
+\quad\approx\,
+\mathsf{inc}
+  (\, 
+    y.\, M[y] 
+  \,,\, 
+    \_.\, \mathsf{inc}(\, x.\, M[x] \,,\, n.\, N[n] \,)
+  \,)
+\ \colon X
+\end{array}
+\]
+Note that inceptions are not leaked out of scope and are always handled.  
+\end{example}
