@@ -9,7 +9,7 @@ $generated_exts = [@generated_exts, qw(glo gls acn acr slg slo sls xdy mw syi sy
 $clean_ext .= ' axp xcp blg vtc cut glo gls acn acr slg slo sls xdy glg ist nlg not ntn ptb bbl glo-abr glg-abr gls-abr mw syi syo mci mco tpi tpo opi opo';
 $pdf_mode = 1;  # use pdflatex
 $pdflatex = 'texfot pdflatex -interaction=nonstopmode -shell-escape %O %S';  # need shellescape for glossaries
-$bibtex_use = 2;
+$bibtex_use = 1.5;
 
 
 sub makeglossaries {
