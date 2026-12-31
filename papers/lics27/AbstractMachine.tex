@@ -152,13 +152,14 @@ We see that environments would contain a number of entries, each corresponding t
 The abstract machine presented in this paper encodes environments (\Cref{fig:menv-intro}) as lists of \emph{machine values}, i.e.\ context-independent, fully-evaluated pure terms (\Cref{fig:mval-intro}).
 This approach will allow us both to formalise states and transitions of the abstract machine in a concise manner, and to prove termination of the machine using a standard logical relations proof.
 The abstract machine as well as proofs of its soundness and adaquacy are formalised in Agda.
+All components of the abstract machine can be interpreted in terms of the CPS semantics of its constituents, the details of which are given in \Cref{fig:machine-sem}.
 
 An environment can then be regarded as a closing substitution for an open term \emph{in the environment}.
 The Agda formalisation uses De Bruijn indices so that the position of a machine value in an environment directly corresponds to a variable.
 For readibility we will use explicit variable names for this purpose in this paper instead.
-We denote the machine value in an environment \glsi{MEnv} corresponding to a variable \glsi{Var} by \lookupFunc{\glsi{MEnv}}{\glsi{Var}}.
+We denote the machine value in an environment \glsi{MEnv} corresponding to a variable \glsi{Var} by \lookupFunc{\glsi{MEnv}}{\glsi{Var}} (interpreted as $\sem{\glsi{Var}}\,\Esem{\glsi{MEnv}}$).
 We regard the process of \emph{evaluating} value terms to machine values as self-contained and independent from the abstract machine.
-We denote the machine value resulting from evaluating a value \glsi{Pure} in an environment \glsi{MEnv} by \evalFunc{\glsi{MEnv}}{\glsi{Pure}}.
+We denote the machine value resulting from evaluating a value \glsi{Pure} in an environment \glsi{MEnv} by \evalFunc{\glsi{MEnv}}{\glsi{Pure}} (interpreted as $\nnsem{\glsi{Pure}}{K_R}\,\Esem{\glsi{MEnv}}$).
 
 Generic machine values are denoted by bold face letters \glsi{MVal} and \glsii{MVal}.
 There is a machine value \glsi{MValUnit} for the unit type and machine values \mvalDat{\glsi{data}}, \mvalPair{\glsi{MVal}}{\glsii{MVal}}, \mvalInl{\glsi{MVal}} and \mvalInr{\glsi{MVal}} that arise from closing an (open) value \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\glsi{Type}} with an environment \menvJudge{\glsi{Ctx}}{\glsi{MEnv}}.
@@ -170,7 +171,7 @@ We will come back to stacks later in this section.
 
 The states of the abstract machine are either a machine value together with a stack \STATEV{\glsi{MVal}}{\glsi{Stack}} or a computation in an environment and a stack \STATE{\glsi{MEnv}}{\glsi{Comp}}{\glsi{Stack}} (\Cref{fig:cstate-intro}).
 
-Machine values, environments, stacks and states are essentially just a \emph{syntactic layer} on top of the CPS semantics of the inception calculus.
+Machine values, environments, stacks and states are essentially just syntactic sugar on top of the CPS semantics of the inception calculus.
 Their semantics, given in \Cref{fig:machine-sem}, can almost directly be read off the CPS semantics itself.
 The transitions of the machine are given in \Cref{fig:transitions}.
 Machine states comprised of a machine value and an empty stack (\ie, those of the form \STATEV{\glsi{MVal}}{\glsi{EmptyStack}}) are halting states.
@@ -223,7 +224,7 @@ We call it a \emph{continuation stack}.
 The empty continuation stack we will interpret as the top-level continuation $\gls{InitialCont} : \nnsem{\gls{ResultType}}{K_R} \to \gls{ResultObj}$.
 To convince ourselves that a continuation stack does indeed behave like a stack, we would want to observe a \emph{pop} operation on it as well --- we will do so in the next paragraph.
 Looking now at the transition for \gls{PushOp} in \Cref{fig:transitions}, we see that it is also just a directed version of the semantic equality from \Cref{fig:cps}.
-We can thus see that the abstract machine is really just a \emph{syntactic layer} over the CPS Semantics, with the semantic of states $\STATE{\glsi{MEnv}}{\glsii{Comp}}{\gls{Stack}}$ being $\nnsem{\glsii{Comp}}{K_R}\; \nnsem{\glsi{MEnv}}{K_R}\; \nnsem{\gls{Stack}}{K_R}$.
+We can thus see that also machine states are really just syntactic sugar over the CPS semantics of the inception calculus, with the semantic of states $\STATE{\glsi{MEnv}}{\glsii{Comp}}{\gls{Stack}}$ themselves being $\nnsem{\glsii{Comp}}{K_R}\; \nnsem{\glsi{MEnv}}{K_R}\; \nnsem{\gls{Stack}}{K_R}$.
 There is a second kind of state of the machine of the form $\STATEV{\glsi{MVal}}{\gls{Stack}}$ with the interpretation $\nnsem{\gls{Stack}}{K_R} \; \nnsem{\glsi{MVal}}{K_R}$, clearly rendering also the transition for the \glsi{ReturnOp} operator as a directed version of the CPS equation.
 In case of \gls{Stack} being the empty stack, we have then arrived at a halting state $\STATEV{\glsi{MVal}}{\gls{EmptyStack}}$.
 The other case is discussed in the following paragraph.
@@ -279,11 +280,59 @@ Applying this lambda expression to $\nnsem{\pJudge{\glsi{Ctx}}{\glsii{Pure}}{\gl
   \nnsem{\cJudge{{\glsi{Ctx}} \ctxCons \y\colon\gls{ParamType}}{\glsi{Comp}}{\X}}{\K_R}\;(\nnsem{\glsii{MEnv}}{K_R}, \nnsem{\pJudge{\glsi{Ctx}}{\glsii{Pure}}{\gls{ParamType}} }{\K_R} \; \nnsem{\menvJudge{\glsi{Ctx}}{\glsi{MEnv}}}{K_R})\;\nnsem{{\glsi{Stack}}_1}{K_R},
 \end{align}
 which is exactly the interpretation of the state that \gls{rec-trans} jumps to.
+\newline
+
+\begin{proposition}\label{prop:preservation}
+  The transition relation on abstract machine states preserves their interpretation; \ie, for all states ${\glsi{cstate}}_1, {\glsi{cstate}}_2$, 
+  \[
+    {\glsi{cstate}}_1 \mtrans {\glsi{cstate}}_2 \Rightarrow \Ssem{{\glsi{cstate}}_1} = \Ssem{{\glsi{cstate}}_2}
+  \]
+\end{proposition}
+
+\begin{proof}
+  By construction as elaborated on above.
+\end{proof}
+
+\begin{corollary}
+  The abstract machine is sound with respect to the CPS semantics; \ie, for all closed computations $\cJudge{\gls{EmptyCtx}}{\glsi{Comp}}{\gls{ResultType}}$ and all machine values $\mvalJudge{\glsi{MVal}}{\gls{ResultType}}$ with $\Vsem{\glsi{MVal}} = \nnsem{\glsi{Pure}}{K_R}\, \nnsem{\glsi{MEnv}}{K_R}$ and $\nnsem{\glsi{MEnv}}{K_R} = \glsi{semEnv}$ for some value $\pJudge{\glsi{Ctx}}{\glsi{Pure}}{\gls{ResultType}}$, environment \menvJudge{\glsi{Ctx}}{\glsi{MEnv}} and its interpretation $\glsi{semEnv} : \Tsem{\glsi{Ctx}}$, we have
+  \[
+    \STATE{\gls{EmptyMEnv}}{\glsi{Comp}}{\gls{EmptyStack}} \mtransstar \STATEV{\glsi{MVal}}{\gls{EmptyStack}} \Rightarrow \nnsem{M}{K_R}\,\Esem{\gls{EmptyMEnv}}\,\Ksem{\gls{EmptyStack}} = \Ksem{\gls{EmptyStack}}\,\Vsem{\glsi{MVal}},
+  \]
+  which is equivalent to
+  \[
+    \STATE{\gls{EmptyMEnv}}{\glsi{Comp}}{\gls{EmptyStack}} \mtransstar \STATEV{\glsi{MVal}}{\gls{EmptyStack}} \Rightarrow \nnsem{M}{K_R}\,\gls{cccTerminalElem}\,(\lambda\glsi{semVar} . (\gls{monadUnit} \, \glsi{semVar} \, \gls{InitialCont} ) = (\gls{monadUnit} \, \nnsem{\glsi{Pure}}{K_R}) \, \gls{InitialCont}.
+  \]
+\end{corollary}
+\begin{proof}
+  Follows directly from repeated application of Proposition~\ref{prop:preservation}.
+\end{proof}
+
+\begin{proposition}\label{prop:termination}
+  The abstract machine terminates the execution of closed computations; \ie, for all closed computations $\cJudge{\gls{EmptyCtx}}{\glsi{Comp}}{\gls{ResultType}}$, there exists a machine value $\mvalJudge{\glsi{MVal}}{\gls{ResultType}}$ and a sequence of transitions $\STATE{\gls{EmptyMEnv}}{\glsi{Comp}}{\gls{EmptyStack}} \mtransstar \STATEV{\glsi{MVal}}{\gls{EmptyStack}}$.
+\end{proposition}
+
+\begin{proof}[Proof (indication).]
+  This can be proved using logical relations, the details of which are left to the Agda formalisation in Appendix~X \gf{TODO: add this}.
+\end{proof}
+
+\begin{corollary}
+  The abstract machine is adequate with respect to the CPS semantics; \ie
+  for all closed computations $\cJudge{\gls{EmptyCtx}}{\glsi{Comp}}{\gls{ResultType}}$ and all machine values $\mvalJudge{\glsi{MVal}}{\gls{ResultType}}$ with $\Vsem{\glsi{MVal}} = \nnsem{\glsi{Pure}}{K_R}\, \nnsem{\glsi{MEnv}}{K_R}$ and $\nnsem{\glsi{MEnv}}{K_R} = \glsi{semEnv}$ for some value $\pJudge{\glsi{Ctx}}{\glsi{Pure}}{\gls{ResultType}}$, environment \menvJudge{\glsi{Ctx}}{\glsi{MEnv}} and its interpretation $\glsi{semEnv} : \Tsem{\glsi{Ctx}}$, we have
+  \[
+     \nnsem{M}{K_R}\,\Esem{\gls{EmptyMEnv}}\,\Ksem{\gls{EmptyStack}} = \Ksem{\gls{EmptyStack}}\,\Vsem{\glsi{MVal}} \Rightarrow \STATE{\gls{EmptyMEnv}}{\glsi{Comp}}{\gls{EmptyStack}} \mtransstar \STATEV{\glsi{MVal}}{\gls{EmptyStack}},
+  \]
+  which is equivalent to
+  \[
+     \nnsem{M}{K_R}\,\gls{cccTerminalElem}\,(\lambda\glsi{semVar} . (\gls{monadUnit} \, \glsi{semVar} \, \gls{InitialCont} ) = (\gls{monadUnit} \, \nnsem{\glsi{Pure}}{K_R}) \, \gls{InitialCont} \Rightarrow \STATE{\gls{EmptyMEnv}}{\glsi{Comp}}{\gls{EmptyStack}} \mtransstar \STATEV{\glsi{MVal}}{\gls{EmptyStack}}.
+  \]
+
+\end{corollary}
+
+\begin{proof}
+  By Proposition~\ref{prop:termination} and repeated application of Proposition~\ref{prop:preservation}.
+\end{proof}
 
 %%%%%%
-\gfnote{ TODO: Formally state properties (termination, determinism, soundness, adaquacy) of the abstract machine as propositions }
-
-\gfnote{ TODO: give semantics of lookup and eval functions \dots }
 
 \gfnote{ TODO: add example \dots }
 
