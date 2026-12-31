@@ -1,82 +1,389 @@
-\begin{figure}[!ht]
+We give a fine-grained presentation of the
+$\lambda\widetilde{\lambda}$-calculus of Choudhury and
+Gay~\cite{choudhuryDualityLAbstraction2025} in full, as an extension of the
+base calculus of \Cref{sec:BackgroundEffCalc} with data.
+%
+The calculus adds a type $\tyCo{\X}$ of \emph{continuations} accepting $\X$, a
+binder $\gls{ColamOp}$ that captures the current continuation, and a
+co-application $\glsi{CoappOp}$ that restores one -- its grammar and typing
+rules are in \Cref{fig:lamlambar}.
+%
+Unlike the inception calculus, continuations are available at every type, not
+just at the type $\tyD$ of data.
 
+Our presentation differs from the published one, which has a single class of
+terms.
+%
+Here, the calculus is made \emph{fine-grained} -- values are separated from
+computations, in the style of Levy, Power, and
+Thielecke~\cite{levyModellingEnvironmentsCallbyvalue2003} -- so that it is,
+literally, an extension of the base calculus.
+
+\begin{figure}[!ht]
+\hrule
+\vspace*{4mm}%%% HACK !!!
 \begin{subfigure}{0.97\linewidth}
+  \caption{Grammar for types and terms}
+  \vspace*{-4mm}%%% HACK !!!
   \begin{align*}
-    \text{Contexts:} && \glsi{Ctx}, \glsii{Ctx}, \glsiii{Ctx} &:=\; \gls{EmptyCtx} \mid \glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsi{Var} : \glsi{Type}\\
-    \text{Types:} && \glsi{Type}, \glsii{Type}, \glsiii{Type} &:=\; \gls{UnitType} \mid \gls{ArrowType} \mid \gls{ProdType} \mid \gls{SumType} \mid \tyCo{\glsi{Type}}\\
-    \text{Pure terms:} && \glsi{Pure}, \glsii{Pure} &:=\; \glsi{Var} \mid \tmUnit \mid \tmLam{\glsi{Var}}{\glsi{Comp}} \mid \tmPair{\glsi{Pure}}{\glsii{Pure}} \mid \tmInl{\glsi{Pure}} \mid \tmInr{\glsi{Pure}}
+    \text{Types:} && \X, \Y, \Z &:=\;
+    \ldots \mid \tyD \mid \tyCo{\X}\\
+    \text{Values:} && \valV, \valW &:=\;
+    \ldots \mid \tmDat{\gls{data}}
     \\
-    \text{Effectful terms:} && \glsi{Comp}, \glsii{Comp} &:=\; \tmReturn{\glsi{Pure}} \mid \tmTo{\glsi{Comp}}{\glsi{Var}}{\glsii{Comp}} \mid \tmApp{\glsi{Pure}}{\glsii{Pure}} \mid \tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}} \mid \\
-         &&& \quad\quad \tmCase{\glsi{Pure}}{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\glsii{Comp}} \mid \tmColam{\glsi{Var}}{\glsi{Comp}} \mid \tmCoapp{\glsi{Comp}}{\glsi{Pure}}
+    \text{Computations:} && \compM, \compN &:=\;
+    \ldots \mid \tmColam{\x}{\compM} \mid \tmCoapp{\compM}{\valV}
   \end{align*}
-  \caption{Grammar for contexts, types and terms}
   \label{fig:lamlambar-a}
 \end{subfigure}
 
+\vspace*{-2mm}%%% HACK !!!
 \begin{subfigure}{0.95\linewidth}
+  \caption{Typing rules for computations}
+  \vspace*{-2mm}%%% HACK !!!
   \begin{mathpar}
+    % colam
     \inferrule
-      {\glsi{Var} : \glsi{Type} \mathbin{\glsi{Member}} \glsi{Ctx}}
-      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Var} : \glsi{Type}}
+      {\cJudge{\ctxG \ctxCons \x \colon \tyCo{\X}}{\compM}{\Y}}
+      {\cJudge{\ctxG}{\tmColam{\x}{\compM}}{\tySum{\X}{\Y}}}
 
+    % coapp
     \inferrule
-      {\glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsi{Var} : \glsi{Type} \mathbin{\glsi{CompJudge}} \glsi{Comp} : \glsii{Type}}
-      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \tmLam{\glsi{Var}}{\glsi{Comp}} : \glsi{Type} \mathbin{\glsi{ArrowType}} \glsii{Type}}
-
-    \inferrule
-      { }
-      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \tmUnit : \gls{UnitType}}
-
-    \inferrule
-      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} : \glsi{Type} \\ \glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsii{Pure} : \glsii{Type}}
-      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \tmPair{\glsi{Pure}}{\glsii{Pure}} : \glsi{Type} \mathbin{\glsi{ProdType}} \glsii{Type}}
-
-    \inferrule
-      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} : \glsi{Type}}
-      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \tmInl{\glsi{Pure}} : \glsi{Type} \mathbin{\glsi{SumType}} \glsii{Type}}
-
-    \inferrule
-      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} : \glsii{Type}}
-      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \tmInr{\glsi{Pure}} : \glsi{Type} \mathbin{\glsi{SumType}} \glsii{Type}}
+      {\cJudge{\ctxG}{\compM}{\tySum{\X}{\Y}} \\
+       \pJudge{\ctxG}{\valV}{\tyCo{\X}}}
+      {\cJudge{\ctxG}{\tmCoapp{\compM}{\valV}}{\Y}}
   \end{mathpar}
-  \caption{Typing rules for pure terms / values}
   \label{fig:lamlambar-b}
 \end{subfigure}
 
+\vspace*{-2mm}%%% HACK !!!
 \begin{subfigure}{0.95\linewidth}
-  \begin{mathpar}
-    \inferrule
-      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} : \glsi{Type}}
-      {\glsi{Ctx} \mathbin{\glsi{CompJudge}} \tmReturn{\glsi{Pure}} : \glsi{Type}}
-
-    \inferrule
-      {\glsi{Ctx} \mathbin{\glsi{CompJudge}} \glsi{Comp} : \glsi{Type} \\ \glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsi{Var} : \glsi{Type} \mathbin{\glsi{CompJudge}} \glsii{Comp} : \glsii{Type}}
-      {\glsi{Ctx} \mathbin{\glsi{CompJudge}} \tmTo{\glsi{Comp}}{\glsi{Var}}{\glsii{Comp}} : \glsii{Type}}
-
-    \inferrule
-      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} : \glsi{Type} \mathbin{\glsi{ArrowType}} \glsii{Type} \\ \glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsii{Pure} : \glsi{Type}}
-      {\glsi{Ctx} \mathbin{\glsi{CompJudge}} \tmApp{\glsi{Pure}}{\glsii{Pure}} : \glsii{Type}}
-
-    \inferrule
-      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} : \glsi{Type} \mathop{\glsi{ProdType}} \glsii{Type} \\ \glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsi{Var} : \glsi{Type} \mathbin{\glsi{CtxCons}} \glsii{Var} : \glsii{Type} \mathbin{\glsi{CompJudge}} \glsi{Comp} : \glsiii{Type}}
-      {\glsi{Ctx} \mathbin{\glsi{CompJudge}} \tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}} : \glsiii{Type}}
-
-    \inferrule
-      {\glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} : \glsi{Type} \mathbin{\glsi{SumType}} \glsii{Type} \\ \glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsi{Var} : \glsi{Type} \mathbin{\glsi{CompJudge}} \glsi{Comp} : \glsiii{Type} \\ \glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsii{Var} : \glsii{Type} \mathbin{\glsi{CompJudge}} \glsii{Comp} : \glsiii{Type}}
-      {\glsi{Ctx} \mathbin{\glsi{CompJudge}} \tmCase{\glsi{Pure}}{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\glsii{Comp}} : \glsiii{Type}}
-
-    \inferrule
-      {\glsi{Ctx} \mathbin{\glsi{CtxCons}} \glsi{Var} : \tyCo{\glsi{Type}} \mathbin{\glsi{CompJudge}} \glsi{Comp} : \glsii{Type}}
-      {\glsi{Ctx} \mathbin{\glsi{CompJudge}} \tmColam{\glsi{Var}}{\glsi{Comp}} : \glsi{Type} \mathbin{\glsi{SumType}} \glsii{Type}}
-
-    \inferrule
-      {\glsi{Ctx} \mathbin{\glsi{CompJudge}} \glsi{Comp} : \glsi{Type} \mathbin{\glsi{SumType}} \glsii{Type} \\ \glsi{Ctx} \mathbin{\glsi{PureJudge}} \glsi{Pure} : \tyCo{\glsi{Type}}}
-      {\glsi{Ctx} \mathbin{\glsi{CompJudge}} \tmCoapp{\glsi{Comp}}{\glsi{Pure}} : \glsii{Type}}
-  \end{mathpar}
-  \caption{Typing rules for effectful terms / computations}
+  \caption{Derived forms}
+  \vspace*{-4mm}%%% HACK !!!
+  \begin{align*}
+    % inlc
+    \tmInlc{\compM} &:=\; \tmTo{\compM}{\x}{\tmReturn{(\tmInl{\x})}}
+    \\
+    % inrc
+    \tmInrc{\compM} &:=\; \tmTo{\compM}{\y}{\tmReturn{(\tmInr{\y})}}
+    \\
+    % ccase
+    \tmCcase{\compM}{\x}{\compN_1}{\y}{\compN_2} &:=\;
+    \tmTo{\compM}{\z}{\tmCase{\z}{\x}{\compN_1}{\y}{\compN_2}}
+    \\
+    % throw
+    \tmThrow[\Y]{\valV}{\valW} &:=\;
+    \tmCoapp{\tmReturn{(\tmInl[\Y]{\valW})}}{\valV}
+    \\
+    % catch
+    \tmCatch{\x}{\compM}{\y}{\compN} &:=\;
+    \tmCcase{(\tmColam{\x}{\compM})}{\y}{\compN}{\z}{\tmReturn{\z}}
+  \end{align*}
   \label{fig:lamlambar-c}
 \end{subfigure}
 
-\caption{Terms of the fine-grained $\lambda\widetilde{\lambda}$-calculus}
+\vspace*{-3mm}%%% HACK !!!
+\caption{Fine-grained $\lambda\widetilde{\lambda}$-calculus}
 \label{fig:lamlambar}
+
+\vspace*{4mm}%%% HACK !!!
+\hrule
 \end{figure}
+
+The typing rules read well through the sum type.
+%
+A computation of type $\tySum{\X}{\Y}$ either jumps with an $\X$ or returns a
+$\Y$, and $\tmColam{\x}{\compM}$ runs $\compM$ of type $\Y$ with $\x$ bound to
+the jump -- that is, to the continuation that injects on the left.
+%
+Dually, $\tmCoapp{\compM}{\valV}$ discharges the left summand of $\compM$ by
+sending it to the continuation $\valV$.
+%
+The derived forms of \Cref{fig:lamlambar-c} include a $\glsi{ThrowOp}$ and a
+$\glsi{CatchOp}$, a variant with a handler of the catch and throw mechanism
+studied by Crolard~\cite{crolardConfluentLcalculusCatch1999}.
+%
+These are not the usual control operators -- one would rather expect
+$\mathsf{callcc}$, $\mathsf{abort}$, or Felleisen's
+$\mathcal{C}$~\cite{felleisenControlOperatorsSECDmachine1986}. We use them
+because they are close to $\gls{RecOp}$ and $\gls{IncOp}$, which makes the
+translations of \Cref{sec:AppendixTranslations} direct.
+%
+We overload $\glsi{InlOp}$, $\glsi{InrOp}$, and $\glsi{CaseOp}$ to computations
+by sequencing, a continuation $\valV \colon \tyCo{\X}$ is thrown to with
+$\tmThrow[\Y]{\valV}{\valW}$ at any type $\Y$, and
+$\tmCatch{\x}{\compM}{\y}{\compN}$ runs $\compM$ with $\x \colon \tyCo{\X}$
+bound to the continuation that runs $\compN$ -- compare against the typing rules of
+$\gls{RecOp}$ and $\gls{IncOp}$ in \Cref{fig:inc-terms-c}.
+
+\paragraph*{Equational theory}
+
+The equational theory extends that of the base calculus
+(\Cref{fig:eq-part-a,fig:eq-part-b}) and the rule for data
+(\Cref{fig:inc-eq}) with the rules of \Cref{fig:lamlambar-eq}.
+
+\begin{figure}[!ht]
+\hrule
+\vspace*{4mm}%%% HACK !!!
+
+  \begin{subfigure}{0.99\linewidth}
+  \caption{$\beta$/$\eta$ rules}
+  \vspace*{-4mm}%%% HACK !!!
+  \begin{mathpar}
+  % colam-beta
+  \inferrule
+    { \cJudge{\ctxG \ctxCons \x \colon \tyCo{\X}}{\compM}{\Y}\\
+      \pJudge{\ctxG}{\valV}{\tyCo{\X}} }
+    { \eqComp{\ctxG}{\tmCoapp{(\tmColam{\x}{\compM})}{\valV}}{\subst{\compM}{\x}{\valV}}{\Y} }
+
+  % colam-eta
+  \inferrule
+    { \cJudge{\ctxG}{\compM}{\tySum{\X}{\Y}} }
+    { \eqComp{\ctxG}{\compM}{\tmColam{\x}{(\tmCoapp{\compM}{\x})}}{\tySum{\X}{\Y}} }
+  \end{mathpar}
+  \label{fig:lamlambar-eq-beta}
+  \end{subfigure}
+
+  \begin{subfigure}{0.99\linewidth}
+  \caption{Control rules}
+  \vspace*{-4mm}%%% HACK !!!
+  \begin{mathpar}
+  % coapp-inl-push
+  \inferrule
+    { \pJudge{\ctxG}{\valW}{\X}\\
+      \pJudge{\ctxG}{\valV}{\tyCo{\X}}\\
+      \cJudge{\ctxG \ctxCons \y \colon \Y}{\compN}{\Z} }
+    { \eqComp{\ctxG}{\tmTo{\tmThrow[\Y]{\valV}{\valW}}{\y}{\compN}}{\tmThrow[\Z]{\valV}{\valW}}{\Z} }
+
+  % coapp-eta
+  \inferrule
+    { \cJudge{\ctxG}{\compM}{\tySum{\X}{\Y}}\\
+      \pJudge{\ctxG}{\valV}{\tyCo{\X}} }
+    { \eqComp{\ctxG}{\tmCoapp{\compM}{\valV}}{\tmCcase{\compM}{\x}{\tmThrow[\Y]{\valV}{\x}}{\y}{\tmReturn{\y}}}{\Y} }
+
+  % case-colam-push
+  \inferrule
+    { \cJudge{\ctxG \ctxCons \z \colon \tyCo{\X}}{\compM}{\Y}\\
+      \cJudge{\ctxG \ctxCons \x \colon \X}{\compN_1}{\Z}\\
+      \cJudge{\ctxG \ctxCons \y \colon \Y}{\compN_2}{\Z} }
+    { \hbox{$\ctxG \mathbin{\glsi{CompEq}}
+      \begin{array}[t]{l}
+      \tmCcase{(\tmColam{\z}{\compM})}{\x}{\compN_1}{\y}{\compN_2}\\
+      \quad\mathbin{\glsii{CompEq}}
+      \tmCcase{(\tmColam{\z}{(\tmTo{\compM}{\y}{\compN_2})})}{\x}{\compN_1}{\y}{\tmReturn{\y}}
+      \mathbin{:} \Z
+      \end{array}$} }
+  \end{mathpar}
+  \label{fig:lamlambar-eq-control}
+  \end{subfigure}
+
+  \begin{subfigure}{0.99\linewidth}
+  \caption{Congruence rules}
+  \vspace*{-4mm}%%% HACK !!!
+  \begin{mathpar}
+  % colam-cong
+  \inferrule
+    { \eqComp{\ctxG \ctxCons \x \colon \tyCo{\X}}{\compM_1}{\compM_2}{\Y} }
+    { \eqComp{\ctxG}{\tmColam{\x}{\compM_1}}{\tmColam{\x}{\compM_2}}{\tySum{\X}{\Y}} }
+
+  % coapp-cong
+  \inferrule
+    { \eqComp{\ctxG}{\compM_1}{\compM_2}{\tySum{\X}{\Y}}\\
+      \eqPure{\ctxG}{\valV_1}{\valV_2}{\tyCo{\X}} }
+    { \eqComp{\ctxG}{\tmCoapp{\compM_1}{\valV_1}}{\tmCoapp{\compM_2}{\valV_2}}{\Y} }
+  \end{mathpar}
+  \label{fig:lamlambar-eq-cong}
+  \end{subfigure}
+
+\caption{Equational theory of the $\lambda\widetilde{\lambda}$-calculus}
+\label{fig:lamlambar-eq}
+
+\vspace*{4mm}\hrule
+\end{figure}
+
+The $\beta$ and $\eta$ rules say that $\gls{ColamOp}$ and $\glsi{CoappOp}$ are
+mutually inverse.
+%
+The control rules are the interesting ones.
+%
+The first says that a throw never returns, so what follows it is dead code
+(compare the $\mathsf{rec}$-homomorphism law of \Cref{fig:inc-eq-alg}), the
+second that co-application is determined by throwing, and the third that the
+right branch of a case on a captured computation can be pushed under the
+binder (compare the $\mathsf{inc}$-homomorphism law).
+
+Note that these equations are different from Choudhury and
+Gay's~\cite{choudhuryDualityLAbstraction2025}, since our presentation is
+fine-grained, but we can derive the usual ones by equational reasoning from
+the rules above.
+
+\begin{lemma}
+\label{lem:lamlambar-coapp}
+Given $\pJudge{\ctxG}{\valV}{\tyCo{\X}}$, we have
+\begin{enumerate}
+\item % coapp-inrc
+  $\eqComp{\ctxG}{\tmCoapp{(\tmInrc{\compM})}{\valV}}{\compM}{\Y}$
+  for every $\cJudge{\ctxG}{\compM}{\Y}$, and
+\item % coapp-inlc
+  $\eqComp{\ctxG}{\tmCoapp{(\tmInlc{\compM})}{\valV}}{\tmTo{\compM}{\x}{\tmThrow[\Y]{\valV}{\x}}}{\Y}$
+  for every $\cJudge{\ctxG}{\compM}{\X}$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Both follow from the $\eta$ rule for co-application, associativity of
+sequencing, and the $\beta$ rules for $\glsi{ReturnOp}$ and $\glsi{CaseOp}$,
+with the $\eta$ rule for $\glsi{ReturnOp}$ for the first.
+\end{proof}
+
+\begin{lemma}
+\label{lem:lamlambar-colam}
+For every $\cJudge{\ctxG}{\compM}{\Y}$ and
+$\cJudge{\ctxG \ctxCons \y \colon \Y}{\compN}{\Z}$, with $\z$ not free in
+$\compM$ and $\compN$, we have
+\begin{enumerate}
+\item % colam-const
+  $\eqComp{\ctxG}{\tmColam{\z}{\compM}}{\tmInrc{\compM}}{\tySum{\X}{\Y}}$, and
+\item % colam-inr-pass
+  $\eqComp{\ctxG}{\tmColam{\z}{(\tmTo{\tmCoapp{(\tmInrc{\compM})}{\z}}{\y}{\compN})}}{\tmTo{\compM}{\y}{\tmInrc{\compN}}}{\tySum{\X}{\Z}}$.
+\end{enumerate}
+For every $\cJudge{\ctxG}{\compM}{\X}$ and
+$\cJudge{\ctxG \ctxCons \y \colon \Y}{\compN}{\Z}$, with $\z$ not free in
+$\compM$ and $\compN$, we have
+\begin{enumerate}
+\setcounter{enumi}{2}
+\item % colam-inl-jump
+  $\eqComp{\ctxG}{\tmColam{\z}{(\tmTo{\tmCoapp{(\tmInlc{\compM})}{\z}}{\y}{\compN})}}{\tmInlc{\compM}}{\tySum{\X}{\Z}}$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For (1), we rewrite $\compM$ under the binder as
+$\tmCoapp{(\tmInrc{\compM})}{\z}$ by Lemma~\ref{lem:lamlambar-coapp} and apply the
+$\eta$ rule for $\gls{ColamOp}$. Then, (2) follows from
+Lemma~\ref{lem:lamlambar-coapp}, (1), and associativity of sequencing. For
+(3), we use Lemma~\ref{lem:lamlambar-coapp} and associativity of sequencing,
+discard $\compN$ with the first control rule, and conclude by the $\eta$
+rule.
+\end{proof}
+
+A binder that is never used is a right injection. If it is co-applied to a
+right injection, the continuation $\compN$ is passed, and if it is co-applied
+to a left injection, $\compN$ is jumped over.
+
+\begin{lemma}
+\label{lem:lamlambar-case-colam}
+% case-colam-beta
+For every $\pJudge{\ctxG \ctxCons \z \colon \tyCo{\X}}{\valV}{\Y}$,
+$\cJudge{\ctxG \ctxCons \x \colon \X}{\compM}{\Z}$, and
+$\cJudge{\ctxG \ctxCons \y \colon \Y}{\compN}{\Z}$, we have
+\[
+\ctxG \mathbin{\glsi{CompEq}}
+\begin{array}[t]{l}
+\tmCcase{(\tmColam{\z}{\tmReturn{\valV}})}{\x}{\compM}{\y}{\compN}\\
+\quad\mathbin{\glsii{CompEq}}
+\tmCcase{(\tmColam{\z}{\subst{\compN}{\y}{\valV}})}{\x}{\compM}{\y}{\tmReturn{\y}}
+\mathbin{:} \Z
+\enspace.
+\end{array}
+\]
+\end{lemma}
+\begin{proof}
+By the third control rule and the $\beta$ rule for $\glsi{ReturnOp}$.
+\end{proof}
+
+\paragraph*{Continuation semantics}
+
+The CPS semantics of \Cref{fig:cps-finegrained} extends to the
+$\lambda\widetilde{\lambda}$-calculus -- the new clauses are in
+\Cref{fig:lamlambar-cps}.
+%
+Data is interpreted as for the inception calculus, by
+$\nnsem{\tyD}{\K_R} = \PObj$.
+
+\begin{figure}[!ht]
+\hrule
+\[\begin{array}{l}
+\nnsem{ \tyCo{\X} }{\K_R}
+=\ {\resultObj}^{\nnsem{\X}{\K_R}}
+%
+\\[3mm]
+%
+% colam
+\nnsem{ \cJudge{\ctxG}{\tmColam{\x}{\compM}}{\tySum{\X}{\Y}} }{\K_R}
+\;\glsi{semEnv} \;\glsi{semCont}
+\ =\
+\nnsem{ \cJudge{\ctxG \ctxCons \x \colon \tyCo{\X}}{\compM}{\Y} }{\K_R}
+\;\big(\, \glsi{semEnv} \,,\, \glsi{semCont} \comp \glsi{inl} \,\big)
+\;\big(\, \glsi{semCont} \comp \glsi{inr} \,\big)
+%
+\\[3mm]
+%
+% coapp
+\nnsem{ \cJudge{\ctxG}{\tmCoapp{\compM}{\valV}}{\Y} }{\K_R}
+\;\glsi{semEnv} \;\glsi{semCont}
+\ =\
+\nnsem{ \cJudge{\ctxG}{\compM}{\tySum{\X}{\Y}} }{\K_R}
+\;\glsi{semEnv}
+\;\big[\, \nnsem{ \pJudge{\ctxG}{\valV}{\tyCo{\X}} }{\K_R} \;\glsi{semEnv} \,,\, \glsi{semCont} \,\big]
+\end{array}\]
+\caption{CPS semantics of the $\lambda\widetilde{\lambda}$-calculus, where
+  $\glsi{semEnv}:\nnsem{\ctxG}{\K_R}$}
+\label{fig:lamlambar-cps}
+\vspace*{4mm}\hrule
+\end{figure}
+
+A continuation for a sum is a pair of continuations, and the two clauses
+simply split and rebuild it.
+%
+In other words, co-abstraction is (co)currying! This can be seen directly --
+for any two objects $A$ and $B$ of a bicartesian closed category, we have
+% incP
+\[
+\K_R(A + B)
+\;=\; {\resultObj}^{{\resultObj}^{A + B}}
+\;\cong\; {\resultObj}^{{\resultObj}^{A} \times {\resultObj}^{B}}
+\;\cong\; {\big({\resultObj}^{{\resultObj}^{B}}\big)}^{{\resultObj}^{A}}
+\;=\; {\big(\K_R B\big)}^{{\resultObj}^{A}}
+\]
+and $\gls{ColamOp}$ and $\glsi{CoappOp}$ are the two directions of this
+isomorphism -- which is what the $\beta$ and $\eta$ rules of
+\Cref{fig:lamlambar-eq} say.
+%
+% cocurry, councurry
+Put differently, maps $C \times {\resultObj}^{A} \to \K_R B$ correspond to
+maps $C \to \K_R(A + B)$, so that, in the Kleisli category of the
+continuation monad, the functor $A + (-)$ has a left adjoint
+$(-) \times {\resultObj}^{A}$. That is, the Kleisli category has
+\emph{coexponentials}, given by the product with the object
+${\resultObj}^{A}$ of continuations for $A$.
+%
+At $A = \PObj$, the left-hand side of the correspondence is the shape of the
+body of an inception, which binds a label of type ${\resultObj}^{\PObj}$. We
+return to this in \Cref{sec:AppendixTranslations}.
+%
+The calculus is designed around this semantics, and not around a notion of
+reduction. Its equations are read off from the model, and we do not give it
+a reduction relation at all.
+%
+Unfolding the derived forms, we get
+\begin{align*}
+\nnsem{ \tmThrow[\Y]{\valV}{\valW} }{\K_R} \;\glsi{semEnv} \;\glsi{semCont}
+&= \nnsem{\valV}{\K_R} \;\glsi{semEnv} \;\big(\, \nnsem{\valW}{\K_R} \;\glsi{semEnv} \,\big)
+\\
+\nnsem{ \tmCatch{\x}{\compM}{\y}{\compN} }{\K_R} \;\glsi{semEnv} \;\glsi{semCont}
+&= \nnsem{\compM}{\K_R}\,\big(\glsi{semEnv}, \lambda \glsi{semVar}.\, \nnsem{\compN}{\K_R}\,(\glsi{semEnv}, \glsi{semVar})\,\glsi{semCont}\big)\,\glsi{semCont}
+\end{align*}
+which are the clauses for $\gls{RecOp}$ and $\gls{IncOp}$ of
+\Cref{fig:cps-inceptions}, at an arbitrary type in place of \tyD.
+
+\begin{proposition}[Soundness]
+\label{prop:lamlambar-sound}
+% eqVal, eqComp
+If $\eqPure{\ctxG}{\valV}{\valW}{\X}$, then
+$\nnsem{\valV}{\K_R} = \nnsem{\valW}{\K_R}$, and if
+$\eqComp{\ctxG}{\compM}{\compN}{\X}$, then
+$\nnsem{\compM}{\K_R} = \nnsem{\compN}{\K_R}$.
+\end{proposition}
+\begin{proof}
+By mutual induction on derivations, using that the semantics commutes with
+weakening and substitution. Each rule holds by calculation.
+\end{proof}

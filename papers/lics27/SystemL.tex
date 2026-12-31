@@ -1,0 +1,859 @@
+We present a call-by-value System~L with data, in the style of the
+$\bar{\lambda}\mu\widetilde{\mu}$-calculus of Curien and
+Herbelin~\cite{curienDualityComputation2000}.
+%
+Where the $\lambda\widetilde{\lambda}$-calculus keeps the continuation
+implicit, System~L names it.
+%
+There are four syntactic classes -- \emph{values}~$\valV$, \emph{terms}~$\compM$
+that produce a value, \emph{coterms}~$\coK$ that consume one, and
+\emph{commands}~$\cmdC$ that cut a term against a coterm -- and two contexts, a
+context $\ctxG$ of variables and a context $\ctxD$ of \emph{covariables}
+$\al, \be$ standing for coterms.
+%
+The grammar and typing rules are in \Cref{fig:systeml}.
+
+\begin{figure}[!ht]
+\hrule
+\vspace*{4mm}%%% HACK !!!
+\begin{subfigure}{0.97\linewidth}
+  \caption{Grammar}
+  \vspace*{-4mm}%%% HACK !!!
+  \begin{align*}
+    \text{Types:} && \X, \Y, \Z &:=\;
+    \tyBot \mid \tyUnit \mid \tyD \mid \tyNeg{\X} \mid \tyProd{\X}{\Y} \mid \tyArrow{\X}{\Y} \mid \tySum{\X}{\Y}
+    \\
+    \text{Values:} && \valV, \valW &:=\;
+    \x \mid \tmLam{\x}{\compM} \mid \tmUnit \mid \tmPair{\valV}{\valW} \mid \tmInl{\valV} \mid \tmInr{\valV} \mid \tmCont{\coK} \mid \tmDat{\gls{data}}
+    \\
+    \text{Terms:} && \compM, \compN &:=\;
+    \tmReturn{\valV} \mid \tmMu{\al}{\cmdC}
+    \\
+    \text{Coterms:} && \coK, \coL &:=\;
+    \al \mid \coApp{\valV}{\coK} \mid \coFst{\coK} \mid \coSnd{\coK} \mid \coCase{\coK}{\coL} \mid \tmMut{\x}{\cmdC} \mid \coTp \mid \coPass{\valV}
+    \\
+    \text{Commands:} && \cmdC &:=\;
+    \tmCut{\compM}{\coK}
+  \end{align*}
+  \label{fig:systeml-a}
+\end{subfigure}
+
+\vspace*{-2mm}%%% HACK !!!
+\begin{subfigure}{0.95\linewidth}
+  \caption{Typing rules for values}
+  \vspace*{-2mm}%%% HACK !!!
+  \begin{mathpar}
+    % var
+    \inferrule
+      {(\x \colon \X) \in \ctxG}
+      {\lvJudge{\ctxG}{\x}{\X}{\ctxD}}
+
+    % lam
+    \inferrule
+      {\ltJudge{\ctxG \ctxCons \x \colon \X}{\compM}{\Y}{\ctxD}}
+      {\lvJudge{\ctxG}{\tmLam{\x}{\compM}}{\tyArrow{\X}{\Y}}{\ctxD}}
+
+    % unit
+    \inferrule
+      { }
+      {\lvJudge{\ctxG}{\tmUnit}{\tyUnit}{\ctxD}}
+
+    % pair
+    \inferrule
+      {\lvJudge{\ctxG}{\valV}{\X}{\ctxD} \\
+       \lvJudge{\ctxG}{\valW}{\Y}{\ctxD}}
+      {\lvJudge{\ctxG}{\tmPair{\valV}{\valW}}{\tyProd{\X}{\Y}}{\ctxD}}
+
+    % inl
+    \inferrule
+      {\lvJudge{\ctxG}{\valV}{\X}{\ctxD}}
+      {\lvJudge{\ctxG}{\tmInl[\Y]{\valV}}{\tySum{\X}{\Y}}{\ctxD}}
+
+    % inr
+    \inferrule
+      {\lvJudge{\ctxG}{\valV}{\Y}{\ctxD}}
+      {\lvJudge{\ctxG}{\tmInr[\X]{\valV}}{\tySum{\X}{\Y}}{\ctxD}}
+
+    % cont
+    \inferrule
+      {\lkJudge{\ctxG}{\coK}{\X}{\ctxD}}
+      {\lvJudge{\ctxG}{\tmCont{\coK}}{\tyNeg{\X}}{\ctxD}}
+
+    % param
+    \inferrule
+      {\paramJudge{\ctxG}{\gls{data}}}
+      {\lvJudge{\ctxG}{\tmDat{\gls{data}}}{\tyD}{\ctxD}}
+  \end{mathpar}
+  \label{fig:systeml-b}
+\end{subfigure}
+
+\vspace*{-2mm}%%% HACK !!!
+\begin{subfigure}{0.95\linewidth}
+  \caption{Typing rules for terms and commands}
+  \vspace*{-2mm}%%% HACK !!!
+  \begin{mathpar}
+    % ret
+    \inferrule
+      {\lvJudge{\ctxG}{\valV}{\X}{\ctxD}}
+      {\ltJudge{\ctxG}{\tmReturn{\valV}}{\X}{\ctxD}}
+
+    % mu
+    \inferrule
+      {\lcJudge{\ctxG}{\cmdC}{\ctxD \ctxCons \al \colon \X}}
+      {\ltJudge{\ctxG}{\tmMu{\al}{\cmdC}}{\X}{\ctxD}}
+
+    % cut
+    \inferrule
+      {\ltJudge{\ctxG}{\compM}{\X}{\ctxD} \\
+       \lkJudge{\ctxG}{\coK}{\X}{\ctxD}}
+      {\lcJudge{\ctxG}{\tmCut{\compM}{\coK}}{\ctxD}}
+  \end{mathpar}
+  \label{fig:systeml-c}
+\end{subfigure}
+
+\vspace*{-2mm}%%% HACK !!!
+\begin{subfigure}{0.95\linewidth}
+  \caption{Typing rules for coterms}
+  \vspace*{-2mm}%%% HACK !!!
+  \begin{mathpar}
+    % covar
+    \inferrule
+      {(\al \colon \X) \in \ctxD}
+      {\lkJudge{\ctxG}{\al}{\X}{\ctxD}}
+
+    % app
+    \inferrule
+      {\lvJudge{\ctxG}{\valV}{\X}{\ctxD} \\
+       \lkJudge{\ctxG}{\coK}{\Y}{\ctxD}}
+      {\lkJudge{\ctxG}{\coApp{\valV}{\coK}}{\tyArrow{\X}{\Y}}{\ctxD}}
+
+    % fst
+    \inferrule
+      {\lkJudge{\ctxG}{\coK}{\X}{\ctxD}}
+      {\lkJudge{\ctxG}{\coFst{\coK}}{\tyProd{\X}{\Y}}{\ctxD}}
+
+    % snd
+    \inferrule
+      {\lkJudge{\ctxG}{\coK}{\Y}{\ctxD}}
+      {\lkJudge{\ctxG}{\coSnd{\coK}}{\tyProd{\X}{\Y}}{\ctxD}}
+
+    % case
+    \inferrule
+      {\lkJudge{\ctxG}{\coK}{\X}{\ctxD} \\
+       \lkJudge{\ctxG}{\coL}{\Y}{\ctxD}}
+      {\lkJudge{\ctxG}{\coCase{\coK}{\coL}}{\tySum{\X}{\Y}}{\ctxD}}
+
+    % mu-tilde
+    \inferrule
+      {\lcJudge{\ctxG \ctxCons \x \colon \X}{\cmdC}{\ctxD}}
+      {\lkJudge{\ctxG}{\tmMut{\x}{\cmdC}}{\X}{\ctxD}}
+
+    % tp
+    \inferrule
+      { }
+      {\lkJudge{\ctxG}{\coTp}{\tyBot}{\ctxD}}
+
+    % pass
+    \inferrule
+      {\lvJudge{\ctxG}{\valV}{\X}{\ctxD}}
+      {\lkJudge{\ctxG}{\coPass{\valV}}{\tyNeg{\X}}{\ctxD}}
+  \end{mathpar}
+  \label{fig:systeml-d}
+\end{subfigure}
+
+\vspace*{-3mm}%%% HACK !!!
+\caption{System~L}
+\label{fig:systeml}
+
+\vspace*{4mm}%%% HACK !!!
+\hrule
+\end{figure}
+
+Our presentation differs from Curien and Herbelin's in two ways.
+%
+First, it is \emph{fine-grained}. Terms are split into values and terms that
+produce a value, with $\glsi{ReturnOp}$ as the only way from the first to the
+second, just as in the base calculus.
+%
+Second, negation is a primitive type former, and not defined as
+$\tyArrow{\X}{\tyBot}$.
+%
+For it, we use the notation of Wadler's dual
+calculus~\cite{wadlerCallbyvalueDualCallbyname2003}. A value of type
+$\tyNeg{\X}$ is a coterm in disguise -- $\tmCont{\coK}$ reifies a coterm as a
+value, and the coterm $\coPass{\valV}$ consumes such a value by handing it
+$\valV$.
+%
+Each remaining type former has its values on the left and its
+\emph{observations} on the right: an application coterm
+$\coApp{\valV}{\coK}$ supplies an argument and a coterm for the result,
+$\coFst{\coK}$ and $\coSnd{\coK}$ project, and $\coCase{\coK}{\coL}$ branches.
+%
+The type $\tyBot$ has no values of its own, and $\coTp$ is its only coterm
+former.
+%
+The binders $\glsi{MuOp}$ and $\glsi{MutOp}$ name the other side of a cut.
+
+The computations of the base calculus are not primitive in System~L.
+%
+Instead, we recover them as the derived terms of \Cref{fig:systeml-sugar},
+most of which name their continuation $\al$ and cut against an observation.
+
+\begin{figure}[!ht]
+\hrule
+\vspace*{2mm}%%% HACK !!!
+\begin{align*}
+  % lett
+  \tmTo{\compM}{\x}{\compN} &:=\;
+  \tmMu{\al}{\tmCut{\compM}{\tmMut{\x}{\tmCut{\compN}{\al}}}}
+  \\
+  % applyL
+  \tmApp{\valV}{\valW} &:=\;
+  \tmMu{\al}{\tmCut{\tmReturn{\valV}}{\coApp{\valW}{\al}}}
+  \\
+  % projFst
+  \tmProjFst{\valV} &:=\;
+  \tmMu{\al}{\tmCut{\tmReturn{\valV}}{\coFst{\al}}}
+  \\
+  % projSnd
+  \tmProjSnd{\valV} &:=\;
+  \tmMu{\al}{\tmCut{\tmReturn{\valV}}{\coSnd{\al}}}
+  \\
+  % letpv
+  \tmPm{\valV}{\x}{\y}{\compM} &:=\;
+  \tmTo{\tmProjFst{\valV}}{\x}{\tmTo{\tmProjSnd{\valV}}{\y}{\compM}}
+  \\
+  % casev
+  \tmCase{\valV}{\x}{\compM}{\y}{\compN} &:=\;
+  \tmMu{\al}{\tmCut{\tmReturn{\valV}}{\coCase{\tmMut{\x}{\tmCut{\compM}{\al}}}{\tmMut{\y}{\tmCut{\compN}{\al}}}}}
+  \\
+  % ccase
+  \tmCcase{\compM}{\x}{\compN_1}{\y}{\compN_2} &:=\;
+  \tmTo{\compM}{\z}{\tmCase{\z}{\x}{\compN_1}{\y}{\compN_2}}
+  \\
+  % colam
+  \tmColam{\z}{\compM} &:=\;
+  \tmMu{\al}{\tmCut{\tmReturn{\tmCont{\coK_1}}}{\tmMut{\z}{\tmCut{\compM}{\coK_2}}}}
+  \\
+  % coapp
+  \tmCoapp{\compM}{\valV} &:=\;
+  \tmMu{\al}{\tmCut{\compM}{\coCase{\tmMut{\x}{\tmCut{\tmReturn{\valV}}{\coPass{\x}}}}{\al}}}
+  \\
+  % throw
+  \tmThrow[\Y]{\valV}{\valW} &:=\;
+  \tmMu{\al}{\tmCut{\tmReturn{\valV}}{\coPass{\valW}}}
+  \\
+  % catch
+  \tmCatch{\z}{\compM}{\x}{\compN} &:=\;
+  \tmMu{\al}{\tmCut{\tmReturn{\tmCont{\tmMut{\x}{\tmCut{\compN}{\al}}}}}{\tmMut{\z}{\tmCut{\compM}{\al}}}}
+\end{align*}
+\vspace*{-3mm}%%% HACK !!!
+\caption{Derived terms of System~L, where $\al$ is fresh,
+  $\coK_1 = \tmMut{\x}{\tmCut{\tmReturn{(\tmInl{\x})}}{\al}}$, and
+  $\coK_2 = \tmMut{\y}{\tmCut{\tmReturn{(\tmInr{\y})}}{\al}}$}
+\label{fig:systeml-sugar}
+\vspace*{4mm}%%% HACK !!!
+\hrule
+\end{figure}
+
+Note that $\glsi{ThrowOp}$ ignores its continuation $\al$, and that
+$\glsi{CatchOp}$ uses it twice -- once for the body and once inside the
+continuation it reifies.
+%
+This is precisely the behaviour of $\gls{RecOp}$ and $\gls{IncOp}$.
+
+\paragraph*{Equational theory}
+
+There are four equality judgements, one for each syntactic class.
+%
+The $\beta$ rules live on commands, where a term meets a coterm, and the
+$\eta$ rules live on the other three classes (\Cref{fig:systeml-eq-a}).
+%
+The equivalence and congruence rules are in \Cref{fig:systeml-eq-b,fig:systeml-eq-c}.
+
+\begin{figure}[!ht]
+\hrule
+\vspace*{4mm}%%% HACK !!!
+
+  \begin{subfigure}{0.99\linewidth}
+  \caption{$\beta$ rules}
+  \vspace*{-4mm}%%% HACK !!!
+  \begin{mathpar}
+  % mu-beta
+  \inferrule
+    { \lcJudge{\ctxG}{\cmdC}{\ctxD \ctxCons \al \colon \X}\\
+      \lkJudge{\ctxG}{\coK}{\X}{\ctxD} }
+    { \eqLC{\ctxG}{\tmCut{\tmMu{\al}{\cmdC}}{\coK}}{\subst{\cmdC}{\al}{\coK}}{\ctxD} }
+
+  % mu-tilde-beta
+  \inferrule
+    { \lvJudge{\ctxG}{\valV}{\X}{\ctxD}\\
+      \lcJudge{\ctxG \ctxCons \x \colon \X}{\cmdC}{\ctxD} }
+    { \eqLC{\ctxG}{\tmCut{\tmReturn{\valV}}{\tmMut{\x}{\cmdC}}}{\subst{\cmdC}{\x}{\valV}}{\ctxD} }
+
+  % app-beta
+  \inferrule
+    { \ltJudge{\ctxG \ctxCons \x \colon \X}{\compM}{\Y}{\ctxD}\\
+      \lvJudge{\ctxG}{\valV}{\X}{\ctxD}\\
+      \lkJudge{\ctxG}{\coK}{\Y}{\ctxD} }
+    { \eqLC{\ctxG}{\tmCut{\tmReturn{(\tmLam{\x}{\compM})}}{\coApp{\valV}{\coK}}}{\tmCut{\subst{\compM}{\x}{\valV}}{\coK}}{\ctxD} }
+
+  % fst-beta
+  \inferrule
+    { \lvJudge{\ctxG}{\valV}{\X}{\ctxD}\\
+      \lvJudge{\ctxG}{\valW}{\Y}{\ctxD}\\
+      \lkJudge{\ctxG}{\coK}{\X}{\ctxD} }
+    { \eqLC{\ctxG}{\tmCut{\tmReturn{\tmPair{\valV}{\valW}}}{\coFst{\coK}}}{\tmCut{\tmReturn{\valV}}{\coK}}{\ctxD} }
+
+  % snd-beta
+  \inferrule
+    { \lvJudge{\ctxG}{\valV}{\X}{\ctxD}\\
+      \lvJudge{\ctxG}{\valW}{\Y}{\ctxD}\\
+      \lkJudge{\ctxG}{\coK}{\Y}{\ctxD} }
+    { \eqLC{\ctxG}{\tmCut{\tmReturn{\tmPair{\valV}{\valW}}}{\coSnd{\coK}}}{\tmCut{\tmReturn{\valW}}{\coK}}{\ctxD} }
+
+  % inl-beta
+  \inferrule
+    { \lvJudge{\ctxG}{\valV}{\X}{\ctxD}\\
+      \lkJudge{\ctxG}{\coK}{\X}{\ctxD}\\
+      \lkJudge{\ctxG}{\coL}{\Y}{\ctxD} }
+    { \eqLC{\ctxG}{\tmCut{\tmReturn{(\tmInl{\valV})}}{\coCase{\coK}{\coL}}}{\tmCut{\tmReturn{\valV}}{\coK}}{\ctxD} }
+
+  % inr-beta
+  \inferrule
+    { \lvJudge{\ctxG}{\valW}{\Y}{\ctxD}\\
+      \lkJudge{\ctxG}{\coK}{\X}{\ctxD}\\
+      \lkJudge{\ctxG}{\coL}{\Y}{\ctxD} }
+    { \eqLC{\ctxG}{\tmCut{\tmReturn{(\tmInr{\valW})}}{\coCase{\coK}{\coL}}}{\tmCut{\tmReturn{\valW}}{\coL}}{\ctxD} }
+
+  % pass-beta
+  \inferrule
+    { \lkJudge{\ctxG}{\coK}{\X}{\ctxD}\\
+      \lvJudge{\ctxG}{\valV}{\X}{\ctxD} }
+    { \eqLC{\ctxG}{\tmCut{\tmReturn{\tmCont{\coK}}}{\coPass{\valV}}}{\tmCut{\tmReturn{\valV}}{\coK}}{\ctxD} }
+  \end{mathpar}
+  \label{fig:systeml-eq-beta}
+  \end{subfigure}
+
+  \begin{subfigure}{0.99\linewidth}
+  \caption{$\eta$ rules}
+  \vspace*{-4mm}%%% HACK !!!
+  \begin{mathpar}
+  % unit-eta
+  \inferrule
+    { \lvJudge{\ctxG}{\valV}{\tyUnit}{\ctxD} }
+    { \eqLV{\ctxG}{\valV}{\tmUnit}{\tyUnit}{\ctxD} }
+
+  % lam-eta
+  \inferrule
+    { \lvJudge{\ctxG}{\valV}{\tyArrow{\X}{\Y}}{\ctxD} }
+    { \eqLV{\ctxG}{\valV}{\tmLam{\x}{\tmMu{\al}{\tmCut{\tmReturn{\valV}}{\coApp{\x}{\al}}}}}{\tyArrow{\X}{\Y}}{\ctxD} }
+
+  % cont-eta
+  \inferrule
+    { \lvJudge{\ctxG}{\valV}{\tyNeg{\X}}{\ctxD} }
+    { \eqLV{\ctxG}{\valV}{\tmCont{\tmMut{\x}{\tmCut{\tmReturn{\valV}}{\coPass{\x}}}}}{\tyNeg{\X}}{\ctxD} }
+
+  % mu-eta
+  \inferrule
+    { \ltJudge{\ctxG}{\compM}{\X}{\ctxD} }
+    { \eqLT{\ctxG}{\compM}{\tmMu{\al}{\tmCut{\compM}{\al}}}{\X}{\ctxD} }
+
+  % pair-eta
+  \inferrule
+    { \lvJudge{\ctxG}{\valV}{\tyProd{\X}{\Y}}{\ctxD} }
+    { \eqLT{\ctxG}{\tmReturn{\valV}}{\tmPm{\valV}{\x}{\y}{\tmReturn{\tmPair{\x}{\y}}}}{\tyProd{\X}{\Y}}{\ctxD} }
+
+  % mu-tilde-eta
+  \inferrule
+    { \lkJudge{\ctxG}{\coK}{\X}{\ctxD} }
+    { \eqLK{\ctxG}{\coK}{\tmMut{\x}{\tmCut{\tmReturn{\x}}{\coK}}}{\X}{\ctxD} }
+
+  % case-eta
+  \inferrule
+    { \lkJudge{\ctxG}{\coK}{\tySum{\X}{\Y}}{\ctxD} }
+    { \eqLK{\ctxG}{\coK}{\coCase{\tmMut{\x}{\tmCut{\tmReturn{(\tmInl{\x})}}{\coK}}}{\tmMut{\y}{\tmCut{\tmReturn{(\tmInr{\y})}}{\coK}}}}{\tySum{\X}{\Y}}{\ctxD} }
+  \end{mathpar}
+  \label{fig:systeml-eq-eta}
+  \end{subfigure}
+
+
+\caption{Equational theory of System~L (1/3)}
+\label{fig:systeml-eq-a}
+
+\vspace*{4mm}\hrule
+\end{figure}
+
+\begin{figure}[!ht]
+\hrule
+\vspace*{4mm}%%% HACK !!!
+
+  \begin{subfigure}{0.99\linewidth}
+  \caption{Data}
+  \vspace*{-4mm}%%% HACK !!!
+  \begin{mathpar}
+  % param-cong
+  \inferrule
+    {\ctxG \vdash_E D_1 \approx D_2}
+    {\eqLV{\ctxG}{D_1}{D_2}{\tyD}{\ctxD}}
+  \end{mathpar}
+  \label{fig:systeml-eq-data}
+  \end{subfigure}
+
+  \begin{subfigure}{0.99\linewidth}
+  \caption{Equivalence rules}
+  \vspace*{-4mm}%%% HACK !!!
+  \begin{mathpar}
+  % refl
+  \inferrule
+    { \lvJudge{\ctxG}{\valV}{\X}{\ctxD} }
+    { \eqLV{\ctxG}{\valV}{\valV}{\X}{\ctxD} }
+
+  % sym
+  \inferrule
+    { \eqLV{\ctxG}{\valV_1}{\valV_2}{\X}{\ctxD} }
+    { \eqLV{\ctxG}{\valV_2}{\valV_1}{\X}{\ctxD} }
+
+  % trans
+  \inferrule
+    { \eqLV{\ctxG}{\valV_1}{\valV_2}{\X}{\ctxD}\\
+      \eqLV{\ctxG}{\valV_2}{\valV_3}{\X}{\ctxD} }
+    { \eqLV{\ctxG}{\valV_1}{\valV_3}{\X}{\ctxD} }
+
+  % refl
+  \inferrule
+    { \ltJudge{\ctxG}{\compM}{\X}{\ctxD} }
+    { \eqLT{\ctxG}{\compM}{\compM}{\X}{\ctxD} }
+
+  % sym
+  \inferrule
+    { \eqLT{\ctxG}{\compM_1}{\compM_2}{\X}{\ctxD} }
+    { \eqLT{\ctxG}{\compM_2}{\compM_1}{\X}{\ctxD} }
+
+  % trans
+  \inferrule
+    { \eqLT{\ctxG}{\compM_1}{\compM_2}{\X}{\ctxD}\\
+      \eqLT{\ctxG}{\compM_2}{\compM_3}{\X}{\ctxD} }
+    { \eqLT{\ctxG}{\compM_1}{\compM_3}{\X}{\ctxD} }
+
+  % refl
+  \inferrule
+    { \lkJudge{\ctxG}{\coK}{\X}{\ctxD} }
+    { \eqLK{\ctxG}{\coK}{\coK}{\X}{\ctxD} }
+
+  % sym
+  \inferrule
+    { \eqLK{\ctxG}{\coK_1}{\coK_2}{\X}{\ctxD} }
+    { \eqLK{\ctxG}{\coK_2}{\coK_1}{\X}{\ctxD} }
+
+  % trans
+  \inferrule
+    { \eqLK{\ctxG}{\coK_1}{\coK_2}{\X}{\ctxD}\\
+      \eqLK{\ctxG}{\coK_2}{\coK_3}{\X}{\ctxD} }
+    { \eqLK{\ctxG}{\coK_1}{\coK_3}{\X}{\ctxD} }
+
+  % refl
+  \inferrule
+    { \lcJudge{\ctxG}{\cmdC}{\ctxD} }
+    { \eqLC{\ctxG}{\cmdC}{\cmdC}{\ctxD} }
+
+  % sym
+  \inferrule
+    { \eqLC{\ctxG}{\cmdC_1}{\cmdC_2}{\ctxD} }
+    { \eqLC{\ctxG}{\cmdC_2}{\cmdC_1}{\ctxD} }
+
+  % trans
+  \inferrule
+    { \eqLC{\ctxG}{\cmdC_1}{\cmdC_2}{\ctxD}\\
+      \eqLC{\ctxG}{\cmdC_2}{\cmdC_3}{\ctxD} }
+    { \eqLC{\ctxG}{\cmdC_1}{\cmdC_3}{\ctxD} }
+  \end{mathpar}
+  \label{fig:systeml-eq-eqv}
+  \end{subfigure}
+
+\caption{Equational theory of System~L (2/3)}
+\label{fig:systeml-eq-b}
+
+\vspace*{4mm}\hrule
+\end{figure}
+
+\begin{figure}[!ht]
+\hrule
+\vspace*{4mm}%%% HACK !!!
+
+
+  \begin{subfigure}{0.99\linewidth}
+  \caption{Congruence rules}
+  \vspace*{-4mm}%%% HACK !!!
+  \begin{mathpar}
+  % lam-cong
+  \inferrule
+    { \eqLT{\ctxG \ctxCons \x \colon \X}{\compM_1}{\compM_2}{\Y}{\ctxD} }
+    { \eqLV{\ctxG}{\tmLam{\x}{\compM_1}}{\tmLam{\x}{\compM_2}}{\tyArrow{\X}{\Y}}{\ctxD} }
+
+  % pair-cong
+  \inferrule
+    { \eqLV{\ctxG}{\valV_1}{\valV_2}{\X}{\ctxD}\\
+      \eqLV{\ctxG}{\valW_1}{\valW_2}{\Y}{\ctxD} }
+    { \eqLV{\ctxG}{\tmPair{\valV_1}{\valW_1}}{\tmPair{\valV_2}{\valW_2}}{\tyProd{\X}{\Y}}{\ctxD} }
+
+  % inl-cong
+  \inferrule
+    { \eqLV{\ctxG}{\valV_1}{\valV_2}{\X}{\ctxD} }
+    { \eqLV{\ctxG}{\tmInl[\Y]{\valV_1}}{\tmInl[\Y]{\valV_2}}{\tySum{\X}{\Y}}{\ctxD} }
+
+  % inr-cong
+  \inferrule
+    { \eqLV{\ctxG}{\valW_1}{\valW_2}{\Y}{\ctxD} }
+    { \eqLV{\ctxG}{\tmInr[\X]{\valW_1}}{\tmInr[\X]{\valW_2}}{\tySum{\X}{\Y}}{\ctxD} }
+
+  % cont-cong
+  \inferrule
+    { \eqLK{\ctxG}{\coK_1}{\coK_2}{\X}{\ctxD} }
+    { \eqLV{\ctxG}{\tmCont{\coK_1}}{\tmCont{\coK_2}}{\tyNeg{\X}}{\ctxD} }
+
+  % ret-cong
+  \inferrule
+    { \eqLV{\ctxG}{\valV_1}{\valV_2}{\X}{\ctxD} }
+    { \eqLT{\ctxG}{\tmReturn{\valV_1}}{\tmReturn{\valV_2}}{\X}{\ctxD} }
+
+  % mu-cong
+  \inferrule
+    { \eqLC{\ctxG}{\cmdC_1}{\cmdC_2}{\ctxD \ctxCons \al \colon \X} }
+    { \eqLT{\ctxG}{\tmMu{\al}{\cmdC_1}}{\tmMu{\al}{\cmdC_2}}{\X}{\ctxD} }
+
+  % app-cong
+  \inferrule
+    { \eqLV{\ctxG}{\valV_1}{\valV_2}{\X}{\ctxD}\\
+      \eqLK{\ctxG}{\coK_1}{\coK_2}{\Y}{\ctxD} }
+    { \eqLK{\ctxG}{\coApp{\valV_1}{\coK_1}}{\coApp{\valV_2}{\coK_2}}{\tyArrow{\X}{\Y}}{\ctxD} }
+
+  % fst-cong
+  \inferrule
+    { \eqLK{\ctxG}{\coK_1}{\coK_2}{\X}{\ctxD} }
+    { \eqLK{\ctxG}{\coFst{\coK_1}}{\coFst{\coK_2}}{\tyProd{\X}{\Y}}{\ctxD} }
+
+  % snd-cong
+  \inferrule
+    { \eqLK{\ctxG}{\coK_1}{\coK_2}{\Y}{\ctxD} }
+    { \eqLK{\ctxG}{\coSnd{\coK_1}}{\coSnd{\coK_2}}{\tyProd{\X}{\Y}}{\ctxD} }
+
+  % case-cong
+  \inferrule
+    { \eqLK{\ctxG}{\coK_1}{\coK_2}{\X}{\ctxD}\\
+      \eqLK{\ctxG}{\coL_1}{\coL_2}{\Y}{\ctxD} }
+    { \eqLK{\ctxG}{\coCase{\coK_1}{\coL_1}}{\coCase{\coK_2}{\coL_2}}{\tySum{\X}{\Y}}{\ctxD} }
+
+  % mu-tilde-cong
+  \inferrule
+    { \eqLC{\ctxG \ctxCons \x \colon \X}{\cmdC_1}{\cmdC_2}{\ctxD} }
+    { \eqLK{\ctxG}{\tmMut{\x}{\cmdC_1}}{\tmMut{\x}{\cmdC_2}}{\X}{\ctxD} }
+
+  % pass-cong
+  \inferrule
+    { \eqLV{\ctxG}{\valV_1}{\valV_2}{\X}{\ctxD} }
+    { \eqLK{\ctxG}{\coPass{\valV_1}}{\coPass{\valV_2}}{\tyNeg{\X}}{\ctxD} }
+
+  % cut-cong
+  \inferrule
+    { \eqLT{\ctxG}{\compM_1}{\compM_2}{\X}{\ctxD}\\
+      \eqLK{\ctxG}{\coK_1}{\coK_2}{\X}{\ctxD} }
+    { \eqLC{\ctxG}{\tmCut{\compM_1}{\coK_1}}{\tmCut{\compM_2}{\coK_2}}{\ctxD} }
+  \end{mathpar}
+  \label{fig:systeml-eq-cong}
+  \end{subfigure}
+
+\caption{Equational theory of System~L (3/3)}
+\label{fig:systeml-eq-c}
+
+\vspace*{4mm}\hrule
+\end{figure}
+
+The $\eta$ rules are spread over the three classes -- functions,
+continuations, and the unit expand as values, pairs as terms, and sums as
+coterms, next to the two structural rules for $\glsi{MuOp}$ and
+$\glsi{MutOp}$.
+%
+This is forced by call-by-value: the expansion of a pair must run its
+projections, so it is not a value, and a case split can only happen where a
+sum is consumed.
+%
+We come back to this when we give the semantics, which is where the rules
+come from.
+
+The derived terms satisfy the congruence rules one expects, since each is
+built from the constructors of \Cref{fig:systeml}.
+%
+The next lemma relates them to each other, and is the heart of the coherence
+result of \Cref{sec:AppendixTranslations}.
+
+\begin{lemma}
+\label{lem:systeml-control}
+For every $\lvJudge{\ctxG}{\valV}{\tyNeg{\X}}{\ctxD}$ and
+$\lvJudge{\ctxG}{\valW}{\X}{\ctxD}$, we have
+\begin{enumerate}
+\item % coapp-throw
+  $\eqLT{\ctxG}{\tmCoapp{\tmReturn{(\tmInl[\Y]{\valW})}}{\valV}}{\tmThrow[\Y]{\valV}{\valW}}{\Y}{\ctxD}$.
+\end{enumerate}
+For every $\ltJudge{\ctxG \ctxCons \z \colon \tyNeg{\X}}{\compM}{\Y}{\ctxD}$
+and $\ltJudge{\ctxG \ctxCons \x \colon \X}{\compN}{\Y}{\ctxD}$, we have
+\begin{enumerate}
+\setcounter{enumi}{1}
+\item % colam-catch
+  $\eqLT{\ctxG}{\tmCcase{(\tmColam{\z}{\compM})}{\x}{\compN}{\y}{\tmReturn{\y}}}{\tmCatch{\z}{\compM}{\x}{\compN}}{\Y}{\ctxD}$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For (1), we unfold both sides under $\glsi{MuOp}$ and reduce the left one by
+the $\beta$ rules for $\glsi{InlOp}$ and $\glsi{MutOp}$. For (2), we write
+$\coK_{\compN}$ for the coterm
+$\tmMut{w}{\tmCut{\tmCase{w}{\x}{\compN}{\y}{\tmReturn{\y}}}{\al}}$ that the
+left side cuts $\tmColam{\z}{\compM}$ against. By the $\beta$ rule for
+$\glsi{MuOp}$, the two covariable occurrences in $\tmColam{\z}{\compM}$ are
+replaced by $\coK_{\compN}$. The first then simplifies to
+$\tmMut{\x}{\tmCut{\compN}{\al}}$ by the $\beta$ rules, and the second to
+$\al$ by the $\beta$ rules followed by the $\eta$ rule for $\glsi{MutOp}$.
+\end{proof}
+
+\paragraph*{Reduction}
+
+We orient the $\beta$ rules into a reduction relation on commands.
+
+\begin{definition}[Reduction]
+\label{def:systeml-red}
+The relation $\cmdC_1 \lred \cmdC_2$ on commands
+$\lcJudge{\ctxG}{\cmdC_1, \cmdC_2}{\ctxD}$ is given by the eight $\beta$
+rules of \Cref{fig:systeml-eq-beta} read left to right, that is,
+\begin{align*}
+  % mu-step
+  \tmCut{\tmMu{\al}{\cmdC}}{\coK} &\lred \subst{\cmdC}{\al}{\coK}
+  \\
+  % mu-tilde-step
+  \tmCut{\tmReturn{\valV}}{\tmMut{\x}{\cmdC}} &\lred \subst{\cmdC}{\x}{\valV}
+  \\
+  % app-step
+  \tmCut{\tmReturn{(\tmLam{\x}{\compM})}}{\coApp{\valV}{\coK}} &\lred \tmCut{\subst{\compM}{\x}{\valV}}{\coK}
+  \\
+  % fst-step
+  \tmCut{\tmReturn{\tmPair{\valV}{\valW}}}{\coFst{\coK}} &\lred \tmCut{\tmReturn{\valV}}{\coK}
+  \\
+  % snd-step
+  \tmCut{\tmReturn{\tmPair{\valV}{\valW}}}{\coSnd{\coK}} &\lred \tmCut{\tmReturn{\valW}}{\coK}
+  \\
+  % inl-step
+  \tmCut{\tmReturn{(\tmInl{\valV})}}{\coCase{\coK}{\coL}} &\lred \tmCut{\tmReturn{\valV}}{\coK}
+  \\
+  % inr-step
+  \tmCut{\tmReturn{(\tmInr{\valW})}}{\coCase{\coK}{\coL}} &\lred \tmCut{\tmReturn{\valW}}{\coL}
+  \\
+  % pass-step
+  \tmCut{\tmReturn{\tmCont{\coK}}}{\coPass{\valV}} &\lred \tmCut{\tmReturn{\valV}}{\coK}
+\end{align*}
+with no closure under contexts. We write $\lreds$ for its reflexive
+transitive closure, and say that $\cmdC$ is \emph{normal} if it does not
+reduce.
+\end{definition}
+
+A command is its own evaluation context, so reduction only ever happens at
+the top -- this is what makes System~L an abstract machine in disguise.
+%
+The only critical pair of System~L, a $\glsi{MuOp}$ cut against a
+$\glsi{MutOp}$, is resolved in favour of $\glsi{MuOp}$, since the
+$\glsi{MutOp}$ rule fires only against a returned value. This is the
+call-by-value discipline.
+
+\begin{proposition}
+\label{prop:systeml-det}
+\begin{enumerate}
+\item % det
+  Reduction is deterministic: if $\cmdC \lred \cmdC_1$ and
+  $\cmdC \lred \cmdC_2$, then $\cmdC_1 = \cmdC_2$.
+\item % sound
+  Reduction is sound: if $\cmdC_1 \lreds \cmdC_2$, then
+  $\eqLC{\ctxG}{\cmdC_1}{\cmdC_2}{\ctxD}$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+The left-hand sides of the eight rules do not overlap, and each rule is an
+instance of a $\beta$ rule.
+\end{proof}
+
+\begin{theorem}[Strong normalisation]
+\label{thm:systeml-sn}
+% SN-theorem
+Every command $\lcJudge{\ctxG}{\cmdC}{\ctxD}$ is strongly normalising.
+\end{theorem}
+\begin{proof}[Proof (indication).]
+By reducibility. We define, by recursion on the type, predicates of
+\emph{reducible} values and then of reducible coterms -- for instance,
+$\tmLam{\x}{\compM}$ is reducible at $\tyArrow{\X}{\Y}$ if
+$\tmCut{\subst{\compM}{\x}{\valW}}{\coK}$ is strongly normalising for all
+reducible $\valW$ at $\X$ and $\coK$ at $\Y$,
+$\tmMut{\x}{\cmdC}$ is reducible at $\X$ if $\subst{\cmdC}{\x}{\valV}$ is
+strongly normalising for all reducible $\valV$ at $\X$, both stably under
+weakening, and variables and covariables are reducible. Then, we show that reducible values and coterms
+are \emph{orthogonal}, that is, $\tmCut{\tmReturn{\valV}}{\coK}$ is strongly
+normalising whenever $\valV$ and $\coK$ are reducible at the same type.
+Finally, the fundamental lemma states that every command is strongly
+normalising under a substitution of reducible values for variables and
+reducible coterms for covariables, and is proved by mutual induction on the
+four syntactic classes. The theorem is the instance at the identity
+substitution.
+\end{proof}
+
+\begin{corollary}
+\label{cor:systeml-eval}
+% eval, normal-unique
+Every command $\cmdC$ reduces to a unique normal command.
+\end{corollary}
+
+Note that strong normalisation is a statement about reduction alone, and
+does not depend on the equational theory.
+%
+Since reduction is deterministic and happens only at the top, it simply says
+that the reduction sequence of a command is finite. We prove nothing about
+reduction under binders.
+
+\paragraph*{Continuation semantics}
+
+Finally, we give System~L its CPS semantics, for a result object $\resultObj$
+and an interpretation of data in $\PObj$ as before.
+%
+Types are interpreted as in the base calculus, together with
+\[
+\Lsem{\tyBot} = \resultObj
+\qquad
+\Lsem{\tyD} = \PObj
+\qquad
+\Lsem{\tyNeg{\X}} = {\resultObj}^{\Lsem{\X}}
+\qquad
+\Lsem{\tyArrow{\X}{\Y}} = {\big(\contMonad{\resultObj}\Lsem{\Y}\big)}^{\Lsem{\X}}
+\]
+A context $\ctxG$ of variables denotes the product of its types as usual, and
+a context $\ctxD = \al_1 \colon \X_1, \ldots, \al_n \colon \X_n$ of
+covariables denotes the product
+$\Lsem{\ctxD}^{\ast} = \prod_i {\resultObj}^{\Lsem{\X_i}}$ of continuations
+-- or, equivalently, a single continuation
+${\resultObj}^{\sum_i \Lsem{\X_i}}$ for their sum, which is how it is
+formalised.
+%
+We write $\glsi{semEnv}$ for elements of the first and $\kappa$ for elements
+of the second. The four judgements denote maps
+\begin{align*}
+\Lsem{\lvJudge{\ctxG}{\valV}{\X}{\ctxD}}
+  &\colon \Lsem{\ctxG} \times \Lsem{\ctxD}^{\ast} \to \Lsem{\X}
+&
+\Lsem{\ltJudge{\ctxG}{\compM}{\X}{\ctxD}}
+  &\colon \Lsem{\ctxG} \times \Lsem{\ctxD}^{\ast} \to \contMonad{\resultObj}\Lsem{\X}
+\\
+\Lsem{\lkJudge{\ctxG}{\coK}{\X}{\ctxD}}
+  &\colon \Lsem{\ctxG} \times \Lsem{\ctxD}^{\ast} \to {\resultObj}^{\Lsem{\X}}
+&
+\Lsem{\lcJudge{\ctxG}{\cmdC}{\ctxD}}
+  &\colon \Lsem{\ctxG} \times \Lsem{\ctxD}^{\ast} \to \resultObj
+\end{align*}
+given in \Cref{fig:systeml-cps}.
+
+\begin{figure}[!ht]
+\hrule
+\vspace*{2mm}%%% HACK !!!
+\begin{subfigure}{0.97\linewidth}
+\caption{Values}
+\vspace*{-4mm}%%% HACK !!!
+\begin{align*}
+  \Lsem{\x_i}\,(\glsi{semEnv},\kappa) &= \glsi{semEnv}_i
+  \\
+  \Lsem{\tmLam{\x}{\compM}}\,(\glsi{semEnv},\kappa) &= \lambda \glsi{semVar}.\, \Lsem{\compM}\,((\glsi{semEnv},\glsi{semVar}),\kappa)
+  \\
+  \Lsem{\tmUnit}\,(\glsi{semEnv},\kappa) &= \glsi{cccTerminalElem}
+  \\
+  \Lsem{\tmPair{\valV}{\valW}}\,(\glsi{semEnv},\kappa) &= \big(\Lsem{\valV}\,(\glsi{semEnv},\kappa), \Lsem{\valW}\,(\glsi{semEnv},\kappa)\big)
+  \\
+  \Lsem{\tmInl{\valV}}\,(\glsi{semEnv},\kappa) &= \glsi{inl}\,\big(\Lsem{\valV}\,(\glsi{semEnv},\kappa)\big)
+  \\
+  \Lsem{\tmInr{\valV}}\,(\glsi{semEnv},\kappa) &= \glsi{inr}\,\big(\Lsem{\valV}\,(\glsi{semEnv},\kappa)\big)
+  \\
+  \Lsem{\tmCont{\coK}}\,(\glsi{semEnv},\kappa) &= \Lsem{\coK}\,(\glsi{semEnv},\kappa)
+  \\
+  \Lsem{\tmDat{\gls{data}}}\,(\glsi{semEnv},\kappa) &= \PSem{\gls{data}}\,\glsi{semEnv}
+\end{align*}
+\end{subfigure}
+
+\begin{subfigure}{0.97\linewidth}
+\caption{Coterms}
+\vspace*{-4mm}%%% HACK !!!
+\begin{align*}
+  \Lsem{\al_i}\,(\glsi{semEnv},\kappa) &= \kappa_i
+  \\
+  \Lsem{\coApp{\valV}{\coK}}\,(\glsi{semEnv},\kappa) &= \lambda f.\, f\,\big(\Lsem{\valV}\,(\glsi{semEnv},\kappa)\big)\,\big(\Lsem{\coK}\,(\glsi{semEnv},\kappa)\big)
+  \\
+  \Lsem{\coFst{\coK}}\,(\glsi{semEnv},\kappa) &= \Lsem{\coK}\,(\glsi{semEnv},\kappa) \comp \glsi{proj}
+  \\
+  \Lsem{\coSnd{\coK}}\,(\glsi{semEnv},\kappa) &= \Lsem{\coK}\,(\glsi{semEnv},\kappa) \comp \glsii{proj}
+  \\
+  \Lsem{\coCase{\coK}{\coL}}\,(\glsi{semEnv},\kappa) &= \big[\Lsem{\coK}\,(\glsi{semEnv},\kappa), \Lsem{\coL}\,(\glsi{semEnv},\kappa)\big]
+  \\
+  \Lsem{\tmMut{\x}{\cmdC}}\,(\glsi{semEnv},\kappa) &= \lambda \glsi{semVar}.\, \Lsem{\cmdC}\,((\glsi{semEnv},\glsi{semVar}),\kappa)
+  \\
+  \Lsem{\coTp}\,(\glsi{semEnv},\kappa) &= \id
+  \\
+  \Lsem{\coPass{\valV}}\,(\glsi{semEnv},\kappa) &= \lambda \glsi{semCont}.\, \glsi{semCont}\,\big(\Lsem{\valV}\,(\glsi{semEnv},\kappa)\big)
+\end{align*}
+\end{subfigure}
+
+\begin{subfigure}{0.97\linewidth}
+\caption{Terms and commands}
+\vspace*{-4mm}%%% HACK !!!
+\begin{align*}
+  \Lsem{\tmReturn{\valV}}\,(\glsi{semEnv},\kappa) &= \lambda \glsi{semCont}.\, \glsi{semCont}\,\big(\Lsem{\valV}\,(\glsi{semEnv},\kappa)\big)
+  &
+  \Lsem{\tmMu{\al}{\cmdC}}\,(\glsi{semEnv},\kappa) &= \lambda \glsi{semCont}.\, \Lsem{\cmdC}\,(\glsi{semEnv},(\kappa,\glsi{semCont}))
+  \\
+  \Lsem{\tmCut{\compM}{\coK}}\,(\glsi{semEnv},\kappa) &= \Lsem{\compM}\,(\glsi{semEnv},\kappa)\,\big(\Lsem{\coK}\,(\glsi{semEnv},\kappa)\big)
+\end{align*}
+\end{subfigure}
+
+\vspace*{2mm}%%% HACK !!!
+\caption{CPS semantics of System~L}
+\label{fig:systeml-cps}
+\vspace*{4mm}\hrule
+\end{figure}
+
+The semantics is unsurprising -- a cut is an application, $\glsi{MuOp}$ binds
+the continuation, and coterms are continuations.
+%
+This is by design. Like the $\lambda\widetilde{\lambda}$-calculus, our
+System~L is built from its semantics, and not from a notion of reduction.
+%
+The four syntactic classes are the four kinds of maps that the continuation
+monad provides -- into $\Lsem{\X}$, into its double dual, into its
+dual ${\resultObj}^{\Lsem{\X}}$, and into $\resultObj$ -- and the
+$\beta$ and $\eta$ rules of each type former express its universal property.
+%
+The $\eta$ rule for sums lives on coterms because
+${\resultObj}^{\Lsem{\X} + \Lsem{\Y}} \cong {\resultObj}^{\Lsem{\X}} \times {\resultObj}^{\Lsem{\Y}}$.
+There is no such isomorphism for products, so pairs expand only as terms, and
+none for $\tyBot$, which denotes the result object and not an initial one.
+%
+Primitive negation is there for the same reason. The type $\tyNeg{\X}$
+denotes ${\resultObj}^{\Lsem{\X}}$ on the nose, whereas
+$\tyArrow{\X}{\tyBot}$ would denote
+${\big(\contMonad{\resultObj}\resultObj\big)}^{\Lsem{\X}}$, and the translation of labels in
+\Cref{sec:AppendixTranslations} would then no longer preserve the semantics on
+the nose.
+%
+Reduction comes last -- we obtain it by orienting the $\beta$ rules, and the
+$\eta$ rules play no role in it.
+
+\begin{proposition}[Soundness]
+\label{prop:systeml-sound}
+% eqVal, eqTm, eqCoTm, eqCmd
+Each of the four equality judgements of System~L is sound for the CPS
+semantics. In particular, if $\eqLC{\ctxG}{\cmdC_1}{\cmdC_2}{\ctxD}$, then
+$\Lsem{\cmdC_1} = \Lsem{\cmdC_2}$.
+\end{proposition}
+\begin{proof}
+By mutual induction on derivations, using that the semantics commutes with
+weakening and substitution of both values and coterms. Every $\beta$ and
+$\eta$ rule holds by calculation.
+\end{proof}

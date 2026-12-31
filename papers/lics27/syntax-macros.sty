@@ -205,6 +205,101 @@
 \newcommand{\tmCoapp}[2]{#1 \mathbin{\glsi{CoappOp}} #2}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% lamlambar sugar
+
+\newcommand{\tmCcase}[5]{\glsi{CaseOp}\, #1 \;\glsii{CaseOp}\; (\gls{InlOp}\, #2.\,#3, \gls{InrOp}\, #4.\,#5)}
+
+\NewDocumentCommand{\tmThrow}{o m m}%
+{{\glsi{ThrowOp}}\IfValueT{#1}{_{#1}}(#2, #3)}
+
+\newcommand{\tmCatch}[4]{{\glsi{CatchOp}}(#1.\,#2, #3.\,#4)}
+
+\newcommand{\tmInlc}[1]{\glsi{InlOp}\,#1}
+
+\newcommand{\tmInrc}[1]{\glsi{InrOp}\,#1}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% for system l
+
+\newcommand{\tyBot}{\ensuremath{\gls{BotType}}}
+
+\newcommand{\tyNeg}[1]{\ensuremath{{\glsi{NegType}} #1}}
+
+\newcommand{\al}{{\glsi{CoVar}}}
+\newcommand{\be}{{\glsii{CoVar}}}
+
+\newcommand{\coK}{{\glsi{CoTerm}}}
+\newcommand{\coL}{{\glsii{CoTerm}}}
+
+\newcommand{\cmdC}{{\glsi{Cmd}}}
+
+\newcommand{\tmCut}[2]{{\glsi{CutOp}} #1 \mathrel{\glsii{CutOp}} #2 {\glsiii{CutOp}}}
+
+\newcommand{\tmMu}[2]{{\glsi{MuOp}} #1.\,#2}
+
+\newcommand{\tmMut}[2]{{\glsi{MutOp}} #1.\,#2}
+
+\newcommand{\coApp}[2]{#1 \mathbin{\glsi{CoAppOp}} #2}
+
+\newcommand{\coFst}[1]{{\glsi{FstOp}}\,#1}
+
+\newcommand{\coSnd}[1]{{\glsi{SndOp}}\,#1}
+
+\newcommand{\coCase}[2]{{\glsi{CoCaseOp}} #1, #2 {\glsii{CoCaseOp}}}
+
+\newcommand{\coTp}{{\glsi{TpOp}}}
+
+\newcommand{\coPass}[1]{{\glsi{PassOp}}\langle #1 \rangle}
+
+\newcommand{\tmCont}[1]{[#1]{\glsi{ContOp}}}
+
+\newcommand{\tmProjFst}[1]{{\glsi{ProjOp}}\,#1}
+
+\newcommand{\tmProjSnd}[1]{{\glsii{ProjOp}}\,#1}
+
+% judgements
+\newcommand{\lvJudge}[4]{\ensuremath{#1 \mathbin{\glsi{LValJudge}} #2 \mathbin{:} #3 \mathrel{\glsii{LValJudge}} #4}}
+
+\newcommand{\ltJudge}[4]{\ensuremath{#1 \mathbin{\glsi{LTmJudge}} #2 \mathbin{:} #3 \mathrel{\glsii{LTmJudge}} #4}}
+
+\newcommand{\lkJudge}[4]{\ensuremath{#1 \mathrel{\glsii{LCoJudge}} #2 \mathbin{:} #3 \mathbin{\glsi{LCoJudge}} #4}}
+
+\newcommand{\lcJudge}[3]{\ensuremath{#2 \mathbin{:} (#1 \mathbin{\glsi{LCmdJudge}} #3)}}
+
+% equations
+\newcommand{\eqLV}[5]{\ensuremath{#1 \mathbin{\glsi{LValJudge}} #2 \mathbin{\glsii{CompEq}} #3 \mathbin{:} #4 \mathrel{\glsii{LValJudge}} #5}}
+
+\newcommand{\eqLT}[5]{\ensuremath{#1 \mathbin{\glsi{LTmJudge}} #2 \mathbin{\glsii{CompEq}} #3 \mathbin{:} #4 \mathrel{\glsii{LTmJudge}} #5}}
+
+\newcommand{\eqLK}[5]{\ensuremath{#1 \mathrel{\glsii{LCoJudge}} #2 \mathbin{\glsii{CompEq}} #3 \mathbin{:} #4 \mathbin{\glsi{LCoJudge}} #5}}
+
+\newcommand{\eqLC}[4]{\ensuremath{#2 \mathbin{\glsii{CompEq}} #3 \mathbin{:} (#1 \mathbin{\glsi{LCmdJudge}} #4)}}
+
+% reduction
+\newcommand{\lred}{\ensuremath{\mathrel{\glsi{lred}}}}
+
+\newcommand{\lreds}{\ensuremath{\mathrel{\glsii{lred}}}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% translations
+
+\newcommand{\trIL}[1]{\llbracket #1 \rrbracket^{\glsi{trIL}}}
+
+\newcommand{\trIS}[1]{\llbracket #1 \rrbracket^{\glsi{trIS}}}
+
+\newcommand{\trLS}[1]{\llparenthesis #1 \rrparenthesis^{\glsi{trLS}}}
+
+\newcommand{\dec}[1]{{\glsi{dec}} #1 {\glsii{dec}}}
+
+\newcommand{\bclose}[1]{{#1}^{\glsi{bclose}}}
+
+\newcommand{\onSN}[1]{{#1}{\restriction}_{\glsi{onSN}}}
+
+% system l semantics
+\newcommand{\Lsem}[1]{\llbracket #1 \rrbracket}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % equational theory
 \newcommand{\eqArgs}[3]{\ensuremath{#1 \mathbin{\glsi{ArgsEq}} #2 \mathbin{\glsii{CompEq}}} #3}
 
@@ -277,6 +372,18 @@
 
 \newcommand{\compM}{{\glsi{Comp}}}
 \newcommand{\compN}{{\glsii{Comp}}}
+
+\newcommand{\ctxG}{{\glsi{Ctx}}}
+\newcommand{\ctxD}{{\glsii{Ctx}}}
+
+\newcommand{\tyD}{{\gls{ParamType}}}
+\newcommand{\tyL}{{\gls{LabelType}}}
+
+\newcommand{\mvV}{{\glsi{MVal}}}
+\newcommand{\mvW}{{\glsii{MVal}}}
+\newcommand{\envG}{{\glsi{MEnv}}}
+\newcommand{\envD}{{\glsii{MEnv}}}
+\newcommand{\stK}{{\glsi{Stack}}}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % new macros - TODO: sort them away
