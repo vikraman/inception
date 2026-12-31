@@ -185,21 +185,47 @@ Thus, the resulting interpretation is that given in \Cref{fig:cps-inceptions}.
 %
 \\[2mm]
 %
-  \nnsem{ \cJudge{\glsi{Ctx}}{\tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}}}{\glsi{Type}} }{\K_R} \;\glsi{semEnv} \;\glsi{semCont}
+\nnsem
+{ \cJudge
+    {\glsi{Ctx}}
+    {\tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}}}
+    {\glsi{Type}} 
+  }{\K_R} 
+\;\glsi{semEnv} \;\glsi{semCont}
 \\[1mm]
-\qquad=\ 
-\nnsem{
-  \cJudge{{\glsi{Ctx}}, \x_1\colon \X_1 \ctxCons \x_2\colon \X_2}{\glsi{Comp}}{\X}
-}{\K_R}\; 
-(\glsi{semEnv}\,,\, 
-\nnsem{\pJudge{\glsi{Ctx}}{\glsi{Pure}}{\tyProd{X_1}{X_2}}}{\K_R}\; \glsi{semEnv})\;
-\glsi{semCont} 
+\quad= 
+\begin{array}[t]{l}
+\nnsem
+{ \cJudge
+    {{\glsi{Ctx}}, \x_1\colon \X_1 \ctxCons \x_2\colon \X_2}
+    {\glsi{Comp}}
+    {\X} 
+  }{\K_R}
+\; \rho'
+\; \glsi{semCont} 
+\\[1mm]
+\text{where }
+\rho' = 
+\Big(\,
+  \glsi{semEnv}
+  \,,\, 
+  \pi_1\big(\,
+  \nnsem{\pJudge{\glsi{Ctx}}{\glsi{Pure}}{\tyProd{X_1}{X_2}}}{\K_R}
+    \;\glsi{semEnv}
+  \,\big)
+  \,,\, 
+  \pi_2\big(\,
+  \nnsem{\pJudge{\glsi{Ctx}}{\glsi{Pure}}{\tyProd{X_1}{X_2}}}{\K_R}
+    \;\glsi{semEnv}
+  \,\big)
+\,\Big)
+\end{array}
 %
-\\[2mm]
+\\[9mm]
 %
   \nnsem{ \cJudge{\glsi{Ctx}}{\tmCase{\glsi{Pure}}{x_1}{\glsi{Comp}}{x_2}{\glsii{Comp}}}{\glsi{Type}} }{\K_R} \;\glsi{semEnv} \;\glsi{semCont}
 \\[1mm]
-\qquad=
+\quad=
 \begin{array}[t]{l}
 \mathrm{case}\ 
   \nnsem{ \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\tySum{\X_1}{\X_2}} }{\K_R}\ \glsi{semEnv}\ 
