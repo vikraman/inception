@@ -136,7 +136,7 @@ The terminology already foreshadows the shape that environments and stacks will 
 \Cref{fig:cps} shows the CPS translation of the terms of the inception calculus applied to arguments \gls{semEnv} and \gls{semCont}.
 The interpretations of pure terms and computations are inductively defined on their structure, so that given any concrete terms we need to unravel the interpretations until we hit a base case.
 Thinking about this unravelling as a process on a timeline, it becomes clear that some constructs in the image of the CPS translation will only vanish \emph{after} all parts of them are fully unpacked and simplified.
-For example, looking at the interpretation of a pattern match on terms \glsi{Pure} in \glsi{Comp} \gf{(adapt either this sentence or the CPS translation --- this one is the correctly bracketed version)}, i.e.\
+For example, looking at the interpretation of a pattern match on terms \glsi{Pure} in \glsi{Comp}, i.e.\
 \begin{align}
   \Tsem{\glsi{Comp}}\; (\gls{semEnv} ,\, \glsi{proj} (\Tsem{\glsi{Pure}}\, \gls{semEnv}),\, \glsii{proj} (\Tsem{\glsi{Pure}}\, \gls{semEnv})) \; \gls{semCont},
 \end{align}
@@ -179,7 +179,7 @@ We now explain how each of them is motivated by the CPS semantics from \Cref{fig
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % PM, CASE
-The transitions for \glsi{PmOp} \gf{(see comment on pm above)} and \glsi{CaseOp} \gf{(adjust CPS equations to match letters in transitions exactly)} can, given the semantics of its source and target states, be seen as a directed version of the semantic equation from \Cref{fig:cps}.
+The transitions for \glsi{PmOp} and \glsi{CaseOp} \gf{(TODO: adjust CPS equations to match letters in transitions exactly)} can, given the semantics of its source and target states, be seen as a directed version of the semantic equation from \Cref{fig:cps}.
 % APP
 In the case of $\cJudge{\glsi{Ctx}}{\tmApp{{\glsi{Pure}}}{{\glsii{Pure}}}}{\glsi{Type}}$, we know that since ${\glsi{Pure}}$ is of function type, $({\nnsem{ {\glsi{Pure}} }{K_R} }\,\glsi{semEnv})\; ({\nnsem{{\glsii{Pure}}}{K_R} }\,\glsi{semEnv})\; \gls{semCont}$ will simplify to $({\nnsem {\tmLam{\glsi{Var}}{\glsi{Comp}}}{K_R} }\,\glsi{semEnv})\; ({ \nnsem{{\glsii{Pure}}}{K_R} }\,\glsi{semEnv})\; \gls{semCont}$ (for some \glsi{Comp}).
 Simplifying this further motivates the transition for application:
