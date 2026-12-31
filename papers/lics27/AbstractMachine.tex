@@ -282,6 +282,10 @@ Applying this lambda expression to $\nnsem{\pJudge{\glsi{Ctx}}{\glsii{Pure}}{\gl
 which is exactly the interpretation of the state that \gls{rec-trans} jumps to.
 \newline
 
+We see that, by construction, the abstract machine is indeed a \emph{syntactic layer} over the CPS semantics.
+Its soundness is a direct consequence of its construction, adaquacy a consequence of its termination.
+We make these statements precise below.
+
 \begin{proposition}\label{prop:preservation}
   The transition relation on abstract machine states preserves their interpretation; \ie, for all states ${\glsi{cstate}}_1, {\glsi{cstate}}_2$, 
   \[
