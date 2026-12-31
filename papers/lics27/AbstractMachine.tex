@@ -29,15 +29,15 @@
 
       \inferrule
         {
-          \menvJudge{\glsi{Ctx}}{\glsi{MEnv}}\\
-          \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}{\glsi{Comp}}{\glsii{Type}}
+          \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}{\glsi{Comp}}{\glsii{Type}}\\
+          \menvJudge{\glsi{Ctx}}{\glsi{MEnv}}
         }
         { \mvalJudge{\mvalClo{\glsi{MEnv}}{\glsi{Var}}{\glsi{Comp}}}{\tyArrow{\glsi{Type}}{\glsii{Type}}} }
 
       \inferrule
         {
-          \menvJudge{\glsi{Ctx}}{\glsi{MEnv}}\\
           \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \gls{ParamType}}{\glsi{Comp}}{\glsi{Type}}\\
+          \menvJudge{\glsi{Ctx}}{\glsi{MEnv}}\\
           \stackJudge{\glsi{Stack}}{\glsi{Type}}
         }
         { \mvalJudge{\jumpMVal{\glsi{MEnv}}{\glsi{Var}}{\glsi{Comp}}{\glsi{Stack}}}{\gls{LabelType}} }
@@ -71,8 +71,8 @@
 
       \inferrule
         {
-          \menvJudge{\glsi{Ctx}}{\glsi{MEnv}}\\
           \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}{\glsi{Comp}}{\glsii{Type}}\\
+          \menvJudge{\glsi{Ctx}}{\glsi{MEnv}}\\
           \stackJudge{\glsi{Stack}}{\glsii{Type}}
         }
         { \stackJudge{\stackPush{\glsi{MEnv}}{\glsi{Var}}{\glsi{Comp}}{\glsi{Stack}}}{\glsi{Type}} }
@@ -90,15 +90,15 @@
   \begin{mathpar}
     \inferrule
       {
-        \mvalJudge{\glsi{MVal}}{\glsi{Type}}\\
-        \stackJudge{\glsi{Stack}}{\glsi{Type}}
+        \stackJudge{\glsi{Stack}}{\glsi{Type}}\\
+        \mvalJudge{\glsi{MVal}}{\glsi{Type}}
       }
       { \stateJudge{\STATEV{\glsi{MVal}}{\glsi{Stack}}} }
 
     \inferrule
       {
-        \menvJudge{\glsi{Ctx}}{\glsi{MEnv}}\\
         \cJudge{\glsi{Ctx}}{\glsi{Comp}}{\glsi{Type}}\\
+        \menvJudge{\glsi{Ctx}}{\glsi{MEnv}}\\
         \stackJudge{\glsi{Stack}}{\glsi{Type}}
       }
       { \stateJudge{\STATE{\glsi{MEnv}}{\glsi{Comp}}{\glsi{Stack}}} }
