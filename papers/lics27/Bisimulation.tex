@@ -1,0 +1,411 @@
+We show that the abstract machine of \Cref{fig:transitions} and the reduction
+of System~L (Definition~\ref{def:systeml-red}) compute the same thing, by decoding
+machine states into commands.
+%
+We fix a result type $\resultType$ for the machine, and a covariable
+$\al_0 \colon \trIS{\resultType}$ for the top-level continuation.
+%
+All commands in this section are typed in the empty context of variables and
+the context $\al_0 \colon \trIS{\resultType}$ of covariables.
+
+\paragraph*{Decoding}
+
+A machine state is a System~L command in which the substitutions have not
+been carried out yet.
+
+\begin{definition}[Decoding]
+\label{def:decoding}
+The decoding $\dec{-}$ of machine values, environments, stacks, and states is
+given by mutual recursion in \Cref{fig:decoding}. It sends
+\begin{itemize}
+\item a machine value $\mvalJudge{\mvV}{\X}$ to a value
+  $\dec{\mvV}$ of type $\trIS{\X}$ with no free variables,
+\item a machine environment $\menvJudge{\ctxG}{\envG}$ to a substitution
+  $\dec{\envG}$ of such values for the variables of $\trIS{\ctxG}$,
+\item a stack $\stackJudge{\stK}{\X}$ to a coterm $\dec{\stK}$ of type
+  $\trIS{\X}$, and
+\item a machine state $\glsi{cstate}$ to a command $\dec{\glsi{cstate}}$.
+\end{itemize}
+We write $\compM[\theta]$ for the action of a substitution $\theta$ on a term
+$\compM$, and similarly for values.
+\end{definition}
+
+\begin{figure}[!ht]
+\hrule
+\vspace*{4mm}%%% HACK !!!
+
+\begin{subfigure}{0.97\linewidth}
+  \caption{Machine values}
+  \vspace*{-4mm}%%% HACK !!!
+  \begin{align*}
+    \dec{\mvalUnit} &= \tmUnit
+    &
+    \dec{\mvalPair{\mvV}{\mvW}} &= \tmPair{\dec{\mvV}}{\dec{\mvW}}
+    &
+    \dec{\mvalInl{\mvV}} &= \tmInl{\dec{\mvV}}
+    \\
+    \dec{\mvalDat{\gls{data}}} &= \tmDat{\gls{data}}
+    &
+    \dec{\mvalClo{\envG}{\x}{\compM}} &= (\tmLam{\x}{\trIS{\compM}})[\dec{\envG}]
+    &
+    \dec{\mvalInr{\mvV}} &= \tmInr{\dec{\mvV}}
+  \end{align*}
+  \vspace*{-6mm}%%% HACK !!!
+  \begin{align*}
+    \dec{\jumpMVal{\envG}{\x}{\compM}{\stK}} &=
+    \tmCont{\tmMut{\x}{\tmCut{\trIS{\compM}[\dec{\envG}]}{\dec{\stK}}}}
+  \end{align*}
+  \label{fig:decoding-val}
+\end{subfigure}
+
+\begin{subfigure}{0.97\linewidth}
+  \caption{Machine environments and stacks}
+  \vspace*{-4mm}%%% HACK !!!
+  \begin{align*}
+    \dec{\emptyMEnv} &= \varnothing
+    &
+    \dec{\emptyStack} &= \al_0
+    \\
+    \dec{\envG \menvCons[\x]{\mvV}} &= \dec{\envG}, \x := \dec{\mvV}
+    &
+    \dec{\stackPush{\envG}{\x}{\compM}{\stK}} &=
+    \tmMut{\x}{\tmCut{\trIS{\compM}[\dec{\envG}]}{\dec{\stK}}}
+  \end{align*}
+  \label{fig:decoding-env}
+\end{subfigure}
+
+\begin{subfigure}{0.97\linewidth}
+  \caption{Machine states}
+  \vspace*{-4mm}%%% HACK !!!
+  \begin{align*}
+    \dec{\STATEV{\mvV}{\stK}} &= \tmCut{\tmReturn{\dec{\mvV}}}{\dec{\stK}}
+    &
+    \dec{\STATE{\envG}{\compM}{\stK}} &= \tmCut{\trIS{\compM}[\dec{\envG}]}{\dec{\stK}}
+  \end{align*}
+  \label{fig:decoding-state}
+\end{subfigure}
+
+\vspace*{-3mm}%%% HACK !!!
+\caption{Decoding of machine data into System~L}
+\label{fig:decoding}
+
+\vspace*{4mm}%%% HACK !!!
+\hrule
+\end{figure}
+
+A closure is a $\lambda$-abstraction with its environment substituted in, and
+a stack is a chain of $\glsi{MutOp}$-binders ending in the top-level
+covariable.
+%
+Note that a jump value and a stack frame decode to the same coterm -- a jump
+is a stack frame that has been reified as a value of negation type.
+
+\begin{lemma}
+\label{lem:decoding-coh}
+\begin{enumerate}
+\item % eval-coh
+  For every $\pJudge{\ctxG}{\valV}{\X}$ and $\menvJudge{\ctxG}{\envG}$, we
+  have $\trIS{\valV}[\dec{\envG}] = \dec{\evalFunc{\envG}{\valV}}$.
+\item % init-coh
+  For every closed program $\cJudge{\gls{EmptyCtx}}{\compM}{\resultType}$, we
+  have
+  $\dec{\STATE{\emptyMEnv}{\compM}{\emptyStack}} = \tmCut{\trIS{\compM}}{\al_0}$.
+\item % halt-coh
+  If $\glsi{cstate}$ is a halting state, then $\dec{\glsi{cstate}}$ is
+  normal.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(1) is by induction on $\valV$, and (2) holds since $\dec{\emptyMEnv}$ is the
+identity substitution. For (3), a halting state is of the form
+$\STATEV{\mvV}{\emptyStack}$, and decodes to
+$\tmCut{\tmReturn{\dec{\mvV}}}{\al_0}$, which does not reduce.
+\end{proof}
+
+\paragraph*{Simulation}
+
+The derived terms of System~L reduce, when cut against a coterm, to the
+observations they were defined by, and frames and closures reduce by
+substitution.
+
+\begin{lemma}
+\label{lem:systeml-derived-red}
+For every substitution $\theta$ of values for variables, we have
+\begin{align*}
+  % lett-red
+  \tmCut{(\tmTo{\compM}{\x}{\compN})[\theta]}{\coK}
+  &\lreds \tmCut{\compM[\theta]}{\tmMut{\x}{\tmCut{\compN[\theta]}{\coK}}}
+  \\
+  % frame-red
+  \tmCut{\tmReturn{\valV}}{\tmMut{\x}{\tmCut{\compM[\theta]}{\coK}}}
+  &\lreds \tmCut{\compM[\theta, \x := \valV]}{\coK}
+  \\
+  % applyL-red
+  \tmCut{(\tmApp{\valV}{\valW})[\theta]}{\coK}
+  &\lreds \tmCut{\tmReturn{\valV[\theta]}}{\coApp{\valW[\theta]}{\coK}}
+  \\
+  % lam-red
+  \tmCut{\tmReturn{(\tmLam{\x}{\compM})[\theta]}}{\coApp{\valV}{\coK}}
+  &\lreds \tmCut{\compM[\theta, \x := \valV]}{\coK}
+  \\
+  % projFst-red
+  \tmCut{(\tmProjFst{\valV})[\theta]}{\coK}
+  &\lreds \tmCut{\tmReturn{\valV[\theta]}}{\coFst{\coK}}
+  \\
+  % projSnd-red
+  \tmCut{(\tmProjSnd{\valV})[\theta]}{\coK}
+  &\lreds \tmCut{\tmReturn{\valV[\theta]}}{\coSnd{\coK}}
+  \\
+  % casev-red
+  \tmCut{(\tmCase{\valV}{\x}{\compM}{\y}{\compN})[\theta]}{\coK}
+  &\lreds \tmCut{\tmReturn{\valV[\theta]}}{\coCase{\coK_{\compM}}{\coK_{\compN}}}
+  \\
+  % throw-red
+  \tmCut{(\tmThrow{\valV}{\valW})[\theta]}{\coK}
+  &\lreds \tmCut{\tmReturn{\valV[\theta]}}{\coPass{\valW[\theta]}}
+  \\
+  % catch-red
+  \tmCut{(\tmCatch{\z}{\compM}{\x}{\compN})[\theta]}{\coK}
+  &\lreds \tmCut{\compM[\theta, \z := \tmCont{\tmMut{\x}{\tmCut{\compN[\theta]}{\coK}}}]}{\coK}
+\end{align*}
+where $\coK_{\compM} = \tmMut{\x}{\tmCut{\compM[\theta]}{\coK}}$ and
+$\coK_{\compN} = \tmMut{\y}{\tmCut{\compN[\theta]}{\coK}}$, and bound
+variables are chosen fresh for $\theta$ and $\coK$.
+\end{lemma}
+\begin{proof}
+Each is one $\glsi{MuOp}$ step, followed by one $\glsi{MutOp}$ step for
+$\glsi{CatchOp}$, except for the second and fourth, which are a single
+$\glsi{MutOp}$ step and a single application step.
+\end{proof}
+
+The right-hand sides should look familiar. A sequencing pushes a frame, a
+returned value pops one, and $\glsi{CatchOp}$ binds a jump to the current
+stack. These are precisely the transitions of the machine.
+
+\begin{proposition}[Simulation]
+\label{prop:sim}
+% sim
+If $\glsi{cstate}_1 \mtrans \glsi{cstate}_2$, then
+$\dec{\glsi{cstate}_1} \lreds \dec{\glsi{cstate}_2}$.
+\[\begin{tikzcd}[column sep=large]
+	{\glsi{cstate}_1} & {\dec{\glsi{cstate}_1}} \\
+	{\glsi{cstate}_2} & {\dec{\glsi{cstate}_2}}
+	\arrow["{\dec{-}}", maps to, from=1-1, to=1-2]
+	\arrow[from=1-1, to=2-1]
+	\arrow["{*}", dashed, maps to, from=1-2, to=2-2]
+	\arrow["{\dec{-}}"', maps to, from=2-1, to=2-2]
+\end{tikzcd}\]
+\end{proposition}
+\begin{proof}
+By cases on the transition, using Lemma~\ref{lem:decoding-coh} to decode evaluated
+values and Lemma~\ref{lem:systeml-derived-red} to reduce.
+\begin{itemize}
+\item $\gls{return-trans}$: the two states decode to the same command, and
+  there is nothing to do.
+\item $\gls{eval-trans}$: one step, popping a frame.
+\item $\gls{push-trans}$: one step, by the reduction for sequencing.
+\item $\gls{inc-trans}$: by the reduction for $\glsi{CatchOp}$. The value
+  substituted for the label is the decoding of the jump value.
+\item $\gls{rec-trans}$: by the reduction for $\glsi{ThrowOp}$, the label,
+  which evaluates to a jump value, is cut against the coterm
+  $\coPass{\dec{\mvW}}$ for the evaluated argument $\mvW$. One negation step exposes the frame, which is then
+  popped. The stack $\stK$ is discarded.
+\item $\gls{app-trans}$: by the reduction for application, followed by
+  $\beta$-reduction of the decoded closure.
+\item $\gls{case-trans}$: by the reduction for $\glsi{CaseOp}$, a step for
+  the injection, and popping a frame.
+\item $\gls{pm-trans}$: the pattern match is two projections in sequence.
+  Each pushes a frame, projects, and pops the frame.
+\end{itemize}
+\end{proof}
+
+The $\gls{return-trans}$ transition is silent in System~L, since evaluating
+a value in an environment is substitution, which the decoding has already
+performed.
+%
+Hence, the simulation is only a weak one -- the machine may \emph{stutter},
+that is, take steps that System~L does not see.
+%
+Here, it stutters for at most one step at a time, since a
+$\gls{return-trans}$ transition leads either to a halting state or to an
+$\gls{eval-trans}$ transition, which System~L does see.
+%
+In general, we should show that a machine does not stutter forever.
+
+\paragraph*{From simulation to bisimulation}
+
+We turn the forward simulation into a bisimulation by a general argument.
+%
+Let $\to$ be a relation on a set $A$, and $\leadsto$ a relation on a set $B$,
+with reflexive transitive closures $\to^{*}$ and $\leadsto^{*}$.
+
+\begin{definition}
+\label{def:weak-sim}
+A relation $R \subseteq A \times B$ is
+\begin{itemize}
+\item a \emph{weak simulation} if, whenever $a_1 \mathrel{R} b_1$ and
+  $a_1 \to a_2$, there is $b_2$ with $b_1 \leadsto^{*} b_2$ and
+  $a_2 \mathrel{R} b_2$,
+\item a \emph{weak bisimulation} if both $R$ and its converse are weak
+  simulations, and
+\item \emph{normal-preserving} if, whenever $a \mathrel{R} b_1$ and $a$ is
+  normal, there is a normal $b_2$ with $b_1 \leadsto^{*} b_2$ and
+  $a \mathrel{R} b_2$.
+\end{itemize}
+We write $\bclose{R}$ for the closure of $R$ under backward reduction in $B$,
+and $\onSN{R}$ for the restriction of $R$ to strongly normalising elements of
+$A$, that is,
+\begin{align*}
+a \mathrel{\bclose{R}} b &\iff \text{there is $b_1$ with $a \mathrel{R} b_1$ and $b \leadsto^{*} b_1$}
+\\
+a \mathrel{\onSN{R}} b &\iff \text{$a$ is strongly normalising and $a \mathrel{R} b$}
+\end{align*}
+\end{definition}
+
+\begin{proposition}
+\label{prop:weak-sim-bisim}
+% WeakSim->WeakBisim
+Suppose that it is decidable whether an element of $A$ is normal, and that
+$\leadsto$ is deterministic. If $R$ is a normal-preserving weak simulation,
+then $\bclose{(\onSN{R})}$ is a weak bisimulation.
+\end{proposition}
+\begin{proof}
+The forward direction is immediate, since strongly normalising elements are
+closed under reduction. For the backward direction, suppose that
+$a \mathrel{R} b_1$ with $a$ strongly normalising and
+$b \leadsto^{*} b_1$, and that $b \leadsto b_2$. If $b$ is not $b_1$, then
+$b_2 \leadsto^{*} b_1$ by determinism, and $a$ stays where it is. Otherwise,
+$b_1 \leadsto b_2$, and we run $a$. Each step of $a$ is simulated by a sequence of steps from $b_1$, and
+either this sequence is non-empty, or we continue from the next state, still
+related to $b_1$. This chain of stuttering steps is finite, since $a$ is strongly
+normalising. If it ends at a normal state, then $b_1$ reduces to a normal
+form by normal-preservation, in at least one step, since $b_1$ is not normal.
+In both cases, we get $a \to^{*} a_1$ and $b_1 \leadsto^{+} b_3$ with
+$a_1 \mathrel{R} b_3$. By determinism, $b_2$ is the first state on the way
+from $b_1$ to $b_3$, so $b_2 \leadsto^{*} b_3$. Finally, $a_1$ is strongly
+normalising since $a$ is, and hence $a_1$ is related to $b_2$.
+\end{proof}
+
+This is how Leroy~\cite{leroyFormallyVerifiedCompiler2009} turns a forward
+simulation into a backward one in CompCert, where the target language is
+deterministic.
+%
+There, stuttering is bounded by a well-founded measure on source states.
+Here, it is bounded by strong normalisation of the source, which is why the
+bisimulation is restricted to strongly normalising states. For our machine,
+the one-step bound above would also do, but the general argument does not
+need it.
+
+\begin{theorem}[Bisimulation]
+\label{thm:bisim}
+% weak-bisim
+The relation $\sim$ between machine states and commands, given by
+\[
+\glsi{cstate} \sim \cmdC
+\iff
+\text{$\glsi{cstate}$ is strongly normalising and $\cmdC \lreds \dec{\glsi{cstate}}$}
+\]
+is a weak bisimulation between the transitions of the abstract machine and
+the reduction of System~L.
+\end{theorem}
+\begin{proof}
+The relation $\sim$ is $\bclose{(\onSN{R})}$ for the graph $R$ of the
+decoding. This $R$ is a weak simulation by Proposition~\ref{prop:sim}, and it is
+normal-preserving by Lemma~\ref{lem:decoding-coh}. Every machine state is either
+halting or has a transition, and reduction in System~L is deterministic by
+Proposition~\ref{prop:systeml-det}. We conclude by Proposition~\ref{prop:weak-sim-bisim}.
+\end{proof}
+
+In the remaining results, we use that the machine terminates on closed
+programs -- that is, that the initial state
+$\STATE{\emptyMEnv}{\compM}{\emptyStack}$ is strongly normalising for every
+$\cJudge{\gls{EmptyCtx}}{\compM}{\resultType}$, and hence reduces to a unique
+halting state $\STATEV{\mvV}{\emptyStack}$. We call $\mvV$ the \emph{result}
+of $\compM$.
+\td{cite termination and determinism of the machine in AbstractMachine.tex}
+
+\begin{corollary}
+\label{cor:bisim-exec}
+Let $\cJudge{\gls{EmptyCtx}}{\compM}{\resultType}$ be a closed program with
+result $\mvV$.
+\begin{enumerate}
+\item % init-bisim
+  The initial state is bisimilar to the translated program:
+  $\STATE{\emptyMEnv}{\compM}{\emptyStack} \sim \tmCut{\trIS{\compM}}{\al_0}$.
+\item % exec-coh
+  A machine run decodes to a reduction:
+  $\tmCut{\trIS{\compM}}{\al_0} \lreds \tmCut{\tmReturn{\dec{\mvV}}}{\al_0}$.
+\item % eval-agree-coh
+  The two evaluators agree: $\tmCut{\tmReturn{\dec{\mvV}}}{\al_0}$ is the
+  normal form of $\tmCut{\trIS{\compM}}{\al_0}$ given by
+  Corollary~\ref{cor:systeml-eval}.
+\end{enumerate}
+\[\begin{tikzcd}[column sep=large]
+	{\STATE{\emptyMEnv}{\compM}{\emptyStack}} & {\tmCut{\trIS{\compM}}{\al_0}} \\
+	{\STATEV{\mvV}{\emptyStack}} & {\tmCut{\tmReturn{\dec{\mvV}}}{\al_0}}
+	\arrow["{\dec{-}}", maps to, from=1-1, to=1-2]
+	\arrow["{*}"', from=1-1, to=2-1]
+	\arrow["{*}", dashed, maps to, from=1-2, to=2-2]
+	\arrow["{\dec{-}}"', maps to, from=2-1, to=2-2]
+\end{tikzcd}\]
+\end{corollary}
+\begin{proof}
+(1) follows from termination and Lemma~\ref{lem:decoding-coh}, and (2) from
+Proposition~\ref{prop:sim} along the run of the machine. (3) follows from
+(2), since the decoding of a halting state is normal by
+Lemma~\ref{lem:decoding-coh}, and reduction is deterministic by
+Proposition~\ref{prop:systeml-det}.
+\end{proof}
+
+Finally, we transport the result along the triangle of \Cref{thm:triangle},
+and to the continuation semantics.
+
+\begin{corollary}
+\label{cor:bisim-triangle}
+Let $\cJudge{\gls{EmptyCtx}}{\compM}{\resultType}$ be a closed program with
+result $\mvV$.
+\begin{enumerate}
+\item % exec-comp-coh
+  The machine agrees with the composite translation up to the equational
+  theory, that is,
+  $\tmCut{\trLS{\trIL{\compM}}}{\al_0} \approx \tmCut{\tmReturn{\dec{\mvV}}}{\al_0}$.
+\item % exec-sound
+  The machine is sound for the CPS semantics: for every continuation
+  $\glsi{semCont} \colon {\resultObj}^{\nnsem{\resultType}{\K_R}}$, we have
+  $\nnsem{\compM}{\K_R}\;\glsi{cccTerminalElem}\;\glsi{semCont}
+   = \glsi{semCont}\,\big(\Lsem{\dec{\mvV}}\,(\glsi{cccTerminalElem}, \glsi{semCont})\big)$.
+\item % exec-comp-sound
+  The same holds for the $\lambda\widetilde{\lambda}$-calculus:
+  $\nnsem{\trIL{\compM}}{\K_R}\;\glsi{cccTerminalElem}\;\glsi{semCont}
+   = \glsi{semCont}\,\big(\Lsem{\dec{\mvV}}\,(\glsi{cccTerminalElem}, \glsi{semCont})\big)$.
+\end{enumerate}
+\[\begin{tikzcd}[column sep=large]
+	{\tmCut{\trLS{\trIL{\compM}}}{\al_0}} & {\tmCut{\trIS{\compM}}{\al_0}} \\
+	& {\tmCut{\tmReturn{\dec{\mvV}}}{\al_0}}
+	\arrow["\approx", no head, from=1-1, to=1-2]
+	\arrow["\approx"', dashed, no head, from=1-1, to=2-2]
+	\arrow["{*}", maps to, from=1-2, to=2-2]
+\end{tikzcd}\]
+\end{corollary}
+\begin{proof}
+(1) follows from \Cref{thm:triangle} and Corollary~\ref{cor:bisim-exec}, since
+reduction is sound for the equational theory (Proposition~\ref{prop:systeml-det}). For
+(2), we have
+\[
+\nnsem{\compM}{\K_R}\;\glsi{cccTerminalElem}\;\glsi{semCont}
+= \Lsem{\tmCut{\trIS{\compM}}{\al_0}}\,(\glsi{cccTerminalElem}, \glsi{semCont})
+= \Lsem{\tmCut{\tmReturn{\dec{\mvV}}}{\al_0}}\,(\glsi{cccTerminalElem}, \glsi{semCont})
+\]
+by Proposition~\ref{prop:translations-sem}, and then by
+Corollary~\ref{cor:bisim-exec}, soundness of reduction
+(Proposition~\ref{prop:systeml-det}), and soundness of System~L
+(Proposition~\ref{prop:systeml-sound}). (3) follows from (2) and
+Proposition~\ref{prop:translations-sem}.
+\end{proof}
+
+Note that (1) is an equation and not a reduction, since the triangle
+commutes only up to the equational theory.
+
+The same goes through, in the formalisation, for the substitution calculus
+in place of the inception calculus,
+where a label is a continuation accepting the unit value.

@@ -79,6 +79,51 @@
 
 \glsxtrnewsymbol[type=theme-syntax, description={Co-application},user1={\ensuremath{@}}]{CoappOp}{\ensuremath{M \mathbin{@} V}}
 
+% for lamlambar sugar
+\glsxtrnewsymbol[type=theme-syntax, description={Throw to a continuation},user1={\ensuremath{\mathsf{throw}}}]{ThrowOp}{\ensuremath{\mathsf{throw}(V, W)}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Catch a continuation},user1={\ensuremath{\mathsf{catch}}}]{CatchOp}{\ensuremath{\mathsf{catch}(x.M, y.N)}}
+
+% for system l
+\glsxtrnewsymbol[type=theme-syntax, description={Covariable},user1={\ensuremath{\alpha}},user2={\ensuremath{\beta}}]{CoVar}{\ensuremath{\alpha, \beta}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Coterm},user1={\ensuremath{K}},user2={\ensuremath{L}}]{CoTerm}{\ensuremath{K, L}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Command},user1={\ensuremath{C}}]{Cmd}{\ensuremath{C}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Cut of a term against a coterm},user1={\ensuremath{\langle}},user2={\ensuremath{\Vert}},user3={\ensuremath{\rangle}}]{CutOp}{\ensuremath{\langle M \mathrel{\Vert} K \rangle}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Covariable abstraction},user1={\ensuremath{\mu}}]{MuOp}{\ensuremath{\mu\alpha.\,C}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Variable coabstraction},user1={\ensuremath{\widetilde{\mu}}}]{MutOp}{\ensuremath{\widetilde{\mu}x.\,C}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Application coterm},user1={\ensuremath{\cdot}}]{CoAppOp}{\ensuremath{V \cdot K}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={First projection coterm},user1={\ensuremath{\mathsf{fst}}}]{FstOp}{\ensuremath{\mathsf{fst}\, K}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Second projection coterm},user1={\ensuremath{\mathsf{snd}}}]{SndOp}{\ensuremath{\mathsf{snd}\, K}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Copairing of coterms},user1={\ensuremath{[}},user2={\ensuremath{]}}]{CoCaseOp}{\ensuremath{[K, L]}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Top-level coterm},user1={\ensuremath{\mathsf{tp}}}]{TpOp}{\ensuremath{\mathsf{tp}}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Coterm passing a value to a continuation},user1={\ensuremath{\mathsf{not}}}]{PassOp}{\ensuremath{\mathsf{not}\langle V \rangle}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Coterm reified as a value},user1={\ensuremath{\mathsf{not}}}]{ContOp}{\ensuremath{[K]\mathsf{not}}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Projections of a pair value},user1={\ensuremath{\pi_1}},user2={\ensuremath{\pi_2}}]{ProjOp}{\ensuremath{\pi_i\, V}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Reduction of commands},user1={\ensuremath{\mapsto}},user2={\ensuremath{\mapsto^{*}}}]{lred}{\ensuremath{C_1 \mapsto C_2}}
+
+% translations
+\glsxtrnewsymbol[type=theme-syntax, description={Translation of the inception calculus into the $\lambda\widetilde{\lambda}$-calculus},user1={\ensuremath{\widetilde{\lambda}}}]{trIL}{\ensuremath{\llbracket - \rrbracket^{\widetilde{\lambda}}}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Translation of the inception calculus into System L},user1={\ensuremath{\mathsf{L}}}]{trIS}{\ensuremath{\llbracket - \rrbracket^{\mathsf{L}}}}
+
+\glsxtrnewsymbol[type=theme-syntax, description={Translation of the $\lambda\widetilde{\lambda}$-calculus into System L},user1={\ensuremath{\mathsf{L}}}]{trLS}{\ensuremath{\llparenthesis - \rrparenthesis^{\mathsf{L}}}}
+
+
+
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Theme: Typing
@@ -108,6 +153,20 @@
 \glsxtrnewsymbol[type=theme-typing, description={Type of data}]{Data}{\ensuremath{\mathscr{D}}}
 
 \glsxtrnewsymbol[type=theme-typing, description={Dual type}]{CoType}{\ensuremath{\widetilde{X}}}
+
+% for system l
+\glsxtrnewsymbol[type=theme-typing, description={Type of the top level}]{BotType}{\ensuremath{\bot}}
+
+\glsxtrnewsymbol[type=theme-typing, description={Negation type, of reified coterms},user1={\ensuremath{\neg}}]{NegType}{\ensuremath{\neg X}}
+
+\glsxtrnewsymbol[type=theme-typing, description={Typing judgement for System L values},user1={\ensuremath{\vdash^v}},user2={\ensuremath{\mid}}]{LValJudge}{\ensuremath{\Gamma \vdash^v V : X \mid \Delta}}
+
+\glsxtrnewsymbol[type=theme-typing, description={Typing judgement for System L terms},user1={\ensuremath{\vdash^t}},user2={\ensuremath{\mid}}]{LTmJudge}{\ensuremath{\Gamma \vdash^t M : X \mid \Delta}}
+
+\glsxtrnewsymbol[type=theme-typing, description={Typing judgement for System L coterms},user1={\ensuremath{\vdash^k}},user2={\ensuremath{\mid}}]{LCoJudge}{\ensuremath{\Gamma \mid K : X \vdash^k \Delta}}
+
+\glsxtrnewsymbol[type=theme-typing, description={Typing judgement for System L commands},user1={\ensuremath{\vdash}}]{LCmdJudge}{\ensuremath{C : (\Gamma \vdash \Delta)}}
+
 
 \glsxtrnewsymbol[type=theme-typing, description={Type},user1={\ensuremath{X}},user2={\ensuremath{Y}},user3={\ensuremath{Z}}]{Type}{\ensuremath{X, Y, Z}}
 
@@ -142,6 +201,13 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \newglossary[ilg]{theme-machine}{mci}{mco}{Machine}
+
+% decoding and simulation
+\glsxtrnewsymbol[type=theme-machine, description={Decoding of machine data into System L},user1={\ensuremath{\ulcorner}},user2={\ensuremath{\urcorner}}]{dec}{\ensuremath{\ulcorner \sigma \urcorner}}
+
+\glsxtrnewsymbol[type=theme-machine, description={Closure of a relation under backward target reduction},user1={\ensuremath{\Leftarrow}}]{bclose}{\ensuremath{R^{\Leftarrow}}}
+
+\glsxtrnewsymbol[type=theme-machine, description={Restriction of a relation to strongly normalizing sources},user1={\ensuremath{\mathsf{SN}}}]{onSN}{\ensuremath{R{\restriction}_{\mathsf{SN}}}}
 
 % machine values
 \glsxtrnewsymbol[type=theme-machine, description={Generic machine value},user1={\ensuremath{\mathbf{V}}},user2={\ensuremath{\mathbf{W}}}]{MVal}{\ensuremath{\mathbf{V}, \mathbf{W}}}

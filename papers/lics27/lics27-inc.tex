@@ -69,6 +69,7 @@
 
 \usepackage{mfmacros}
 \usepackage{xypic}
+\usepackage{quiver}
 \usepackage{xcolor}
 
 \usepackage{mathtools}
@@ -142,9 +143,11 @@
 %  properties and improvements (garbage collection)
 %\dots
 
-%\clearpage
-%\section{Related calculi}
-%
+\section{Related calculi}
+\label{sec:RelatedCalculi}
+
+\input{RelatedCalculi}
+
 %\dots
 %\begin{itemize}
 %  \item $\lambda\widetilde{\lambda}$-calculus
@@ -155,8 +158,6 @@
 %  machine \cite{felleisenControlOperatorsSECDmachine1986}
 %\end{itemize}
 %\dots
-%
-%\input{LamLamBar}
 
 \section{Conclusion}
 
@@ -214,6 +215,30 @@ E.g.\ \verb+\glsi{Var}+ renders as \glsi{Var} and \verb+\glsii{Var}+ renders as 
 \section{Optimised Machine}
 
 \input{AppendixOptMachine}
+
+\clearpage
+\section{The $\lambda\widetilde{\lambda}$-calculus}
+\label{sec:AppendixLamLamBar}
+
+\input{LamLamBar}
+
+\clearpage
+\section{System L}
+\label{sec:AppendixSystemL}
+
+\input{SystemL}
+
+\clearpage
+\section{Translations}
+\label{sec:AppendixTranslations}
+
+\input{Translations}
+
+\clearpage
+\section{Bisimulation}
+\label{sec:AppendixBisimulation}
+
+\input{Bisimulation}
 
 \clearpage
 \section{Agda}

@@ -1,0 +1,155 @@
+How do the inception calculus and its abstract machine relate to classical
+control operators and calculi?
+%
+We answer by translating the inception calculus into two calculi with
+first-class continuations -- the $\lambda\widetilde{\lambda}$-calculus of
+Choudhury and Gay~\cite{choudhuryDualityLAbstraction2025}, and a call-by-value
+System~L in the style of Curien and
+Herbelin~\cite{curienDualityComputation2000} -- and by relating the abstract
+machine to reduction in the latter.
+%
+The idea is that a label is a continuation accepting data.
+%
+We only state the main results here. The calculi, their equational theories
+and semantics, and the proofs are in
+\Cref{sec:AppendixLamLamBar,sec:AppendixSystemL,sec:AppendixTranslations,sec:AppendixBisimulation},
+and have also been formalised in Agda.
+
+\paragraph*{Two control calculi}
+
+The $\lambda\widetilde{\lambda}$-calculus extends the base calculus with data
+and with
+\begin{align*}
+  \text{Types:} && \X, \Y &:=\; \ldots \mid \tyCo{\X}
+  &
+  \text{Computations:} && \compM, \compN &:=\; \ldots \mid \tmColam{\x}{\compM} \mid \tmCoapp{\compM}{\valV}
+\end{align*}
+where $\tyCo{\X}$ is the type of continuations accepting $\X$.
+%
+A computation of type $\tySum{\X}{\Y}$ either jumps with an $\X$ or returns a
+$\Y$ -- the co-abstraction $\tmColam{\x}{\compM}$ of this type runs
+$\compM \colon \Y$ with the jump bound to $\x \colon \tyCo{\X}$, and the
+co-application $\tmCoapp{\compM}{\valV}$ sends the jump of $\compM$ to the
+continuation $\valV$.
+%
+In place of the usual control operators, such as $\mathsf{callcc}$ or
+Felleisen's $\mathcal{C}$~\cite{felleisenControlOperatorsSECDmachine1986}, we
+derive a throw and a catch in the style of
+Crolard~\cite{crolardConfluentLcalculusCatch1999}, which are close to
+$\gls{RecOp}$ and $\gls{IncOp}$:
+\begin{align*}
+  \tmThrow[\Y]{\valV}{\valW} &:=\;
+  \tmCoapp{\tmReturn{(\tmInl[\Y]{\valW})}}{\valV}
+  \\
+  \tmCatch{\x}{\compM}{\y}{\compN} &:=\;
+  \tmCcase{(\tmColam{\x}{\compM})}{\y}{\compN}{\z}{\tmReturn{\z}}
+\end{align*}
+where a case on a computation sequences it first.
+%
+Semantically, co-abstraction is the isomorphism
+$\K_R(A + B) \cong {(\K_R B)}^{{\resultObj}^{A}}$, and at the object of data
+it is what turns the CPS interpretation of $\gls{IncOp}$ and $\gls{RecOp}$
+into $\glsi{CatchOp}$ and $\glsi{ThrowOp}$ (\Cref{sec:AppendixTranslations}).
+
+System~L names the continuation instead. It has values, terms, coterms, and
+commands
+\begin{align*}
+  \text{Values:} && \valV, \valW &:=\;
+  \ldots \mid \tmCont{\coK}
+  \qquad\quad
+  \text{Terms:} \quad \compM, \compN \;:=\;
+  \tmReturn{\valV} \mid \tmMu{\al}{\cmdC}
+  \\
+  \text{Coterms:} && \coK, \coL &:=\;
+  \al \mid \coApp{\valV}{\coK} \mid \coFst{\coK} \mid \coSnd{\coK} \mid \coCase{\coK}{\coL} \mid \tmMut{\x}{\cmdC} \mid \coTp \mid \coPass{\valV}
+  \\
+  \text{Commands:} && \cmdC &:=\;
+  \tmCut{\compM}{\coK}
+\end{align*}
+typed with a second context of covariables $\al$, and a type $\tyNeg{\X}$
+of reified coterms, for which we use the notation of Wadler's dual
+calculus~\cite{wadlerCallbyvalueDualCallbyname2003}.
+%
+Both presentations differ from the published ones. We make them
+\emph{fine-grained}, separating values from computations, and negation is
+primitive in System~L -- the two calculi are designed to match the CPS
+semantics of \Cref{fig:cps}, and not a notion of reduction.
+%
+Commands reduce by a deterministic and strongly normalising relation
+$\lred$ (Definition~\ref{def:systeml-red},
+Proposition~\ref{prop:systeml-det}, and \Cref{thm:systeml-sn}), and the
+computations of the base calculus are derived terms -- for instance,
+\begin{align*}
+  \tmTo{\compM}{\x}{\compN} &:=\;
+  \tmMu{\al}{\tmCut{\compM}{\tmMut{\x}{\tmCut{\compN}{\al}}}}
+  \\
+  \tmThrow[\Y]{\valV}{\valW} &:=\;
+  \tmMu{\al}{\tmCut{\tmReturn{\valV}}{\coPass{\valW}}}
+  \\
+  \tmCatch{\z}{\compM}{\x}{\compN} &:=\;
+  \tmMu{\al}{\tmCut{\tmReturn{\tmCont{\tmMut{\x}{\tmCut{\compN}{\al}}}}}{\tmMut{\z}{\tmCut{\compM}{\al}}}}
+\end{align*}
+
+\paragraph*{A triangle of translations}
+
+There are translations $\trIL{-}$ from the inception calculus to the
+$\lambda\widetilde{\lambda}$-calculus, $\trLS{-}$ from there to System~L,
+and $\trIS{-}$ from the inception calculus to System~L directly
+(\Cref{fig:translations}).
+%
+They are homomorphic on the base calculus, and on inceptions are given by
+\begin{align*}
+  \trIL{\tmRec[\X]{\valV}{\valW}} &= \tmThrow[\trIL{\X}]{\trIL{\valV}}{\trIL{\valW}}
+  &
+  \trIL{\tmInc{\x}{\compM}{\y}{\compN}} &= \tmCatch{\x}{\trIL{\compM}}{\y}{\trIL{\compN}}
+  \\
+  \trIS{\tmRec[\X]{\valV}{\valW}} &= \tmThrow[\trIS{\X}]{\trIS{\valV}}{\trIS{\valW}}
+  &
+  \trIS{\tmInc{\x}{\compM}{\y}{\compN}} &= \tmCatch{\x}{\trIS{\compM}}{\y}{\trIS{\compN}}
+\end{align*}
+with $\trIL{\tyL} = \tyCo{\tyD}$, $\trIS{\tyL} = \tyNeg{\tyD}$, and
+$\trLS{\tyCo{\X}} = \tyNeg{\trLS{\X}}$ on types.
+%
+The two routes to System~L unfold $\glsi{ThrowOp}$ and $\glsi{CatchOp}$ at
+different stages and produce different terms, but they agree.
+
+\begin{theorem}[Coherence, \Cref{thm:triangle}]
+\label{thm:triangle-body}
+For every $\cJudge{\ctxG}{\compM}{\X}$ and context $\ctxD$ of covariables,
+we have
+$\trLS{\trIL{\X}} = \trIS{\X}$ and
+$\eqLT{\trIS{\ctxG}}{\trLS{\trIL{\compM}}}{\trIS{\compM}}{\trIS{\X}}{\ctxD}$
+in the equational theory of System~L.
+\end{theorem}
+
+The translations also commute with the CPS semantics of the three calculi
+(Proposition~\ref{prop:translations-sem}).
+
+\paragraph*{The machine decodes to System~L}
+
+Finally, a state of the abstract machine \emph{decodes} to a command
+$\dec{\glsi{cstate}}$ of System~L by carrying out the substitutions that
+environments delay (\Cref{fig:decoding}).
+%
+Stacks decode to coterms, and a jump value decodes to a reified stack frame.
+
+\begin{theorem}[Bisimulation, \Cref{thm:bisim}]
+\label{thm:bisim-body}
+If $\glsi{cstate}_1 \mtrans \glsi{cstate}_2$, then
+$\dec{\glsi{cstate}_1} \lreds \dec{\glsi{cstate}_2}$. Hence, the relation
+\[
+\glsi{cstate} \sim \cmdC
+\iff
+\text{$\glsi{cstate}$ is strongly normalising and $\cmdC \lreds \dec{\glsi{cstate}}$}
+\]
+is a weak bisimulation between the abstract machine and System~L, and for
+every closed program $\cJudge{\gls{EmptyCtx}}{\compM}{\resultType}$ that the
+machine runs to $\STATEV{\mvV}{\emptyStack}$, the command
+$\tmCut{\trIS{\compM}}{\al_0}$ reduces to the normal form
+$\tmCut{\tmReturn{\dec{\mvV}}}{\al_0}$, where $\al_0$ is a covariable for the
+top-level continuation.
+\end{theorem}
+
+Hence, inceptions are no more control than continuations accepting data.
+Whether they are strictly less than first-class continuations at every type
+is a question we leave open.

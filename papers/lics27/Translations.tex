@@ -1,0 +1,335 @@
+We relate the inception calculus to the two control calculi of
+\Cref{sec:AppendixLamLamBar,sec:AppendixSystemL} by three translations,
+which form a triangle.
+%
+The idea is that a label is a continuation accepting data -- so
+$\gls{RecOp}$ is a throw, and $\gls{IncOp}$ is a catch.
+
+\begin{definition}[Translations]
+\label{def:translations}
+The translations
+\begin{itemize}
+\item $\trIL{-}$ of the inception calculus into the
+  $\lambda\widetilde{\lambda}$-calculus,
+\item $\trLS{-}$ of the $\lambda\widetilde{\lambda}$-calculus into System~L,
+  and
+\item $\trIS{-}$ of the inception calculus into System~L
+\end{itemize}
+are given on types and terms in \Cref{fig:translations}, and on contexts
+pointwise. They preserve typing, in that
+\begin{align*}
+\pJudge{\ctxG}{\valV}{\X}
+&\ \text{ gives }\
+\pJudge{\trIL{\ctxG}}{\trIL{\valV}}{\trIL{\X}}
+&
+\cJudge{\ctxG}{\compM}{\X}
+&\ \text{ gives }\
+\cJudge{\trIL{\ctxG}}{\trIL{\compM}}{\trIL{\X}}
+\\
+\pJudge{\ctxG}{\valV}{\X}
+&\ \text{ gives }\
+\lvJudge{\trLS{\ctxG}}{\trLS{\valV}}{\trLS{\X}}{\ctxD}
+&
+\cJudge{\ctxG}{\compM}{\X}
+&\ \text{ gives }\
+\ltJudge{\trLS{\ctxG}}{\trLS{\compM}}{\trLS{\X}}{\ctxD}
+\end{align*}
+for every context $\ctxD$ of covariables, and similarly for $\trIS{-}$.
+\end{definition}
+
+\begin{figure}[!ht]
+\setlength{\jot}{1pt}%%% HACK !!!
+\hrule
+\vspace*{4mm}%%% HACK !!!
+
+\begin{subfigure}{0.97\linewidth}
+  \caption{The inception calculus into the $\lambda\widetilde{\lambda}$-calculus}
+  \vspace*{-4mm}%%% HACK !!!
+  \begin{align*}
+    \trIL{\tyUnit} &= \tyUnit
+    &
+    \trIL{\tyProd{\X}{\Y}} &= \tyProd{\trIL{\X}}{\trIL{\Y}}
+    &
+    \trIL{\tyL} &= \tyCo{\tyD}
+    \\
+    \trIL{\tyD} &= \tyD
+    &
+    \trIL{\tySum{\X}{\Y}} &= \tySum{\trIL{\X}}{\trIL{\Y}}
+    &
+    \trIL{\tyArrow{\X}{\Y}} &= \tyArrow{\trIL{\X}}{\trIL{\Y}}
+  \end{align*}
+  \vspace*{-6mm}%%% HACK !!!
+  \begin{align*}
+    \trIL{\x} &= \x
+    &
+    \trIL{\tmReturn{\valV}} &= \tmReturn{\trIL{\valV}}
+    \\
+    \trIL{\tmLam{\x}{\compM}} &= \tmLam{\x}{\trIL{\compM}}
+    &
+    \trIL{\tmTo{\compM}{\x}{\compN}} &= \tmTo{\trIL{\compM}}{\x}{\trIL{\compN}}
+    \\
+    \trIL{\tmUnit} &= \tmUnit
+    &
+    \trIL{\tmApp{\valV}{\valW}} &= \tmApp{\trIL{\valV}}{\trIL{\valW}}
+    \\
+    \trIL{\tmPair{\valV}{\valW}} &= \tmPair{\trIL{\valV}}{\trIL{\valW}}
+    &
+    \trIL{\tmRec[\X]{\valV}{\valW}} &= \tmThrow[\trIL{\X}]{\trIL{\valV}}{\trIL{\valW}}
+    \\
+    \trIL{\tmInl{\valV}} &= \tmInl{\trIL{\valV}}
+    &
+    \trIL{\tmInc{\x}{\compM}{\y}{\compN}} &= \tmCatch{\x}{\trIL{\compM}}{\y}{\trIL{\compN}}
+    \\
+    \trIL{\tmInr{\valV}} &= \tmInr{\trIL{\valV}}
+    \\
+    \trIL{\tmDat{\gls{data}}} &= \tmDat{\gls{data}}
+  \end{align*}
+  \vspace*{-6mm}%%% HACK !!!
+  \begin{align*}
+    \trIL{\tmPm{\valV}{\x}{\y}{\compM}} &= \tmPm{\trIL{\valV}}{\x}{\y}{\trIL{\compM}}
+    \\
+    \trIL{\tmCase{\valV}{\x}{\compM}{\y}{\compN}} &= \tmCase{\trIL{\valV}}{\x}{\trIL{\compM}}{\y}{\trIL{\compN}}
+  \end{align*}
+  \label{fig:translations-il}
+\end{subfigure}
+
+\begin{subfigure}{0.97\linewidth}
+  \caption{The $\lambda\widetilde{\lambda}$-calculus into System~L}
+  \vspace*{-4mm}%%% HACK !!!
+  \begin{align*}
+    \trLS{\tyUnit} &= \tyUnit
+    &
+    \trLS{\tyProd{\X}{\Y}} &= \tyProd{\trLS{\X}}{\trLS{\Y}}
+    &
+    \trLS{\tyCo{\X}} &= \tyNeg{\trLS{\X}}
+    \\
+    \trLS{\tyD} &= \tyD
+    &
+    \trLS{\tySum{\X}{\Y}} &= \tySum{\trLS{\X}}{\trLS{\Y}}
+    &
+    \trLS{\tyArrow{\X}{\Y}} &= \tyArrow{\trLS{\X}}{\trLS{\Y}}
+  \end{align*}
+  \vspace*{-6mm}%%% HACK !!!
+  \begin{align*}
+    \trLS{\x} &= \x
+    &
+    \trLS{\tmReturn{\valV}} &= \tmReturn{\trLS{\valV}}
+    \\
+    \trLS{\tmLam{\x}{\compM}} &= \tmLam{\x}{\trLS{\compM}}
+    &
+    \trLS{\tmTo{\compM}{\x}{\compN}} &= \tmTo{\trLS{\compM}}{\x}{\trLS{\compN}}
+    \\
+    \trLS{\tmUnit} &= \tmUnit
+    &
+    \trLS{\tmApp{\valV}{\valW}} &= \tmApp{\trLS{\valV}}{\trLS{\valW}}
+    \\
+    \trLS{\tmPair{\valV}{\valW}} &= \tmPair{\trLS{\valV}}{\trLS{\valW}}
+    &
+    \trLS{\tmColam{\x}{\compM}} &= \tmColam{\x}{\trLS{\compM}}
+    \\
+    \trLS{\tmInl{\valV}} &= \tmInl{\trLS{\valV}}
+    &
+    \trLS{\tmCoapp{\compM}{\valV}} &= \tmCoapp{\trLS{\compM}}{\trLS{\valV}}
+    \\
+    \trLS{\tmInr{\valV}} &= \tmInr{\trLS{\valV}}
+    \\
+    \trLS{\tmDat{\gls{data}}} &= \tmDat{\gls{data}}
+  \end{align*}
+  \vspace*{-6mm}%%% HACK !!!
+  \begin{align*}
+    \trLS{\tmPm{\valV}{\x}{\y}{\compM}} &= \tmPm{\trLS{\valV}}{\x}{\y}{\trLS{\compM}}
+    \\
+    \trLS{\tmCase{\valV}{\x}{\compM}{\y}{\compN}} &= \tmCase{\trLS{\valV}}{\x}{\trLS{\compM}}{\y}{\trLS{\compN}}
+  \end{align*}
+  \label{fig:translations-ls}
+\end{subfigure}
+
+\begin{subfigure}{0.97\linewidth}
+  \caption{The inception calculus into System~L, with the remaining clauses
+    as in (\subref{fig:translations-ls})}
+  \vspace*{-4mm}%%% HACK !!!
+  \begin{align*}
+    \trIS{\tyL} &= \tyNeg{\tyD}
+    &
+    \trIS{\tmRec[\X]{\valV}{\valW}} &= \tmThrow[\trIS{\X}]{\trIS{\valV}}{\trIS{\valW}}
+    \\
+    &&
+    \trIS{\tmInc{\x}{\compM}{\y}{\compN}} &= \tmCatch{\x}{\trIS{\compM}}{\y}{\trIS{\compN}}
+  \end{align*}
+  \label{fig:translations-is}
+\end{subfigure}
+
+\vspace*{-3mm}%%% HACK !!!
+\caption{Translations. The right-hand sides of (\subref{fig:translations-ls})
+  and (\subref{fig:translations-is}) are the derived terms of
+  \Cref{fig:systeml-sugar}}
+\label{fig:translations}
+
+\vspace*{4mm}%%% HACK !!!
+\hrule
+\end{figure}
+
+The translation $\trIL{-}$ does almost nothing -- the notation $\tyL$ for the
+label type was chosen so that it is, literally, the identity on types!
+%
+All the work is in $\trLS{-}$, which sends each computation of the base
+calculus to the derived term of System~L of the same name, and hence makes
+the continuation explicit.
+%
+Now, there are two ways to translate $\gls{RecOp}$ and $\gls{IncOp}$ into
+System~L.
+%
+Going through the $\lambda\widetilde{\lambda}$-calculus unfolds
+$\glsi{ThrowOp}$ and $\glsi{CatchOp}$ into co-application and co-abstraction
+\emph{before} naming the continuation, whereas $\trIS{-}$ uses the derived
+terms $\glsi{ThrowOp}$ and $\glsi{CatchOp}$ of System~L directly.
+%
+The two results are different terms. Are they equal?
+
+\begin{theorem}[Coherence]
+\label{thm:triangle}
+The triangle of translations
+\[\begin{tikzcd}[column sep=large]
+	{\text{inception calculus}} && {\text{System~L}} \\
+	& {\lambda\widetilde{\lambda}\text{-calculus}}
+	\arrow["{\trIS{-}}", from=1-1, to=1-3]
+	\arrow["{\trIL{-}}"', from=1-1, to=2-2]
+	\arrow["{\trLS{-}}"', from=2-2, to=1-3]
+\end{tikzcd}\]
+commutes up to the equational theory of System~L. That is, for every
+context $\ctxD$ of covariables,
+\begin{enumerate}
+\item % triangle on types and contexts
+  $\trLS{\trIL{\X}} = \trIS{\X}$ and $\trLS{\trIL{\ctxG}} = \trIS{\ctxG}$,
+\item % triangle on values
+  $\eqLV{\trIS{\ctxG}}{\trLS{\trIL{\valV}}}{\trIS{\valV}}{\trIS{\X}}{\ctxD}$
+  for every $\pJudge{\ctxG}{\valV}{\X}$, and
+\item % triangle on computations
+  $\eqLT{\trIS{\ctxG}}{\trLS{\trIL{\compM}}}{\trIS{\compM}}{\trIS{\X}}{\ctxD}$
+  for every $\cJudge{\ctxG}{\compM}{\X}$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(1) is by induction on types, with
+$\trLS{\trIL{\tyL}} = \trLS{\tyCo{\tyD}} = \tyNeg{\tyD} = \trIS{\tyL}$.
+(2) and (3) are by mutual induction on typing derivations. Every case follows
+from the induction hypotheses by congruence, except for $\gls{RecOp}$ and
+$\gls{IncOp}$. For these, we have
+\begin{align*}
+\trLS{\trIL{\tmRec[\X]{\valV}{\valW}}}
+&= \tmCoapp{\tmReturn{(\tmInl{\trLS{\trIL{\valW}}})}}{\trLS{\trIL{\valV}}}
+\\
+\trLS{\trIL{\tmInc{\x}{\compM}{\y}{\compN}}}
+&= \tmCcase{(\tmColam{\x}{\trLS{\trIL{\compM}}})}{\y}{\trLS{\trIL{\compN}}}{\z}{\tmReturn{\z}}
+\end{align*}
+which are equal to $\glsi{ThrowOp}$ and $\glsi{CatchOp}$ of the same arguments
+by Lemma~\ref{lem:systeml-control}, and then to
+$\trIS{\tmRec[\X]{\valV}{\valW}}$ and
+$\trIS{\tmInc{\x}{\compM}{\y}{\compN}}$ by congruence.
+\end{proof}
+
+Note that the triangle commutes strictly on types, and on terms that do not
+use $\gls{RecOp}$ or $\gls{IncOp}$.
+%
+For these two it commutes only up to $\approx$. The proof of
+Lemma~\ref{lem:systeml-control} rewrites under binders and, for $\gls{IncOp}$,
+uses an $\eta$ rule -- so the proof is not by reduction alone.
+
+\paragraph*{Semantic coherence}
+
+The translations also commute with the continuation semantics of the three
+calculi (\Cref{fig:cps,fig:lamlambar-cps,fig:systeml-cps}), for the same
+result object $\resultObj$ and interpretation of data.
+%
+In fact, the semantics is where the translation of $\gls{RecOp}$ and
+$\gls{IncOp}$ comes from.
+%
+By Proposition~\ref{Proposition:PowerAlgebraInterpretation}, the inception algebra
+structure on $\K_R A$ is the ${\resultObj}^{A}$-power of the one on
+$\resultObj$, and takes a body $f \colon {(\K_R A)}^{{\resultObj}^{\PObj}}$
+that expects a label. But this is one side of the coexponential isomorphism
+of \Cref{sec:AppendixLamLamBar}, at the object $\PObj$ of data,
+\[
+{(\K_R A)}^{{\resultObj}^{\PObj}} \;\cong\; \K_R(\PObj + A)
+\]
+which sends $f$ to
+$\widetilde{f} = \lambda k.\, f\,(k \comp \mathrm{inl})\,(k \comp \mathrm{inr})$.
+In the internal language, the two operations then factor as
+% incP
+\begin{align*}
+\mathrm{inc}_{\K_R A}(f, g)\,k
+&= f\,(\lambda p.\, g\,p\,k)\,k
+= \widetilde{f}\,[\lambda p.\, g\,p\,k,\, k]
+\\
+\mathrm{rec}_{\K_R A}(\ell, p)\,k
+&= \ell(p)
+= \eta(\mathrm{inl}\,p)\,[\ell, k]
+\end{align*}
+where $\eta$ is the unit of the continuation monad.
+%
+Read as syntax, the first says to co-abstract the label, and then handle the
+jump with $g$ and return otherwise -- this is $\glsi{CatchOp}$. The second
+says to return a left injection and co-apply it to the label -- this is
+$\glsi{ThrowOp}$.
+%
+Hence, an inception is a co-abstraction at the type of data followed by a
+case, and a label never needs to be more than a continuation for data.
+
+In System~L, the isomorphism is not primitive, but it decomposes into pieces
+that are. A continuation for a sum is a copairing of coterms, and
+${\resultObj}^{A}$ is negation. This is how
+$\gls{ColamOp}$ and $\glsi{CoappOp}$ become derived terms in
+\Cref{fig:systeml-sugar}.
+%
+But System~L can also bind the label directly, by reifying the handler as a
+value of negation type, with no sum in sight -- this is its own
+$\glsi{CatchOp}$. Lemma~\ref{lem:systeml-control} says that the detour
+through the sum does nothing, and is the syntactic counterpart of the
+factorisation above.
+
+\begin{proposition}
+\label{prop:translations-sem}
+The three translations preserve the CPS semantics of types, in that
+$\nnsem{\trIL{\X}}{\K_R} = \nnsem{\X}{\K_R}$, and similarly for $\trLS{-}$ and
+$\trIS{-}$. For every $\cJudge{\ctxG}{\compM}{\X}$ in the source calculus of
+each translation, we have
+\begin{enumerate}
+\item % il coh
+  $\nnsem{\trIL{\compM}}{\K_R} = \nnsem{\compM}{\K_R}$,
+\item % ls coh
+  $\Lsem{\trLS{\compM}}\,(\glsi{semEnv}, \kappa) = \nnsem{\compM}{\K_R}\,\glsi{semEnv}$, and
+\item % is coh
+  $\Lsem{\trIS{\compM}}\,(\glsi{semEnv}, \kappa) = \nnsem{\compM}{\K_R}\,\glsi{semEnv}$
+\end{enumerate}
+for all $\glsi{semEnv}$ and $\kappa$, and similarly for values.
+\end{proposition}
+\begin{proof}
+By induction on types, and then by mutual induction on typing derivations.
+For (1), the cases for $\gls{RecOp}$ and $\gls{IncOp}$ are the two equations
+displayed after \Cref{fig:lamlambar-cps}. For (2) and (3), each case unfolds a
+derived term of \Cref{fig:systeml-sugar} and holds by calculation.
+\end{proof}
+
+In particular, the denotation of a translated term does not depend on the
+continuations $\kappa$ for the ambient covariables -- a translated term only
+ever uses the continuation it names itself.
+
+\begin{corollary}
+\label{cor:translations-sound}
+% sound
+The three translations are sound for the CPS semantics: if
+$\eqComp{\ctxG}{\compM}{\compN}{\X}$ in the source calculus, then the
+translations of $\compM$ and $\compN$ have the same denotation.
+\end{corollary}
+\begin{proof}
+Follows from Proposition~\ref{prop:translations-sem} and soundness of the source
+calculus (Proposition~\ref{prop:lamlambar-sound} for the
+$\lambda\widetilde{\lambda}$-calculus).
+\end{proof}
+
+This is weaker than preservation of the equational theories.
+%
+We have not checked that $\eqComp{\ctxG}{\compM}{\compN}{\X}$ implies that the
+translations of $\compM$ and $\compN$ are equal in the equational theory of
+the target calculus, though it should follow from completeness of the
+semantics of the target calculus.
