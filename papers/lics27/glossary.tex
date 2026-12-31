@@ -163,7 +163,7 @@
 
 \glsxtrnewsymbol[type=theme-machine, description={Empty stack},user1={\ensuremath{\square}}]{EmptyStack}{\ensuremath{\square}}
 
-\glsxtrnewsymbol[type=theme-machine, description={Push operation on a stack},user1={\ensuremath{[}},user2={\ensuremath{,}},user3={\ensuremath{]::}}]{StackPush}{\ensuremath{[ \gamma , x.M ]:: K}}
+\glsxtrnewsymbol[type=theme-machine, description={Push operation on a stack},user1={\ensuremath{[}},user2={\ensuremath{,}},user3={\ensuremath{]::}}]{StackPush}{\ensuremath{[ x.M , \gamma ]:: K}}
 
 % machine environments
 \glsxtrnewsymbol[type=theme-machine, description={Machine environment},user1={\ensuremath{\gamma}},user2={\ensuremath{\delta}},user3={\ensuremath{\psi}}]{MEnv}{\ensuremath{\gamma, \delta, \psi}}
@@ -180,9 +180,9 @@
 % transitions
 \glsxtrnewsymbol[type=theme-machine, description={Generic machine state},user1={\ensuremath{\sigma}}]{cstate}{\ensuremath{\sigma}}
 
-\glsxtrnewsymbol[type=theme-machine, description={Machine state for computations},user1={\ensuremath{\langle}},user2={\ensuremath{|}},user3={\ensuremath{\rangle}}]{CState}{\ensuremath{\langle \gamma \,|\, M \,|\, K \rangle}}
+\glsxtrnewsymbol[type=theme-machine, description={Machine state for computations},user1={\ensuremath{\langle}},user2={\ensuremath{|}},user3={\ensuremath{\rangle}}]{CState}{\ensuremath{\langle M \,|\, \gamma \,|\, K \rangle}}
 
-\glsxtrnewsymbol[type=theme-machine, description={Machine state for machine values},user1={\ensuremath{\langle}},user2={\ensuremath{|}},user3={\ensuremath{\rangle}}]{CStateV}{\ensuremath{\langle \mathbf{V} \,|\, K \rangle}}
+\glsxtrnewsymbol[type=theme-machine, description={Machine state for machine values},user1={\ensuremath{\langle}},user2={\ensuremath{|}},user3={\ensuremath{\rangle}}]{CStateV}{\ensuremath{\langle K \,|\, \mathbf{V} \rangle}}
 
 \glsxtrnewsymbol[type=theme-machine, description={Transition from state $\sigma_1$ to state $\sigma_2$},user1={\ensuremath{\rightarrow}}]{mtrans}{\ensuremath{\sigma_1 \rightarrow \sigma_2}}
 
