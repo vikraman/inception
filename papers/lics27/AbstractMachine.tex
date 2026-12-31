@@ -211,7 +211,7 @@ We can now introduce the following shorthand for these temporarily introduced sy
   \stackiii &\quad\mapsto\quad \glsiii{StackPush}\\
   \stackiv &\quad\mapsto\quad \quad\quad\quad\quad\text{\emph{(blank space)}}
 \end{align*}
-Using this shorthand, the expression in \eqref{eq:push} becomes $\nnsem{\glsii{Comp}}{K_R} \; \nnsem{\glsi{MEnv}}{K_R} \; \nnsem{\stackPush{\glsi{MEnv}}{\glsi{Var}}{\glsii{Comp}}{\gls{Stack}}}{K_R}$. \gf{(I changed the order of environments and computations in states and on the stack at some point --- I think I should change it back to $[x.N, \gamma] :: K$ to emphasize the syntactic correspondence to the CPS semantics and correct this explanation again.)}
+Using this shorthand, the expression in \eqref{eq:push} becomes $\nnsem{\glsii{Comp}}{K_R} \; \nnsem{\glsi{MEnv}}{K_R} \; \nnsem{\stackPush{\glsi{MEnv}}{\glsi{Var}}{\glsii{Comp}}{\gls{Stack}}}{K_R}$. 
 We can also nest several sequencing operators and start observing a pattern:
 \begin{align}
   \nnsem{\tmTo{\tmTo{{\glsi{Comp}}_1}{\glsi{Var}}{{\glsii{Comp}}_2}}{\glsi{Var}}{{\glsi{Comp}}_3}}{K_R}\; \nnsem{\glsi{MEnv}}{K_R}\; \nnsem{\gls{Stack}}{K_R}
@@ -223,8 +223,8 @@ We call it a \emph{continuation stack}.
 The empty continuation stack we will interpret as the top-level continuation $\gls{InitialCont} : \nnsem{\gls{ResultType}}{K_R} \to \gls{ResultObj}$.
 To convince ourselves that a continuation stack does indeed behave like a stack, we would want to observe a \emph{pop} operation on it as well --- we will do so in the next paragraph.
 Looking now at the transition for \gls{PushOp} in \Cref{fig:transitions}, we see that it is also just a directed version of the semantic equality from \Cref{fig:cps}.
-We can thus see that the abstract machine is really just a \emph{syntactic layer} over the CPS Semantics, with the semantic of states $\STATE{\glsi{MEnv}}{\glsii{Comp}}{\gls{Stack}}$ being $\nnsem{\glsii{Comp}}{K_R}\; \nnsem{\glsi{MEnv}}{K_R}\; \nnsem{\gls{Stack}}{K_R}$ \gf{(Also in this case changing the order of the components of states back to computation-environment-stack would be good)}.
-There is a second kind of state of the machine of the form $\STATEV{\glsi{MVal}}{\gls{Stack}}$ \gf{(The order of these should also be changed.)} with the interpretation $\nnsem{\gls{Stack}}{K_R} \; \nnsem{\glsi{MVal}}{K_R}$, clearly rendering also the transition for the \glsi{ReturnOp} operator as a directed version of the CPS equation.
+We can thus see that the abstract machine is really just a \emph{syntactic layer} over the CPS Semantics, with the semantic of states $\STATE{\glsi{MEnv}}{\glsii{Comp}}{\gls{Stack}}$ being $\nnsem{\glsii{Comp}}{K_R}\; \nnsem{\glsi{MEnv}}{K_R}\; \nnsem{\gls{Stack}}{K_R}$.
+There is a second kind of state of the machine of the form $\STATEV{\glsi{MVal}}{\gls{Stack}}$ with the interpretation $\nnsem{\gls{Stack}}{K_R} \; \nnsem{\glsi{MVal}}{K_R}$, clearly rendering also the transition for the \glsi{ReturnOp} operator as a directed version of the CPS equation.
 In case of \gls{Stack} being the empty stack, we have then arrived at a halting state $\STATEV{\glsi{MVal}}{\gls{EmptyStack}}$.
 The other case is discussed in the following paragraph.
 
