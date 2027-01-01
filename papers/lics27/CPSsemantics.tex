@@ -304,5 +304,55 @@ section.
 Note that, in fact, the CPS semantics is available for every bicartesian
 closed category.  In particular, it is so for the syntactic model,~\ie,~the
 simply-typed lambda calculus with products and sums, in which case it becomes
-a syntactic CPS translation.
+a syntactic CPS translation denoted $\cpssem{-}$.
 \end{remark}
+
+\begin{example}[Excluded Middle]
+The closed \emph{excluded-middle term}
+\[\vdash^c 
+EM := 
+\mathsf{inc}
+\big(\, 
+  x.\,\mathsf{return}(\mathsf{inl}(x))
+  \,,\,
+  y.\,\mathsf{return}(\mathsf{inr}(y))
+\,\big)
+\colon \gls{LabelType}+\gls{ParamType}
+\]
+it is instructive to establish the following property of the CPS translation
+\[
+k\colon R^{(R^P+P)}
+\,\vdash_{\STLC}\,
+\cpssem{\, \vdash^c EM \colon \gls{LabelType}+\gls{ParamType} \,}
+\; (\,) \; k
+\,\approx\,
+k\,\big(\mathrm{inl}(\lambda p\colon P.\,k\,(\mathrm{inr}\,p)\,)\big)
+\colon R
+\enspace.
+\]
+The term 
+\[
+x\colon \gls{LabelType}+\gls{ParamType}\;
+\vdash^c
+H:=
+\mathsf{case}\ x \ \mathsf{of}\ 
+  (\, 
+    \mathsf{inl}(\ell).\, \mathsf{rec}(\ell,\underline0)
+  \,,\,
+    \mathsf{inr}(n).\, \mathsf{return}(n)
+  \,)
+\colon \gls{ParamType}
+\]
+handles inceptions by recalling them with default value $\underline0$.  It is
+instructive to show the following:
+\[
+k \colon R^P\;
+\vdash_{\STLC}\,
+\cpssem{\; \vdash^c EM\ \mathsf{to}\ x.\, H \colon \gls{ParamType} \,}
+\; (\,) \; k
+\,\approx\,
+k(\underline0)
+\colon R
+\enspace.
+\]
+\end{example}
