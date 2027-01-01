@@ -308,7 +308,7 @@ a syntactic CPS translation denoted $\cpssem{-}$.
 \end{remark}
 
 \begin{example}[Excluded Middle]
-The closed \emph{excluded-middle term}
+For the closed \emph{excluded-middle term}
 \[\vdash^c 
 EM := 
 \mathsf{inc}
@@ -343,8 +343,8 @@ H:=
   \,)
 \colon \gls{ParamType}
 \]
-handles inceptions by recalling them with default value $\underline0$.  It is
-instructive to show the following:
+handles inceptions by recalling them with default value $\underline0$, and it
+is further instructive to show the following
 \[
 k \colon R^P\;
 \vdash_{\STLC}\,
@@ -353,6 +353,14 @@ k \colon R^P\;
 \,\approx\,
 k(\underline0)
 \colon R
+\enspace,
+\]
+as well as
+\[
+\vdash^c 
+EM\ \mathsf{to}\ x.\, H \,\approx\, \mathsf{return}(\underline0) 
+\colon \gls{ParamType}
 \enspace.
 \]
+
 \end{example}
