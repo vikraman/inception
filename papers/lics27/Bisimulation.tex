@@ -46,7 +46,7 @@ $\compM$, and similarly for values.
     \\
     \dec{\mvalDat{\gls{data}}} &= \tmDat{\gls{data}}
     &
-    \dec{\mvalClo{\envG}{\x}{\compM}} &= (\tmLam{\x}{\trIS{\compM}})[\dec{\envG}]
+    \dec{\mvalClo{\x}{\compM}{\envG}} &= (\tmLam{\x}{\trIS{\compM}})[\dec{\envG}]
     &
     \dec{\mvalInr{\mvV}} &= \tmInr{\dec{\mvV}}
   \end{align*}
@@ -68,7 +68,7 @@ $\compM$, and similarly for values.
     \\
     \dec{\envG \menvCons[\x]{\mvV}} &= \dec{\envG}, \x := \dec{\mvV}
     &
-    \dec{\stackPush{\envG}{\x}{\compM}{\stK}} &=
+    \dec{\stackPush{\x}{\compM}{\envG}{\stK}} &=
     \tmMut{\x}{\tmCut{\trIS{\compM}[\dec{\envG}]}{\dec{\stK}}}
   \end{align*}
   \label{fig:decoding-env}
@@ -78,9 +78,9 @@ $\compM$, and similarly for values.
   \caption{Machine states}
   \vspace*{-4mm}%%% HACK !!!
   \begin{align*}
-    \dec{\STATEV{\mvV}{\stK}} &= \tmCut{\tmReturn{\dec{\mvV}}}{\dec{\stK}}
+    \dec{\STATEV{\stK}{\mvV}} &= \tmCut{\tmReturn{\dec{\mvV}}}{\dec{\stK}}
     &
-    \dec{\STATE{\envG}{\compM}{\stK}} &= \tmCut{\trIS{\compM}[\dec{\envG}]}{\dec{\stK}}
+    \dec{\STATE{\compM}{\envG}{\stK}} &= \tmCut{\trIS{\compM}[\dec{\envG}]}{\dec{\stK}}
   \end{align*}
   \label{fig:decoding-state}
 \end{subfigure}
@@ -109,7 +109,7 @@ is a stack frame that has been reified as a value of negation type.
 \item % init-coh
   For every closed program $\cJudge{\gls{EmptyCtx}}{\compM}{\resultType}$, we
   have
-  $\dec{\STATE{\emptyMEnv}{\compM}{\emptyStack}} = \tmCut{\trIS{\compM}}{\al_0}$.
+  $\dec{\STATE{\compM}{\emptyMEnv}{\emptyStack}} = \tmCut{\trIS{\compM}}{\al_0}$.
 \item % halt-coh
   If $\glsi{cstate}$ is a halting state, then $\dec{\glsi{cstate}}$ is
   normal.
@@ -118,7 +118,7 @@ is a stack frame that has been reified as a value of negation type.
 \begin{proof}
 (1) is by induction on $\valV$, and (2) holds since $\dec{\emptyMEnv}$ is the
 identity substitution. For (3), a halting state is of the form
-$\STATEV{\mvV}{\emptyStack}$, and decodes to
+$\STATEV{\emptyStack}{\mvV}$, and decodes to
 $\tmCut{\tmReturn{\dec{\mvV}}}{\al_0}$, which does not reduce.
 \end{proof}
 
@@ -318,9 +318,9 @@ Proposition~\ref{prop:systeml-det}. We conclude by Proposition~\ref{prop:weak-si
 
 In the remaining results, we use that the machine terminates on closed
 programs -- that is, that the initial state
-$\STATE{\emptyMEnv}{\compM}{\emptyStack}$ is strongly normalising for every
+$\STATE{\compM}{\emptyMEnv}{\emptyStack}$ is strongly normalising for every
 $\cJudge{\gls{EmptyCtx}}{\compM}{\resultType}$, and hence reduces to a unique
-halting state $\STATEV{\mvV}{\emptyStack}$. We call $\mvV$ the \emph{result}
+halting state $\STATEV{\emptyStack}{\mvV}$. We call $\mvV$ the \emph{result}
 of $\compM$.
 \td{cite termination and determinism of the machine in AbstractMachine.tex}
 
@@ -331,7 +331,7 @@ result $\mvV$.
 \begin{enumerate}
 \item % init-bisim
   The initial state is bisimilar to the translated program:
-  $\STATE{\emptyMEnv}{\compM}{\emptyStack} \sim \tmCut{\trIS{\compM}}{\al_0}$.
+  $\STATE{\compM}{\emptyMEnv}{\emptyStack} \sim \tmCut{\trIS{\compM}}{\al_0}$.
 \item % exec-coh
   A machine run decodes to a reduction:
   $\tmCut{\trIS{\compM}}{\al_0} \lreds \tmCut{\tmReturn{\dec{\mvV}}}{\al_0}$.
@@ -341,8 +341,8 @@ result $\mvV$.
   Corollary~\ref{cor:systeml-eval}.
 \end{enumerate}
 \[\begin{tikzcd}[column sep=large]
-	{\STATE{\emptyMEnv}{\compM}{\emptyStack}} & {\tmCut{\trIS{\compM}}{\al_0}} \\
-	{\STATEV{\mvV}{\emptyStack}} & {\tmCut{\tmReturn{\dec{\mvV}}}{\al_0}}
+	{\STATE{\compM}{\emptyMEnv}{\emptyStack}} & {\tmCut{\trIS{\compM}}{\al_0}} \\
+	{\STATEV{\emptyStack}{\mvV}} & {\tmCut{\tmReturn{\dec{\mvV}}}{\al_0}}
 	\arrow["{\dec{-}}", maps to, from=1-1, to=1-2]
 	\arrow["{*}"', from=1-1, to=2-1]
 	\arrow["{*}", dashed, maps to, from=1-2, to=2-2]

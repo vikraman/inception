@@ -89,15 +89,15 @@
 \NewDocumentCommand{\menvCons}{o m}%
 {\ensuremath{\mathbin{\glsi{MEnvCons}} \IfValueT{#1}{#1\shortmapsto}} #2}
 
-\newcommand\stackPush[4]{\ensuremath{\glsi{StackPush} #2.#3 \glsii{StackPush} #1 \glsiii{StackPush} #4}}
+\newcommand\stackPush[4]{\ensuremath{\glsi{StackPush} #1.#2 \glsii{StackPush} #3 \glsiii{StackPush} #4}}
 
 \newcommand{\emptyStack}{\glsi{EmptyStack}}
 
 \newcommand{\emptyMEnv}{\glsi{EmptyMEnv}}
 
-\newcommand\STATE[3]{\ensuremath{\glsi{CState} #2\,\glsii{CState}\,#1\,\glsii{CState}\,#3 \glsiii{CState}}}
+\newcommand\STATE[3]{\ensuremath{\glsi{CState} #1\,\glsii{CState}\,#2\,\glsii{CState}\,#3 \glsiii{CState}}}
 
-\newcommand\STATEV[2]{\ensuremath{\glsi{CStateV} #2\,\glsii{CStateV}\,#1 \glsiii{CStateV}}}
+\newcommand\STATEV[2]{\ensuremath{\glsi{CStateV} #1\,\glsii{CStateV}\,#2 \glsiii{CStateV}}}
 
 \newcommand\ostackPush[4]{\ensuremath{\glsi{OStackPush} #1.#2 \glsii{OStackPush} #3 \glsiii{OStackPush} #4}}
 
@@ -172,7 +172,7 @@
 
 \newcommand{\mvalPair}[2]{\glsi{MValPairOp}#1, #2\glsii{MValPairOp}}
 
-\newcommand{\mvalClo}[3]{\glsi{MValCloOp}(#2.#3, #1)}
+\newcommand{\mvalClo}[3]{\glsi{MValCloOp}(#1.#2, #3)}
 
 \NewDocumentCommand{\mvalInl}{o m}%
 {{\glsi{MValInlOp}}\IfValueT{#1}{_{#1}}\,#2}
