@@ -32,7 +32,7 @@
           \cJudge{\glsi{Ctx} \ctxCons \glsi{Var} : \glsi{Type}}{\glsi{Comp}}{\glsii{Type}}\\
           \menvJudge{\glsi{Ctx}}{\glsi{MEnv}}
         }
-        { \mvalJudge{\mvalClo{\glsi{MEnv}}{\glsi{Var}}{\glsi{Comp}}}{\tyArrow{\glsi{Type}}{\glsii{Type}}} }
+        { \mvalJudge{\mvalClo{\glsi{Var}}{\glsi{Comp}}{\glsi{MEnv}}}{\tyArrow{\glsi{Type}}{\glsii{Type}}} }
 
       \inferrule
         {
@@ -75,7 +75,7 @@
           \menvJudge{\glsi{Ctx}}{\glsi{MEnv}}\\
           \stackJudge{\glsi{Stack}}{\glsii{Type}}
         }
-        { \stackJudge{\stackPush{\glsi{MEnv}}{\glsi{Var}}{\glsi{Comp}}{\glsi{Stack}}}{\glsi{Type}} }
+        { \stackJudge{\stackPush{\glsi{Var}}{\glsi{Comp}}{\glsi{MEnv}}{\glsi{Stack}}}{\glsi{Type}} }
     \end{mathpar}
     \caption{Continuation stacks}
     \label{fig:cstack-intro}
@@ -88,7 +88,7 @@
         \stackJudge{\glsi{Stack}}{\glsi{Type}}\\
         \mvalJudge{\glsi{MVal}}{\glsi{Type}}
       }
-      { \stateJudge{\STATEV{\glsi{MVal}}{\glsi{Stack}}} }
+      { \stateJudge{\STATEV{\glsi{Stack}}{\glsi{MVal}}} }
 
     \inferrule
       {
@@ -96,7 +96,7 @@
         \menvJudge{\glsi{Ctx}}{\glsi{MEnv}}\\
         \stackJudge{\glsi{Stack}}{\glsi{Type}}
       }
-      { \stateJudge{\STATE{\glsi{MEnv}}{\glsi{Comp}}{\glsi{Stack}}} }
+      { \stateJudge{\STATE{\glsi{Comp}}{\glsi{MEnv}}{\glsi{Stack}}} }
   \end{mathpar}
   \caption{Introduction rules for machine states}\label{fig:cstate-intro}
   \end{subfigure}
@@ -161,7 +161,7 @@ We denote the machine value resulting from evaluating a value \glsi{Pure} in an 
 
 Generic machine values are denoted by bold face letters \glsi{MVal} and \glsii{MVal}.
 There is a machine value \glsi{MValUnit} for the unit type and machine values \mvalDat{\glsi{data}}, \mvalPair{\glsi{MVal}}{\glsii{MVal}}, \mvalInl{\glsi{MVal}} and \mvalInr{\glsi{MVal}} that arise from closing an (open) value \pJudge{\glsi{Ctx}}{\glsi{Pure}}{\glsi{Type}} with an environment \menvJudge{\glsi{Ctx}}{\glsi{MEnv}}.
-Furthermore, there are \emph{closures} \mvalClo{\glsi{MEnv}}{\glsi{Var}}{\glsi{Comp}} that postpone closing a function \pJudge{\glsi{Ctx}}{\tmLam{\glsi{Var}}{\glsi{Comp}}}{\tyArrow{\glsi{Type}}{\glsii{Type}}} in an environment \menvJudge{\glsi{Ctx}}{\glsi{MEnv}} until it is applied to some argument.
+Furthermore, there are \emph{closures} \mvalClo{\glsi{Var}}{\glsi{Comp}}{\glsi{MEnv}} that postpone closing a function \pJudge{\glsi{Ctx}}{\tmLam{\glsi{Var}}{\glsi{Comp}}}{\tyArrow{\glsi{Type}}{\glsii{Type}}} in an environment \menvJudge{\glsi{Ctx}}{\glsi{MEnv}} until it is applied to some argument.
 Lastly, the machine value for label types \glsi{LabelType} is \mvalJudge{\jumpMVal{\glsi{MEnv}}{\glsi{Var}}{\glsi{Comp}}{\glsi{Stack}}}{\gls{LabelType}}, postponing the execution of the alternative branch of an inception until it is being recalled.
 
 \begin{figure}[!tb]
@@ -175,7 +175,7 @@ Lastly, the machine value for label types \glsi{LabelType} is \mvalJudge{\jumpMV
         \stackJudge{\glsi{Stack}}{\glsii{Type}}
       }
       {
-        \gls{eval-trans} \; : \; \STATEV{ \glsi{MVal} }{ \stackPush{ \glsi{MEnv} }{\glsi{Var}}{\glsi{Comp}}{\glsi{Stack}} } \mtrans \STATE{ \glsi{MEnv} \mathop{\glsi{MEnvCons}} \glsi{MVal} }{ \glsi{Comp} }{ \glsi{Stack} }
+        \gls{eval-trans} \; : \; \STATEV{ \stackPush{\glsi{Var}}{\glsi{Comp}}{\glsi{MEnv}}{\glsi{Stack}} }{ \glsi{MVal} } \mtrans \STATE{ \glsi{Comp} }{ \glsi{MEnv} \mathop{\glsi{MEnvCons}} \glsi{MVal} }{ \glsi{Stack} }
       }
 
     \inferrule
@@ -185,7 +185,7 @@ Lastly, the machine value for label types \glsi{LabelType} is \mvalJudge{\jumpMV
         \stackJudge{\glsi{Stack}}{\glsi{Type}}
       }
       {
-        \gls{return-trans} \; : \; \STATE{ \glsi{MEnv} }{ \tmReturn{\glsi{Pure}} }{ \glsi{Stack} } \mtrans \STATEV{ \evalFunc{\glsi{MEnv}}{\glsi{Pure}} }{ \glsi{Stack} }
+        \gls{return-trans} \; : \; \STATE{ \tmReturn{\glsi{Pure}} }{ \glsi{MEnv} }{ \glsi{Stack} } \mtrans \STATEV{ \glsi{Stack} }{ \evalFunc{\glsi{MEnv}}{\glsi{Pure}} }
       }
 
     \inferrule
@@ -196,7 +196,7 @@ Lastly, the machine value for label types \glsi{LabelType} is \mvalJudge{\jumpMV
         \stackJudge{\glsi{Stack}}{\glsii{Type}}
       }
       {
-        \gls{push-trans} \; : \; \STATE{ \glsi{MEnv} }{ \tmTo{\glsi{Comp}}{\glsi{Var}}{\glsii{Comp}} }{ \glsi{Stack} } \; \mtrans \; \STATE{ \glsi{MEnv} }{ {\glsi{Comp}} }{ \stackPush{\glsi{MEnv}}{\glsi{Var}}{{\glsii{Comp}}}{ \glsi{Stack} } }
+        \gls{push-trans} \; : \; \STATE{ \tmTo{\glsi{Comp}}{\glsi{Var}}{\glsii{Comp}} }{ \glsi{MEnv} }{ \glsi{Stack} } \; \mtrans \; \STATE{ {\glsi{Comp}} }{ \glsi{MEnv} }{ \stackPush{\glsi{Var}}{{\glsii{Comp}}}{\glsi{MEnv}}{ \glsi{Stack} } }
       }
 
     \inferrule
@@ -207,7 +207,7 @@ Lastly, the machine value for label types \glsi{LabelType} is \mvalJudge{\jumpMV
         \stackJudge{\glsi{Stack}}{\glsi{Type}}
       }
       {
-        \gls{inc-trans} \; : \; \STATE{ \glsi{MEnv} }{ \tmInc[\glsi{Type}]{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\glsii{Comp}} }{ \glsi{Stack} }\; \mtrans \; \STATE{ \glsi{MEnv} \menvCons[\glsi{Var}]{\jumpMVal{\glsi{MEnv}}{\glsii{Var}}{{\glsii{Comp}}}{\glsi{Stack}}} }{ {\glsi{Comp}} }{ \glsi{Stack} }
+        \gls{inc-trans} \; : \; \STATE{ \tmInc[\glsi{Type}]{\glsi{Var}}{\glsi{Comp}}{\glsii{Var}}{\glsii{Comp}} }{ \glsi{MEnv} }{ \glsi{Stack} }\; \mtrans \; \STATE{ {\glsi{Comp}} }{ \glsi{MEnv} \menvCons[\glsi{Var}]{\jumpMVal{\glsi{MEnv}}{\glsii{Var}}{{\glsii{Comp}}}{\glsi{Stack}}} }{ \glsi{Stack} }
       }
 
     \inferrule
@@ -218,7 +218,7 @@ Lastly, the machine value for label types \glsi{LabelType} is \mvalJudge{\jumpMV
         \stackJudge{\glsi{Stack}}{\glsi{Type}}
       }
       {
-        \gls{rec-trans} \; : \; \STATE{ \glsi{MEnv} }{ \tmRec{\glsi{Pure}}{\glsii{Pure}} }{ \glsi{Stack} } \mtrans \STATE{ \glsii{MEnv} \menvCons[\glsi{Var}]{\evalFunc{\glsi{MEnv}}{\glsii{Pure}}} } { \glsi{Comp} }{ {\glsi{Stack}}_1 }
+        \gls{rec-trans} \; : \; \STATE{ \tmRec{\glsi{Pure}}{\glsii{Pure}} }{ \glsi{MEnv} }{ \glsi{Stack} } \mtrans \STATE{ \glsi{Comp} }{ \glsii{MEnv} \menvCons[\glsi{Var}]{\evalFunc{\glsi{MEnv}}{\glsii{Pure}}} }{ {\glsi{Stack}}_1 }
       }
       \sidecond[c][5.3cm]{
         where\newline
@@ -233,7 +233,7 @@ Lastly, the machine value for label types \glsi{LabelType} is \mvalJudge{\jumpMV
         \stackJudge{\glsi{Stack}}{\glsii{Type}}
       }
       {
-        \gls{pm-trans} \; : \; \STATE{ \glsi{MEnv} }{ \tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}} }{ \glsi{Stack} } \mtrans \STATE{ \glsi{MEnv} \menvCons[\glsi{Var}]{{\glsi{MVal}}_1} \menvCons[\glsii{Var}]{{\glsi{MVal}}_2} }{ \glsi{Comp} }{ \glsi{Stack} }
+        \gls{pm-trans} \; : \; \STATE{ \tmPm{\glsi{Pure}}{\glsi{Var}}{\glsii{Var}}{\glsi{Comp}} }{ \glsi{MEnv} }{ \glsi{Stack} } \mtrans \STATE{ \glsi{Comp} }{ \glsi{MEnv} \menvCons[\glsi{Var}]{{\glsi{MVal}}_1} \menvCons[\glsii{Var}]{{\glsi{MVal}}_2} }{ \glsi{Stack} }
       }
       \sidecond[c][3cm]{
         where\newline
@@ -251,8 +251,8 @@ Lastly, the machine value for label types \glsi{LabelType} is \mvalJudge{\jumpMV
         \end{gathered}$}
       }
       {\makebox[9cm]{$\begin{gathered}
-          \hspace{-2.0cm} \gls{case-trans} \; : \; \STATE{ \glsi{MEnv} }{ \tmCase{\glsi{Pure}}{\glsi{Var}}{{\glsi{Comp}}_1}{\glsii{Var}}{{\glsi{Comp}}_2} }{ \glsi{Stack} }
-        \\\hspace{6cm} \mtrans \STATE{ \glsi{MEnv} \menvCons[\glsiii{Var}] \glsi{MVal} }{ \glsii{Comp} }{ \glsi{Stack} }
+          \hspace{-2.0cm} \gls{case-trans} \; : \; \STATE{ \tmCase{\glsi{Pure}}{\glsi{Var}}{{\glsi{Comp}}_1}{\glsii{Var}}{{\glsi{Comp}}_2} }{ \glsi{MEnv} }{ \glsi{Stack} }
+        \\\hspace{6cm} \mtrans \STATE{ \glsii{Comp} }{ \glsi{MEnv} \menvCons[\glsiii{Var}] \glsi{MVal} }{ \glsi{Stack} }
         \end{gathered}$}
       }
       \sidecond[b][4.5cm]{
@@ -273,10 +273,10 @@ Lastly, the machine value for label types \glsi{LabelType} is \mvalJudge{\jumpMV
         \stackJudge{\glsi{Stack}}{\glsii{Type}}
       }
       {
-        \gls{app-trans} \; : \; \STATE{ \glsi{MEnv} }{ \tmApp{\glsi{Pure}}{\glsii{Pure}} }{ \glsi{Stack} } \mtrans \STATE{ \glsii{MEnv} \menvCons[\glsi{Var}] \evalFunc{\glsi{MEnv}}{\glsii{Pure}} }{ \glsi{Comp} }{ \glsi{Stack} }
+        \gls{app-trans} \; : \; \STATE{ \tmApp{\glsi{Pure}}{\glsii{Pure}} }{ \glsi{MEnv} }{ \glsi{Stack} } \mtrans \STATE{ \glsi{Comp} }{ \glsii{MEnv} \menvCons[\glsi{Var}] \evalFunc{\glsi{MEnv}}{\glsii{Pure}} }{ \glsi{Stack} }
       }
       \sidecond{
-        where $\evalFunc{\glsi{MEnv}}{\glsi{Pure}}= \mvalClo{\glsii{MEnv}}{\glsi{Var}}{\glsi{Comp}}$
+        where $\evalFunc{\glsi{MEnv}}{\glsi{Pure}}= \mvalClo{\glsi{Var}}{\glsi{Comp}}{\glsii{MEnv}}$
       }
   \end{mathpar}
 
@@ -288,12 +288,12 @@ Lastly, the machine value for label types \glsi{LabelType} is \mvalJudge{\jumpMV
 Stacks (denoted by \glsi{Stack}) are, intuitively speaking, lists of environment-computation pairs with a `typed hole', where the type of each computation matches the type of the hole (\ie, of the bound variable) below it (\Cref{fig:cstack-intro}).
 We will come back to stacks later in this section.
 
-The states of the abstract machine are either a machine value together with a stack \STATEV{\glsi{MVal}}{\glsi{Stack}} or a computation in an environment and a stack \STATE{\glsi{MEnv}}{\glsi{Comp}}{\glsi{Stack}} (\Cref{fig:cstate-intro}).
+The states of the abstract machine are either a machine value together with a stack \STATEV{\glsi{Stack}}{\glsi{MVal}} or a computation in an environment and a stack \STATE{\glsi{Comp}}{\glsi{MEnv}}{\glsi{Stack}} (\Cref{fig:cstate-intro}).
 
 Machine values, environments, stacks and states are essentially just syntactic sugar on top of the CPS semantics of the inception calculus.
 Their semantics, given in \Cref{fig:machine-sem}, can almost directly be read off the CPS semantics itself.
 The transitions of the machine are given in \Cref{fig:transitions}.
-Machine states comprised of a machine value and an empty stack (\ie, those of the form \STATEV{\glsi{MVal}}{\glsi{EmptyStack}}) are halting states.
+Machine states comprised of a machine value and an empty stack (\ie, those of the form \STATEV{\glsi{EmptyStack}}{\glsi{MVal}}) are halting states.
 We now explain how each of them is motivated by the CPS semantics from \Cref{fig:cps}.\newline
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -331,41 +331,41 @@ We can now introduce the following shorthand for these temporarily introduced sy
   \stackiii &\quad\mapsto\quad \glsiii{StackPush}\\
   \stackiv &\quad\mapsto\quad \quad\quad\quad\quad\text{\emph{(blank space)}}
 \end{align*}
-Using this shorthand, the expression in \eqref{eq:push} becomes $\nnsem{\glsii{Comp}}{K_R} \; \nnsem{\glsi{MEnv}}{K_R} \; \nnsem{\stackPush{\glsi{MEnv}}{\glsi{Var}}{\glsii{Comp}}{\gls{Stack}}}{K_R}$. 
+Using this shorthand, the expression in \eqref{eq:push} becomes $\nnsem{\glsii{Comp}}{K_R} \; \nnsem{\glsi{MEnv}}{K_R} \; \nnsem{\stackPush{\glsi{Var}}{\glsii{Comp}}{\glsi{MEnv}}{\gls{Stack}}}{K_R}$. 
 We can also nest several sequencing operators and start observing a pattern:
 \begin{align}
   \nnsem{\tmTo{\tmTo{{\glsi{Comp}}_1}{\glsi{Var}}{{\glsii{Comp}}_2}}{\glsi{Var}}{{\glsi{Comp}}_3}}{K_R}\; \nnsem{\glsi{MEnv}}{K_R}\; \nnsem{\gls{Stack}}{K_R}
-  &= \nnsem{\tmTo{{\glsi{Comp}}_1}{\glsi{Var}}{{\glsi{Comp}}_2}}{K_R} \; \nnsem{\glsi{MEnv}}{K_R} \; \nnsem{\stackPush{\glsi{MEnv}}{\glsi{Var}}{{\glsi{Comp}}_3}{\gls{Stack}}}{K_R}\\
-  &= \nnsem{{\glsi{Comp}}_1}{K_R} \; \nnsem{\glsi{MEnv}}{K_R} \; \nnsem{\stackPush{\glsi{MEnv}}{\glsi{Var}}{{\glsi{Comp}}_2}{\stackPush{\glsi{MEnv}}{\glsi{Var}}{{\glsi{Comp}}_3}{\gls{Stack}}}}{K_R}
+  &= \nnsem{\tmTo{{\glsi{Comp}}_1}{\glsi{Var}}{{\glsi{Comp}}_2}}{K_R} \; \nnsem{\glsi{MEnv}}{K_R} \; \nnsem{\stackPush{\glsi{Var}}{{\glsi{Comp}}_3}{\glsi{MEnv}}{\gls{Stack}}}{K_R}\\
+  &= \nnsem{{\glsi{Comp}}_1}{K_R} \; \nnsem{\glsi{MEnv}}{K_R} \; \nnsem{\stackPush{\glsi{Var}}{{\glsi{Comp}}_2}{\glsi{MEnv}}{\stackPush{\glsi{Var}}{{\glsi{Comp}}_3}{\glsi{MEnv}}{\gls{Stack}}}}{K_R}
 \end{align}
 It turns out that this new construct behaves like a stack.
 We call it a \emph{continuation stack}.
 The empty continuation stack we will interpret as the top-level continuation $\gls{InitialCont} : \nnsem{\gls{ResultType}}{K_R} \to \gls{ResultObj}$.
 To convince ourselves that a continuation stack does indeed behave like a stack, we would want to observe a \emph{pop} operation on it as well --- we will do so in the next paragraph.
 Looking now at the transition for \gls{PushOp} in \Cref{fig:transitions}, we see that it is also just a directed version of the semantic equality from \Cref{fig:cps}.
-We can thus see that also machine states are really just syntactic sugar over the CPS semantics of the inception calculus, with the semantic of states $\STATE{\glsi{MEnv}}{\glsii{Comp}}{\gls{Stack}}$ themselves being $\nnsem{\glsii{Comp}}{K_R}\; \nnsem{\glsi{MEnv}}{K_R}\; \nnsem{\gls{Stack}}{K_R}$.
-There is a second kind of state of the machine of the form $\STATEV{\glsi{MVal}}{\gls{Stack}}$ with the interpretation $\nnsem{\gls{Stack}}{K_R} \; \nnsem{\glsi{MVal}}{K_R}$, clearly rendering also the transition for the \glsi{ReturnOp} operator as a directed version of the CPS equation.
-In case of \gls{Stack} being the empty stack, we have then arrived at a halting state $\STATEV{\glsi{MVal}}{\gls{EmptyStack}}$.
+We can thus see that also machine states are really just syntactic sugar over the CPS semantics of the inception calculus, with the semantic of states $\STATE{\glsii{Comp}}{\glsi{MEnv}}{\gls{Stack}}$ themselves being $\nnsem{\glsii{Comp}}{K_R}\; \nnsem{\glsi{MEnv}}{K_R}\; \nnsem{\gls{Stack}}{K_R}$.
+There is a second kind of state of the machine of the form $\STATEV{\glsi{Stack}}{\glsi{MVal}}$ with the interpretation $\nnsem{\gls{Stack}}{K_R} \; \nnsem{\glsi{MVal}}{K_R}$, clearly rendering also the transition for the \glsi{ReturnOp} operator as a directed version of the CPS equation.
+In case of \gls{Stack} being the empty stack, we have then arrived at a halting state $\STATEV{\glsi{EmptyStack}}{\glsi{MVal}}$.
 The other case is discussed in the following paragraph.
 
-To observe a \emph{pop} from a non-empty stack $\stackPush{\glsii{MEnv}}{\glsi{Var}}{\glsii{Comp}}{\gls{Stack}}$, we note that given the interpretation
+To observe a \emph{pop} from a non-empty stack $\stackPush{\glsi{Var}}{\glsii{Comp}}{\glsii{MEnv}}{\glsi{Stack}}$, we note that given the interpretation
 \begin{align}
-  \nnsem{\glsi{Comp}}{K_R}\; \nnsem{\glsi{MEnv}}{K_R}\; \nnsem{\stackPush{\glsii{MEnv}}{\glsi{Var}}{\glsii{Comp}}{\gls{Stack}}}{K_R},
+  \nnsem{\glsi{Comp}}{K_R}\; \nnsem{\glsi{MEnv}}{K_R}\; \nnsem{\stackPush{\glsi{Var}}{\glsii{Comp}}{\glsii{MEnv}}{\glsi{Stack}}}{K_R},
 \end{align}
 the first application $\nnsem{\glsi{Comp}}{K_R}\; \nnsem{\glsi{MEnv}}{K_R}$ will eventually simplify to either $\nnsem{\tmRec{{\glsi{Pure}}_1}{\glsii{Pure}}}{K_R}\; \nnsem{{\glsiii{MEnv}}_1}{K_R}$ for some ${\glsi{Pure}}_1$, ${\glsii{Pure}}$ and ${\glsiii{MEnv}}_1$ or to $\nnsem{\tmReturn{{\glsi{Pure}}_2}}{K_R}\; \nnsem{{\glsiii{MEnv}}_2}{K_R}$ for some ${\glsi{Pure}}_2$ and ${\glsiii{MEnv}}_2$.
 In the first case, a jump is performed and the entire state, including the \gls{Stack}, is replaced (see further below).
 In the second case, a simple calculation gives the following equality
 \begin{align}
-  \nnsem{\tmReturn{{\glsi{Pure}}_2}}{K_R}\; \nnsem{{\glsiii{MEnv}}_2}{K_R}\; \nnsem{\stackPush{\glsii{MEnv}}{\glsi{Var}}{\glsii{Comp}}{\gls{Stack}}}{K_R} &=
+  \nnsem{\tmReturn{{\glsi{Pure}}_2}}{K_R}\; \nnsem{{\glsiii{MEnv}}_2}{K_R}\; \nnsem{\stackPush{\glsi{Var}}{\glsii{Comp}}{\glsii{MEnv}}{\glsi{Stack}}}{K_R} &=
   \nnsem{{\glsii{Comp}}}{K_R}\; (\nnsem{{\glsii{MEnv}}}{K_R},\, \nnsem{{\glsi{Pure}}_2}{K_R}\, \nnsem{{\glsiii{MEnv}}_2}{K_R})\; \nnsem{\gls{Stack}}{K_R}\\
   &= \nnsem{{\glsii{Comp}}}{K_R}\; (\nnsem{{\glsii{MEnv}}}{K_R},\, \nnsem{\glsi{MVal}}{K_R})\; \nnsem{\gls{Stack}}{K_R},
 \end{align}
 for some machine value ${\glsi{MVal}}$ with $\nnsem{\glsi{MVal}}{K_R} = \nnsem{\glsi{Pure}_2}{K_R}\, \nnsem{{\glsiii{MEnv}}_2}{K_R}$.
 This corresponds to a transition from
 \begin{align}
-  \STATE{{\glsiii{MEnv}}_2}{\tmReturn{{\glsi{Pure}}_2}}{\stackPush{\glsii{MEnv}}{\glsi{Var}}{\glsii{Comp}}{\gls{Stack}}}
+  \STATE{\tmReturn{{\glsi{Pure}}_2}}{{\glsiii{MEnv}}_2}{\stackPush{\glsi{Var}}{\glsii{Comp}}{\glsii{MEnv}}{\glsi{Stack}}}
 \end{align}
-to $\STATEV{{\glsi{MVal}}}{\stackPush{\glsii{MEnv}}{\glsi{Var}}{\glsii{Comp}}{\gls{Stack}}}$ and then to $\STATE{{\glsii{MEnv}} \menvCons[\glsi{Var}]{{\glsi{MVal}}}}{\glsii{Comp}}{\gls{Stack}}$.\newline
+to $\STATEV{\stackPush{\glsi{Var}}{\glsii{Comp}}{\glsii{MEnv}}{\glsi{Stack}}}{{\glsi{MVal}}}$ and then to $\STATE{\glsii{Comp}}{\glsii{MEnv} \menvCons[\glsi{Var}]{{\glsi{MVal}}}}{\gls{Stack}}$.\newline
 
 % INC & REC
 Finally, the transitions \gls{inc-trans} and \gls{rec-trans} can also be understood in terms of their interaction with each other.
@@ -425,7 +425,7 @@ which is exactly the interpretation of the state that \gls{rec-trans} jumps to.
                        {\tySum{\glsi{Type}}{\glsii{Type}}}} =
         \glsi{inr}\,\Vsem{\mvalJudge{\glsi{MVal}}{\glsii{Type}}}\\[2pt]
       %
-      &\Vsem{\mvalJudge{\mvalClo{\glsi{MEnv}}{\glsi{Var}}{\glsi{Comp}}}
+      &\Vsem{\mvalJudge{\mvalClo{\glsi{Var}}{\glsi{Comp}}{\glsi{MEnv}}}
                        {\tyArrow{\glsi{Type}}{\glsii{Type}}}} =
         (\glsi{curry}\,
           \Tsem{\cJudge{\glsi{Ctx} \ctxCons \glsi{Var} \colon \glsi{Type}}
@@ -466,7 +466,7 @@ which is exactly the interpretation of the state that \gls{rec-trans} jumps to.
         \id_{\contMonad{\Tsem{\gls{ResultType}}}}\\[2pt]
       %
       &\Kcsem{\stackJudge[\gls{ResultType}]
-              {\stackPush{\glsi{MEnv}}{\glsi{Var}}{\glsi{Comp}}{\glsi{Stack}}}
+              {\stackPush{\glsi{Var}}{\glsi{Comp}}{\glsi{MEnv}}{\glsi{Stack}}}
               {\glsi{Type}}}
       =
         \Kcsem{\stackJudge[\gls{ResultType}]{\glsi{Stack}}{\glsii{Type}}}
@@ -488,12 +488,12 @@ which is exactly the interpretation of the state that \gls{rec-trans} jumps to.
   \begin{subfigure}{0.97\linewidth}
     \begin{align*}
       &\Ssem{\stateJudge[\gls{ResultType}]
-             {\STATEV{\glsi{MVal}}{\glsi{Stack}}}} =
+             {\STATEV{\glsi{Stack}}{\glsi{MVal}}}} =
         (\glsi{monadUnit}\,\Vsem{\mvalJudge{\glsi{MVal}}{\glsi{Type}}})\,
         \Ksem{\stackJudge[\gls{ResultType}]{\glsi{Stack}}{\glsi{Type}}}\\[2pt]
       %
       &\Ssem{\stateJudge[\gls{ResultType}]
-             {\STATE{\glsi{MEnv}}{\glsi{Comp}}{\glsi{Stack}}}} =
+             {\STATE{\glsi{Comp}}{\glsi{MEnv}}{\glsi{Stack}}}} =
         \Tsem{\cJudge{\glsi{Ctx}}{\glsi{Comp}}{\glsi{Type}}}\,
         \Esem{\menvJudge{\glsi{Ctx}}{\glsi{MEnv}}}\,
         \Ksem{\stackJudge[\gls{ResultType}]{\glsi{Stack}}{\glsi{Type}}}
@@ -524,11 +524,11 @@ We make these statements in \Cref{cor:sound,cor:adequate}.
 \begin{corollary}\label{cor:sound}
   The abstract machine is sound with respect to the CPS semantics; \ie, for all closed computations $\cJudge{\gls{EmptyCtx}}{\glsi{Comp}}{\gls{ResultType}}$ and all machine values $\mvalJudge{\glsi{MVal}}{\gls{ResultType}}$ with $\Vsem{\glsi{MVal}} = \nnsem{\glsi{Pure}}{K_R}\, \nnsem{\glsi{MEnv}}{K_R}$ and $\nnsem{\glsi{MEnv}}{K_R} = \glsi{semEnv}$ for some value $\pJudge{\glsi{Ctx}}{\glsi{Pure}}{\gls{ResultType}}$, environment \menvJudge{\glsi{Ctx}}{\glsi{MEnv}} and its interpretation $\glsi{semEnv} : \Tsem{\glsi{Ctx}}$, we have
   \[
-    \STATE{\gls{EmptyMEnv}}{\glsi{Comp}}{\gls{EmptyStack}} \mtransstar \STATEV{\glsi{MVal}}{\gls{EmptyStack}} \Rightarrow \nnsem{M}{K_R}\,\Esem{\gls{EmptyMEnv}}\,\Ksem{\gls{EmptyStack}} = \Ksem{\gls{EmptyStack}}\,\Vsem{\glsi{MVal}},
+    \STATE{\glsi{Comp}}{\gls{EmptyMEnv}}{\gls{EmptyStack}} \mtransstar \STATEV{\gls{EmptyStack}}{\glsi{MVal}} \Rightarrow \nnsem{M}{K_R}\,\Esem{\gls{EmptyMEnv}}\,\Ksem{\gls{EmptyStack}} = \Ksem{\gls{EmptyStack}}\,\Vsem{\glsi{MVal}},
   \]
   which is equivalent to
   \[
-    \STATE{\gls{EmptyMEnv}}{\glsi{Comp}}{\gls{EmptyStack}} \mtransstar \STATEV{\glsi{MVal}}{\gls{EmptyStack}} \Rightarrow \nnsem{M}{K_R}\,\gls{cccTerminalElem}\,(\lambda\glsi{semVar} . (\gls{monadUnit} \, \glsi{semVar} \, \gls{InitialCont} ) = (\gls{monadUnit} \, \nnsem{\glsi{Pure}}{K_R}) \, \gls{InitialCont}.
+    \STATE{\glsi{Comp}}{\gls{EmptyMEnv}}{\gls{EmptyStack}} \mtransstar \STATEV{\gls{EmptyStack}}{\glsi{MVal}} \Rightarrow \nnsem{M}{K_R}\,\gls{cccTerminalElem}\,(\lambda\glsi{semVar} . (\gls{monadUnit} \, \glsi{semVar} \, \gls{InitialCont} ) = (\gls{monadUnit} \, \nnsem{\glsi{Pure}}{K_R}) \, \gls{InitialCont}.
   \]
 \end{corollary}
 \begin{proof}
@@ -536,7 +536,7 @@ We make these statements in \Cref{cor:sound,cor:adequate}.
 \end{proof}
 
 \begin{proposition}\label{prop:termination}
-  The abstract machine terminates the execution of closed computations; \ie, for all closed computations $\cJudge{\gls{EmptyCtx}}{\glsi{Comp}}{\gls{ResultType}}$, there exists a machine value $\mvalJudge{\glsi{MVal}}{\gls{ResultType}}$ and a sequence of transitions $\STATE{\gls{EmptyMEnv}}{\glsi{Comp}}{\gls{EmptyStack}} \mtransstar \STATEV{\glsi{MVal}}{\gls{EmptyStack}}$.
+  The abstract machine terminates the execution of closed computations; \ie, for all closed computations $\cJudge{\gls{EmptyCtx}}{\glsi{Comp}}{\gls{ResultType}}$, there exists a machine value $\mvalJudge{\glsi{MVal}}{\gls{ResultType}}$ and a sequence of transitions $\STATE{\glsi{Comp}}{\gls{EmptyMEnv}}{\gls{EmptyStack}} \mtransstar \STATEV{\gls{EmptyStack}}{\glsi{MVal}}$.
 \end{proposition}
 
 \begin{proof}[Proof (indication).]
@@ -547,11 +547,11 @@ We make these statements in \Cref{cor:sound,cor:adequate}.
   The abstract machine is adequate with respect to the CPS semantics; \ie
   for all closed computations $\cJudge{\gls{EmptyCtx}}{\glsi{Comp}}{\gls{ResultType}}$ and all machine values $\mvalJudge{\glsi{MVal}}{\gls{ResultType}}$ with $\Vsem{\glsi{MVal}} = \nnsem{\glsi{Pure}}{K_R}\, \nnsem{\glsi{MEnv}}{K_R}$ and $\nnsem{\glsi{MEnv}}{K_R} = \glsi{semEnv}$ for some value $\pJudge{\glsi{Ctx}}{\glsi{Pure}}{\gls{ResultType}}$, environment \menvJudge{\glsi{Ctx}}{\glsi{MEnv}} and its interpretation $\glsi{semEnv} : \Tsem{\glsi{Ctx}}$, we have
   \[
-     \nnsem{M}{K_R}\,\Esem{\gls{EmptyMEnv}}\,\Ksem{\gls{EmptyStack}} = \Ksem{\gls{EmptyStack}}\,\Vsem{\glsi{MVal}} \Rightarrow \STATE{\gls{EmptyMEnv}}{\glsi{Comp}}{\gls{EmptyStack}} \mtransstar \STATEV{\glsi{MVal}}{\gls{EmptyStack}},
+     \nnsem{M}{K_R}\,\Esem{\gls{EmptyMEnv}}\,\Ksem{\gls{EmptyStack}} = \Ksem{\gls{EmptyStack}}\,\Vsem{\glsi{MVal}} \Rightarrow \STATE{\glsi{Comp}}{\gls{EmptyMEnv}}{\gls{EmptyStack}} \mtransstar \STATEV{\gls{EmptyStack}}{\glsi{MVal}},
   \]
   which is equivalent to
   \[
-     \nnsem{M}{K_R}\,\gls{cccTerminalElem}\,(\lambda\glsi{semVar} . (\gls{monadUnit} \, \glsi{semVar} \, \gls{InitialCont} ) = (\gls{monadUnit} \, \nnsem{\glsi{Pure}}{K_R}) \, \gls{InitialCont} \Rightarrow \STATE{\gls{EmptyMEnv}}{\glsi{Comp}}{\gls{EmptyStack}} \mtransstar \STATEV{\glsi{MVal}}{\gls{EmptyStack}}.
+     \nnsem{M}{K_R}\,\gls{cccTerminalElem}\,(\lambda\glsi{semVar} . (\gls{monadUnit} \, \glsi{semVar} \, \gls{InitialCont} ) = (\gls{monadUnit} \, \nnsem{\glsi{Pure}}{K_R}) \, \gls{InitialCont} \Rightarrow \STATE{\glsi{Comp}}{\gls{EmptyMEnv}}{\gls{EmptyStack}} \mtransstar \STATEV{\gls{EmptyStack}}{\glsi{MVal}}.
   \]
 
 \end{corollary}
